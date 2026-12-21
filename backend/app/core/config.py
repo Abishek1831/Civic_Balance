@@ -61,6 +61,18 @@ class Settings(BaseSettings):
     optimizer_model_version: str = "m2-ref-ortools-0.1.0"
     default_design_event_id: str = "monsoon-50yr"
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        if not isinstance(value, str):
+            return value
+        cleaned = value.strip()
+        if cleaned.startswith("postgres://"):
+            return "postgresql+psycopg://" + cleaned[len("postgres://") :]
+        if cleaned.startswith("postgresql://"):
+            return "postgresql+psycopg://" + cleaned[len("postgresql://") :]
+        return cleaned
+
     @field_validator("environment", mode="before")
     @classmethod
     def normalize_env(cls, value: str) -> str:

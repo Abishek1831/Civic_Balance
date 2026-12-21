@@ -5,6 +5,7 @@ import sys
 import tempfile
 from collections.abc import Generator
 from pathlib import Path
+from urllib.parse import urlparse
 
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-with-more-than-32-characters-12345")
@@ -33,9 +34,24 @@ from scripts.seed import seed_database  # noqa: E402
 TEST_PASSWORD = os.environ["DEMO_USER_PASSWORD"]
 
 
+_SAFE_TEST_DB_HOSTS = {"localhost", "127.0.0.1", "::1", "db", "postgres"}
+
+
+def _assert_safe_test_database_url(url: str) -> None:
+    """Prevent destructive test fixtures (TRUNCATE / downgrade) from ever touching Supabase or remote DBs."""
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if "supabase.com" in host or "supabase.co" in host or (host and host not in _SAFE_TEST_DB_HOSTS):
+        raise RuntimeError(
+            f"REFUSED: TEST_DATABASE_URL points to non-local host '{host}'. "
+            "Destructive pytest fixtures must only run against local/ephemeral test databases."
+        )
+
+
 def _build_test_engine(tmp_path: Path):
     pg_url = os.environ.get("TEST_DATABASE_URL", "").strip()
     if pg_url:
+        _assert_safe_test_database_url(pg_url)
         eng = create_engine(pg_url, pool_pre_ping=True, pool_size=10, max_overflow=10)
         return eng, True
 
