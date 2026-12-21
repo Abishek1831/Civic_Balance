@@ -5,12 +5,15 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RealWardLeafletMap } from "@/components/builder/RealWardLeafletMap";
 import { VillageCanvas, type LayerVisibility } from "@/components/builder/VillageCanvas";
+import { StormTestPanel } from "@/components/simulation/StormTestPanel";
 import { ApiClientError, getApiClient } from "@/lib/api/client";
 import type {
   InterventionCatalogueItem,
   PlanInput,
   PlanPlacement,
   PlanRecord,
+  ScoreCard,
+  SimResult,
   WardSummary,
   WardTwinGrid,
 } from "@/lib/api/types";
@@ -34,6 +37,7 @@ function formatLakhs(inr: number): string {
 export function CommunityBuilderWorkspace() {
   const searchParams = useSearchParams();
   const requestedWardId = searchParams.get("wardId") ?? "ward-01";
+  const forkPlanId = searchParams.get("forkPlanId");
 
   const [wards, setWards] = useState<WardSummary[]>([]);
   const [grid, setGrid] = useState<WardTwinGrid | null>(null);
@@ -72,17 +76,35 @@ export function CommunityBuilderWorkspace() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<"save" | "submit" | null>(null);
 
+  const [stormOpen, setStormOpen] = useState(false);
+  const [stormLoading, setStormLoading] = useState(false);
+  const [stormError, setStormError] = useState<string | null>(null);
+  const [simResult, setSimResult] = useState<SimResult | null>(null);
+  const [scoreCard, setScoreCard] = useState<ScoreCard | null>(null);
+
   useEffect(() => {
     let active = true;
     const api = getApiClient();
-    Promise.all([api.listWards(), api.getWardTwin(requestedWardId), api.getCatalogue()])
-      .then(([wardList, twin, cat]) => {
+    Promise.all([
+      api.listWards(),
+      api.getWardTwin(requestedWardId),
+      api.getCatalogue(),
+      forkPlanId ? api.getPlanForFork(forkPlanId) : Promise.resolve(null),
+    ])
+      .then(([wardList, twin, cat, forked]) => {
         if (!active) return;
         setWards(wardList);
         setGrid(twin);
         setCatalogue(cat);
         if (cat.length > 0) {
           setSelectedToolId(cat[0].id);
+        }
+        if (forked) {
+          setPlanTitle(forked.title);
+          setBudgetPool(forked.budgetPool);
+          setHistory([forked.placements]);
+          setHistoryIndex(0);
+          setStatusMessage(`Forked "${forked.title}" into editable draft.`);
         }
       })
       .finally(() => {
@@ -91,7 +113,7 @@ export function CommunityBuilderWorkspace() {
     return () => {
       active = false;
     };
-  }, [requestedWardId]);
+  }, [requestedWardId, forkPlanId]);
 
   const ward = useMemo(
     () => wards.find((w) => w.id === requestedWardId) ?? wards[0] ?? null,
@@ -246,6 +268,36 @@ export function CommunityBuilderWorkspace() {
     }
   }
 
+  async function handleRunStormTest() {
+    if (!ward) return;
+    if (placements.length === 0) {
+      setGateErrors(["Place at least one intervention to run a Storm Test."]);
+      return;
+    }
+    setStormOpen(true);
+    setStormLoading(true);
+    setStormError(null);
+    try {
+      const payload: PlanInput = {
+        wardId: ward.id,
+        title: planTitle,
+        budgetPool,
+        placements,
+      };
+      const targetId = planId ?? `draft-${ward.id}`;
+      const [sim, score] = await Promise.all([
+        getApiClient().simulatePlan(targetId, payload),
+        getApiClient().scorePlan(targetId, payload),
+      ]);
+      setSimResult(sim);
+      setScoreCard(score);
+    } catch (err) {
+      setStormError(err instanceof ApiClientError ? err.message : "Storm Test failed.");
+    } finally {
+      setStormLoading(false);
+    }
+  }
+
   async function handleSubmitPlan() {
     if (!ward || !grid) return;
     setBusyAction("submit");
@@ -375,6 +427,14 @@ export function CommunityBuilderWorkspace() {
               className="rounded-lg border border-emerald-500/60 bg-[#20452b] px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-[#2a5938] disabled:opacity-50"
             >
               {busyAction === "save" ? "Saving..." : "Save Draft"}
+            </button>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleRunStormTest}
+              className="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 shadow hover:bg-sky-400 disabled:opacity-50"
+            >
+              Run Storm Test
             </button>
             <button
               type="button"
@@ -701,6 +761,16 @@ export function CommunityBuilderWorkspace() {
           </div>
         </aside>
       </div>
+      {stormOpen && (
+        <StormTestPanel
+          grid={grid}
+          simResult={simResult}
+          scoreCard={scoreCard}
+          loading={stormLoading}
+          error={stormError}
+          onClose={() => setStormOpen(false)}
+        />
+      )}
     </div>
   );
 }
