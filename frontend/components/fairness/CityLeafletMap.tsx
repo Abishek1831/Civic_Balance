@@ -1,0 +1,99 @@
+"use client";
+
+import type L from "leaflet";
+import { useEffect, useRef } from "react";
+import type { FairnessWardMetric } from "@/lib/api/types";
+
+interface CityLeafletMapProps {
+  wards: FairnessWardMetric[];
+  layerMode: "selected" | "all";
+}
+
+function needColor(needIndex: number): string {
+  if (needIndex >= 0.85) return "#dc2626";
+  if (needIndex >= 0.7) return "#f97316";
+  if (needIndex >= 0.5) return "#eab308";
+  return "#22c55e";
+}
+
+export function CityLeafletMap({ wards, layerMode }: CityLeafletMapProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const leafletRef = useRef<typeof L | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const groupRef = useRef<L.LayerGroup | null>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let cancelled = false;
+
+    import("leaflet").then((mod) => {
+      if (cancelled || !hostRef.current) return;
+      const leaflet = mod.default;
+      leafletRef.current = leaflet;
+
+      const map = leaflet.map(host, {
+        center: [13.079, 80.268],
+        zoom: 14,
+      });
+
+      leaflet
+        .tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors",
+          maxZoom: 19,
+        })
+        .addTo(map);
+
+      const group = leaflet.layerGroup().addTo(map);
+      mapRef.current = map;
+      groupRef.current = group;
+    });
+
+    return () => {
+      cancelled = true;
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+      groupRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const leaflet = leafletRef.current;
+    const group = groupRef.current;
+    if (!leaflet || !group) return;
+
+    group.clearLayers();
+
+    wards.forEach((w) => {
+      const color = needColor(w.needIndex);
+      const count = layerMode === "selected" ? w.selectedPlansCount : w.totalPlansCount;
+      const rect = leaflet.rectangle(
+        [
+          [w.bounds.south, w.bounds.west],
+          [w.bounds.north, w.bounds.east],
+        ],
+        {
+          color,
+          weight: count > 0 ? 3 : 1.5,
+          fillColor: color,
+          fillOpacity: count > 0 ? 0.35 : 0.15,
+        },
+      );
+      rect
+        .bindTooltip(
+          `${w.code} · Need ${Math.round(w.needIndex * 100)}% · ${count} ${layerMode} plan(s)`,
+        )
+        .addTo(group);
+    });
+  }, [wards, layerMode]);
+
+  return (
+    <div
+      ref={hostRef}
+      data-testid="city-leaflet-map"
+      className="h-80 w-full overflow-hidden rounded-xl border border-[var(--civic-slate-200)] bg-slate-900"
+    />
+  );
+}

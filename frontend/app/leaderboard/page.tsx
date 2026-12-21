@@ -113,7 +113,7 @@ export default function LeaderboardPage() {
               return (
                 <article
                   key={entry.planId}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--civic-slate-200)] bg-white p-4 shadow-2xs"
+                  className="civic-card flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--civic-slate-200)] bg-white p-4 shadow-2xs"
                 >
                   <div className="flex items-start gap-4">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--civic-green-100)] text-sm font-bold text-[var(--civic-green-800)]">
@@ -158,8 +158,15 @@ export default function LeaderboardPage() {
                     </label>
 
                     <Link
+                      href={`/plans/${entry.planId}`}
+                      className="rounded-lg border border-[var(--civic-slate-200)] px-3 py-1.5 text-xs font-semibold text-[var(--civic-green-700)] hover:bg-[var(--civic-green-50)]"
+                    >
+                      Endorse &amp; Discuss
+                    </Link>
+
+                    <Link
                       href={`/builder?wardId=${entry.wardId}&forkPlanId=${entry.planId}`}
-                      className="rounded-lg bg-[var(--civic-green-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)]"
+                      className="civic-press rounded-lg bg-[var(--civic-green-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)]"
                     >
                       Fork Plan
                     </Link>

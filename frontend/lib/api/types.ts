@@ -197,6 +197,136 @@ export interface DecisionLogEntry {
   createdAt: string;
 }
 
+export type OptimizationScenarioKey = "A_popularity" | "B_need" | "C_balanced";
+
+export interface OptimizationRunRequest {
+  budgetInr: number;
+  minHighNeedWards: number;
+}
+
+export interface OptimizationScenarioResult {
+  key: OptimizationScenarioKey;
+  label: string;
+  objectiveSummary: string;
+  totalCostInr: number;
+  wardsCovered: number;
+  householdsHelped: number;
+  averagePlanScore: number;
+  selectedPlans: {
+    planId: string;
+    wardId: string;
+    title: string;
+    costInr: number;
+    planScore: number;
+    supportVotes: number;
+  }[];
+}
+
+export interface OptimizationComparisonResponse {
+  feasible: boolean;
+  budgetInr: number;
+  minHighNeedWards: number;
+  infeasibilityReason?: string;
+  tradeoffExplanation: string;
+  scenarios: OptimizationScenarioResult[];
+}
+
+export interface FairnessWardMetric {
+  wardId: string;
+  code: string;
+  name: string;
+  needIndex: number;
+  fundedSpendInr: number;
+  needCoverageRatio: number;
+  totalPlansCount: number;
+  selectedPlansCount: number;
+  bounds: {
+    south: number;
+    north: number;
+    west: number;
+    east: number;
+  };
+}
+
+export interface FairnessAuditResponse {
+  budgetInr: number;
+  giniCoverage: number;
+  top2SpendSharePercent: number;
+  unfundedHighNeedWards: string[];
+  warnings: string[];
+  wards: FairnessWardMetric[];
+}
+
+export interface EndorsementWallet {
+  totalCredits: number;
+  remainingCredits: number;
+  perPlanVoteCap: number;
+  votesByPlan: Record<string, number>;
+}
+
+export interface PlanComment {
+  id: string;
+  planId: string;
+  authorName: string;
+  language: "en" | "ta";
+  body: string;
+  createdAt: string;
+}
+
+export interface SmsSimulationRecord {
+  id: string;
+  phoneMasked: string;
+  command: string;
+  reply: string;
+  isSimulated: true;
+  createdAt: string;
+}
+
+export interface CouncilRecommendation {
+  id: string;
+  planId: string;
+  planTitle: string;
+  wardId: string;
+  recommendation: string;
+  climateLensNotes: string;
+  submittedBy: string;
+  createdAt: string;
+  municipalResponse?: string;
+  respondedBy?: string;
+  respondedAt?: string;
+}
+
+export interface ProjectMilestone {
+  id: string;
+  title: string;
+  status: "completed" | "in_progress" | "pending";
+  targetDate: string;
+}
+
+export interface TrackedProject {
+  id: string;
+  planId: string;
+  title: string;
+  wardId: string;
+  status: "approved" | "in_progress" | "completed";
+  plannedSpendInr: number;
+  actualSpendInr: number;
+  milestones: ProjectMilestone[];
+  outcomes: {
+    estimated: string;
+    planned: string;
+    verified: string;
+  };
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+}
+
 export interface ApiErrorPayload {
   code: string;
   message: string;

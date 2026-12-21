@@ -100,7 +100,7 @@ export function VillageCanvas({
     const init = async () => {
       await app.init({
         resizeTo: host,
-        backgroundColor: 0x1c3b24,
+        backgroundColor: 0xeef8f1,
         antialias: true,
         resolution: typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1,
         autoDensity: true,
@@ -353,7 +353,7 @@ export function VillageCanvas({
     <div
       ref={hostRef}
       data-testid="village-canvas"
-      className="relative h-full w-full select-none overflow-hidden rounded-2xl border-2 border-[#2d5a36] bg-[#1c3b24] shadow-inner"
+      className="relative h-full w-full select-none overflow-hidden bg-[#eef8f1]"
     />
   );
 }

@@ -23,6 +23,8 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   resident: [
     { href: "/resident", label: "Ward Home" },
     { href: "/leaderboard", label: "Leaderboard" },
+    { href: "/sms-simulator", label: "SMS Simulator" },
+    { href: "/tracking", label: "Project Tracking" },
     { href: "/decisions", label: "Decision Log" },
   ],
   municipal: [
@@ -30,6 +32,7 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/optimizer", label: "WARDWISE Optimizer" },
     { href: "/fairness", label: "Fairness Audit" },
+    { href: "/tracking", label: "Project Tracking" },
     { href: "/decisions", label: "Decision Log" },
   ],
   analyst: [
@@ -37,12 +40,14 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/optimizer", label: "WARDWISE Optimizer" },
     { href: "/fairness", label: "Fairness Audit" },
+    { href: "/tracking", label: "Project Tracking" },
     { href: "/decisions", label: "Decision Log" },
   ],
   youth_council: [
     { href: "/youth-council", label: "Council Review" },
     { href: "/resident", label: "Ward Home" },
     { href: "/leaderboard", label: "Leaderboard" },
+    { href: "/tracking", label: "Project Tracking" },
     { href: "/decisions", label: "Decision Log" },
   ],
 };

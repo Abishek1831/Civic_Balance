@@ -10,7 +10,10 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@blobatar/react": "^2.7.0",
+    "blobatar": "^2.7.0",
     "leaflet": "^1.9.4",
+    "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "pixi.js": "^8.24.0",
     "react": "19.3.1",

@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -7,6 +8,7 @@ import { RoleGuard } from "@/components/RoleGuard";
 import { StormTestPanel } from "@/components/simulation/StormTestPanel";
 import { ApiClientError, getApiClient } from "@/lib/api/client";
 import type {
+  CouncilRecommendation,
   DecisionAction,
   LeaderboardEntry,
   ScoreCard,
@@ -47,8 +49,13 @@ export default function MunicipalHomePage() {
   const [decisionError, setDecisionError] = useState<string | null>(null);
   const [submittingDecision, setSubmittingDecision] = useState(false);
 
+  const [councilRecs, setCouncilRecs] = useState<CouncilRecommendation[]>([]);
+  const [councilDrafts, setCouncilDrafts] = useState<Record<string, string>>({});
+  const [councilError, setCouncilError] = useState<string | null>(null);
+
   useEffect(() => {
     getApiClient().listWards().then(setWards);
+    getApiClient().listCouncilRecommendations().then(setCouncilRecs);
   }, []);
 
   useEffect(() => {
@@ -118,6 +125,17 @@ export default function MunicipalHomePage() {
     }
   }
 
+  async function handleCouncilRespond(recId: string) {
+    setCouncilError(null);
+    const text = councilDrafts[recId] ?? "";
+    try {
+      const updated = await getApiClient().respondToCouncilRecommendation(recId, text);
+      setCouncilRecs((prev) => prev.map((r) => (r.id === recId ? updated : r)));
+    } catch (err) {
+      setCouncilError(err instanceof ApiClientError ? err.message : "Failed to record response.");
+    }
+  }
+
   return (
     <RoleGuard allowedRoles={["municipal"]}>
       <AppShell
@@ -157,7 +175,7 @@ export default function MunicipalHomePage() {
             {entries.map((entry, idx) => (
               <article
                 key={entry.planId}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--civic-slate-200)] bg-white p-4 shadow-2xs"
+                className="civic-card flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--civic-slate-200)] bg-white p-4 shadow-2xs"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -230,6 +248,65 @@ export default function MunicipalHomePage() {
           </div>
         )}
 
+        {/* Youth Council Recommendations (Mandatory Response Rule) */}
+        <section
+          aria-label="Youth Council Recommendations"
+          className="mt-8 rounded-xl border border-[var(--civic-slate-200)] bg-white p-5 space-y-3"
+          data-testid="municipal-council-section"
+        >
+          <h2 className="text-base font-bold text-[var(--foreground)]">
+            Youth &amp; Future Generations Council Recommendations
+          </h2>
+          <p className="text-xs text-[var(--civic-slate-600)]">
+            Municipal officers must record a public response to every council recommendation.
+          </p>
+          {councilError && (
+            <p role="alert" className="text-xs text-red-700">
+              {councilError}
+            </p>
+          )}
+          <div className="space-y-3">
+            {councilRecs.map((rec) => (
+              <div
+                key={rec.id}
+                className="rounded-lg border border-[var(--civic-slate-200)] p-3 text-xs space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[var(--civic-green-700)]">
+                    {rec.wardId.toUpperCase()} · {rec.planTitle}
+                  </span>
+                  <span className="text-[var(--civic-slate-600)]">By {rec.submittedBy}</span>
+                </div>
+                <p className="text-sm font-semibold text-[var(--foreground)]">{rec.recommendation}</p>
+                {rec.municipalResponse ? (
+                  <p className="rounded bg-[var(--civic-green-50)] p-2 text-[var(--civic-green-800)]">
+                    ✓ Recorded response: {rec.municipalResponse}
+                  </p>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      aria-label={`Response for ${rec.planTitle}`}
+                      value={councilDrafts[rec.id] ?? ""}
+                      onChange={(e) =>
+                        setCouncilDrafts((prev) => ({ ...prev, [rec.id]: e.target.value }))
+                      }
+                      placeholder="Write mandatory on-record response..."
+                      className="flex-1 rounded border border-[var(--civic-slate-200)] px-2.5 py-1.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleCouncilRespond(rec.id)}
+                      className="rounded bg-[var(--civic-green-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)]"
+                    >
+                      Record Response
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+
         {pendingDecision && (
           <div
             role="dialog"
@@ -237,10 +314,21 @@ export default function MunicipalHomePage() {
             aria-label="Record Municipal Decision"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           >
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-              <h2 className="text-lg font-bold capitalize text-[var(--foreground)]">
-                {pendingDecision.action} Plan
-              </h2>
+            <div className="civic-dialog-enter w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="text-lg font-bold capitalize text-[var(--foreground)]">
+                  {pendingDecision.action} Plan
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Cancel"
+                  title="Cancel"
+                  onClick={() => setPendingDecision(null)}
+                  className="civic-press rounded-lg border border-[var(--civic-slate-200)] p-1.5 text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-50)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
               <p className="mt-1 text-sm text-[var(--civic-slate-600)]">
                 {pendingDecision.entry.title} (Score {pendingDecision.entry.scoreCard.totalScore})
               </p>
@@ -269,16 +357,9 @@ export default function MunicipalHomePage() {
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setPendingDecision(null)}
-                  className="rounded-lg border border-[var(--civic-slate-200)] px-3 py-1.5 text-xs font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
                   disabled={submittingDecision}
                   onClick={handleConfirmDecision}
-                  className="rounded-lg bg-[var(--civic-green-600)] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)] disabled:opacity-50"
+                  className="civic-press rounded-lg bg-[var(--civic-green-600)] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)] disabled:opacity-50"
                 >
                   {submittingDecision ? "Recording..." : "Confirm Decision"}
                 </button>

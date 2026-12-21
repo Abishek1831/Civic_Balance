@@ -1,5 +1,24 @@
 "use client";
 
+import {
+  ArrowLeft,
+  Check,
+  Droplets,
+  Lightbulb,
+  Move,
+  Recycle,
+  Redo2,
+  RotateCcw,
+  Route,
+  Trash2,
+  Trees,
+  Undo2,
+  Waves,
+  X,
+  ZoomIn,
+  ZoomOut,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -18,23 +37,32 @@ import type {
   WardTwinGrid,
 } from "@/lib/api/types";
 import { validatePlanLocally, validateTilePlacement } from "@/lib/builder/validation";
+import { useI18n } from "@/lib/i18n/I18nContext";
 
-const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], string> = {
-  flood: "🌊",
-  water: "💧",
-  waste: "♻️",
-  green: "🌳",
-  lighting: "💡",
-  access: "🛤️",
+const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], LucideIcon> = {
+  flood: Waves,
+  water: Droplets,
+  waste: Recycle,
+  green: Trees,
+  lighting: Lightbulb,
+  access: Route,
 };
 
 const MAX_BUILDERS = 3;
+const SIMPLE_MODE_IDS = new Set([
+  "storm-drain",
+  "rainwater-tank",
+  "tree-cluster",
+  "streetlight",
+]);
 
 function formatLakhs(inr: number): string {
   return `Rs ${(inr / 100000).toFixed(2)} L`;
 }
 
 export function CommunityBuilderWorkspace() {
+  const { lang, setLang, simpleMode, setSimpleMode, communityHallMode, setCommunityHallMode, t } =
+    useI18n();
   const searchParams = useSearchParams();
   const requestedWardId = searchParams.get("wardId") ?? "ward-01";
   const forkPlanId = searchParams.get("forkPlanId");
@@ -126,15 +154,18 @@ export function CommunityBuilderWorkspace() {
   );
 
   const filteredCatalogue = useMemo(() => {
+    const base = simpleMode
+      ? catalogue.filter((item) => SIMPLE_MODE_IDS.has(item.id))
+      : catalogue;
     const q = facilityQuery.trim().toLowerCase();
-    if (!q) return catalogue;
-    return catalogue.filter(
+    if (!q) return base;
+    return base.filter(
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.nameTa.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q),
     );
-  }, [catalogue, facilityQuery]);
+  }, [catalogue, facilityQuery, simpleMode]);
 
   const activeTool = useMemo(() => {
     if (movingPlacementIndex !== null) {
@@ -332,7 +363,7 @@ export function CommunityBuilderWorkspace() {
 
   if (loading || !grid || !ward) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-[#132a1a] text-white">
+      <main className="min-h-screen flex items-center justify-center bg-[#f6faf7] text-[var(--foreground)]">
         <p className="text-sm">Loading ward village twin...</p>
       </main>
     );
@@ -345,112 +376,9 @@ export function CommunityBuilderWorkspace() {
     : null;
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#132a1a] text-white">
-      {/* Top Clash-style HUD */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2d5a36] bg-[#183521] px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/resident"
-            className="rounded-lg border border-[#3a7046] bg-[#20452b] px-2.5 py-1.5 text-xs font-medium text-emerald-100 hover:bg-[#2a5938]"
-          >
-            ← Wards
-          </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="rounded bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300">
-                {ward.code}
-              </span>
-              <input
-                aria-label="Plan title"
-                value={planTitle}
-                onChange={(e) => setPlanTitle(e.target.value)}
-                className="rounded border border-[#3a7046] bg-[#112617] px-2 py-0.5 text-sm font-semibold text-white focus:border-emerald-400 focus:outline-none"
-              />
-            </div>
-            <p className="mt-0.5 text-xs text-emerald-200/80">
-              Builders: {activeBuilders} / {MAX_BUILDERS} busy · Est. {estimatedDays} days · Synthetic
-            </p>
-          </div>
-        </div>
-
-        {/* Gold/Budget Bar + Actions */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl border border-[#3a7046] bg-[#112617] px-3 py-1.5">
-            <select
-              aria-label="Budget pool"
-              value={budgetPool}
-              onChange={(e) => setBudgetPool(e.target.value as "municipal" | "csr")}
-              className="rounded bg-[#20452b] px-2 py-0.5 text-xs font-semibold text-amber-200"
-            >
-              <option value="municipal">Municipal Gold</option>
-              <option value="csr">CSR Climate Pool</option>
-            </select>
-            <div className="min-w-[140px]">
-              <div className="flex justify-between text-xs font-semibold">
-                <span className={remainingBudgetInr < 0 ? "text-red-400" : "text-amber-300"}>
-                  {formatLakhs(remainingBudgetInr)} left
-                </span>
-                <span className="text-emerald-200/70">{budgetUsedPercent}%</span>
-              </div>
-              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#244a30]">
-                <div
-                  className={`h-full transition-all ${
-                    remainingBudgetInr < 0 ? "bg-red-500" : "bg-amber-400"
-                  }`}
-                  style={{ width: `${budgetUsedPercent}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={!canUndo}
-              onClick={() => setHistoryIndex((i) => Math.max(0, i - 1))}
-              className="rounded-lg border border-[#3a7046] bg-[#20452b] px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
-            >
-              Undo
-            </button>
-            <button
-              type="button"
-              disabled={!canRedo}
-              onClick={() => setHistoryIndex((i) => Math.min(history.length - 1, i + 1))}
-              className="rounded-lg border border-[#3a7046] bg-[#20452b] px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
-            >
-              Redo
-            </button>
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={handleSaveDraft}
-              className="rounded-lg border border-emerald-500/60 bg-[#20452b] px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-[#2a5938] disabled:opacity-50"
-            >
-              {busyAction === "save" ? "Saving..." : "Save Draft"}
-            </button>
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={handleRunStormTest}
-              className="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 shadow hover:bg-sky-400 disabled:opacity-50"
-            >
-              Run Storm Test
-            </button>
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={handleSubmitPlan}
-              className="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow hover:bg-amber-400 disabled:opacity-50"
-            >
-              {busyAction === "submit" ? "Submitting..." : "Submit Plan"}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Village Viewport + Facilities Sidebar */}
-      <div className="flex flex-1 min-h-0 overflow-hidden">
-        <main className="relative flex-1 p-3 overflow-hidden">
+    <div className="h-screen w-screen flex flex-col md:flex-row overflow-hidden bg-[#f6faf7] text-[var(--foreground)]">
+      {/* Full-bleed Map Viewport (Neal.fun inspired) */}
+      <main className="relative flex-1 min-h-0 h-full overflow-hidden">
         {mapMode === "village" ? (
           <VillageCanvas
             grid={grid}
@@ -481,20 +409,38 @@ export function CommunityBuilderWorkspace() {
           />
         )}
 
-        {/* Floating Map Mode, Layer Toggles & Zoom */}
-        <aside className="absolute left-6 top-6 z-[500] flex flex-col gap-2 rounded-xl border border-[#3a7046] bg-[#183521]/95 p-3 shadow-lg backdrop-blur">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/80">
-            Map View
-          </p>
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#112617] p-1">
+        {/* Top-left Floating Brand & Ward Pill */}
+        <div className="absolute left-5 top-5 z-[500] flex items-center gap-2.5 rounded-full border border-[var(--civic-slate-200)] bg-white/90 px-4 py-2 shadow-md backdrop-blur-md">
+          <Link
+            href="/resident"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[var(--civic-green-700)] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Wards</span>
+          </Link>
+          <span className="h-3.5 w-px bg-[var(--civic-slate-200)]" />
+          <span className="rounded bg-[var(--civic-green-100)] px-2 py-0.5 text-[11px] font-bold text-[var(--civic-green-800)]">
+            {ward.code}
+          </span>
+          <input
+            aria-label="Plan title"
+            value={planTitle}
+            onChange={(e) => setPlanTitle(e.target.value)}
+            className="w-40 bg-transparent text-xs font-semibold text-[var(--foreground)] focus:outline-none"
+          />
+        </div>
+
+        {/* Floating Map View & Layer Controls (Top-left below brand pill) */}
+        <aside className="absolute left-5 top-18 z-[500] flex flex-col gap-2 rounded-2xl border border-[var(--civic-slate-200)] bg-white/90 p-3 shadow-md backdrop-blur-md">
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--civic-green-50)] p-1">
             <button
               type="button"
               aria-pressed={mapMode === "village"}
               onClick={() => setMapMode("village")}
-              className={`rounded px-2 py-1 text-[11px] font-semibold ${
+              className={`rounded px-2.5 py-1 text-[11px] font-semibold ${
                 mapMode === "village"
-                  ? "bg-emerald-600 text-white"
-                  : "text-emerald-200/75 hover:text-white"
+                  ? "bg-[var(--civic-green-600)] text-white"
+                  : "text-[var(--civic-slate-600)] hover:text-[var(--foreground)]"
               }`}
             >
               Village 2.5D
@@ -503,84 +449,109 @@ export function CommunityBuilderWorkspace() {
               type="button"
               aria-pressed={mapMode === "real_map"}
               onClick={() => setMapMode("real_map")}
-              className={`rounded px-2 py-1 text-[11px] font-semibold ${
+              className={`rounded px-2.5 py-1 text-[11px] font-semibold ${
                 mapMode === "real_map"
-                  ? "bg-emerald-600 text-white"
-                  : "text-emerald-200/75 hover:text-white"
+                  ? "bg-[var(--civic-green-600)] text-white"
+                  : "text-[var(--civic-slate-600)] hover:text-[var(--foreground)]"
               }`}
             >
               Real Map
             </button>
           </div>
           {mapMode === "real_map" && (
-            <p className="text-[10px] text-amber-200">
+            <p className="text-[10px] font-medium text-[var(--civic-green-800)]">
               {grid.isSynthetic ? "OSM Basemap · Synthetic Grid" : "Real Ward GIS"}
             </p>
           )}
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200/80">
-            Map Layers
-          </p>
-          {(
-            [
-              ["terrain", "Terrain"],
-              ["flood", "Flood-prone"],
-              ["population", "Population"],
-              ["assets", "Existing Assets"],
-            ] as [keyof LayerVisibility, string][]
-          ).map(([key, label]) => (
-            <label key={key} className="flex items-center gap-2 text-xs cursor-pointer">
-              <input
-                type="checkbox"
-                checked={layers[key]}
-                onChange={(e) => setLayers((prev) => ({ ...prev, [key]: e.target.checked }))}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-
-          <div className="mt-1 flex items-center gap-1 border-t border-[#3a7046] pt-2">
-            <button
-              type="button"
-              aria-label="Zoom out"
-              onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
-              className="rounded bg-[#20452b] px-2 py-1 text-xs font-bold hover:bg-[#2a5938]"
-            >
-              -
-            </button>
-            <button
-              type="button"
-              aria-label="Zoom in"
-              onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.15).toFixed(2))))}
-              className="rounded bg-[#20452b] px-2 py-1 text-xs font-bold hover:bg-[#2a5938]"
-            >
-              +
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setZoom(1);
-                setResetSignal((s) => s + 1);
-              }}
-              className="rounded bg-[#20452b] px-2 py-1 text-xs hover:bg-[#2a5938]"
-            >
-              Reset
-            </button>
+          <div className="space-y-1 pt-1">
+            {(
+              [
+                ["terrain", "Terrain"],
+                ["flood", "Flood-prone"],
+                ["population", "Population"],
+                ["assets", "Existing Assets"],
+              ] as [keyof LayerVisibility, string][]
+            ).map(([key, label]) => (
+              <label
+                key={key}
+                className="flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  checked={layers[key]}
+                  onChange={(e) => setLayers((prev) => ({ ...prev, [key]: e.target.checked }))}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
           </div>
         </aside>
 
-        {/* Floating Validity Ghost Banner (Icon + Text, never color alone) */}
+        {/* Selected Placement Inspector (Floating Top-Right of Map) */}
+        {selectedPlacement && selectedPlacementItem && (
+          <div className="absolute right-5 top-5 z-[500] w-60 rounded-2xl border border-[var(--civic-green-600)] bg-white/95 p-3.5 shadow-lg backdrop-blur-md">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--civic-green-700)]">
+              Selected Structure
+            </p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[var(--foreground)]">
+              {(() => {
+                const Icon = CATEGORY_ICONS[selectedPlacementItem.category];
+                return <Icon className="h-4 w-4 text-[var(--civic-green-700)]" aria-hidden="true" />;
+              })()}
+              <span>{selectedPlacementItem.name}</span>
+            </p>
+            <p className="text-xs text-[var(--civic-slate-600)]">
+              Tile ({selectedPlacement.x}, {selectedPlacement.y}) ·{" "}
+              {formatLakhs(selectedPlacementItem.costInr)}
+            </p>
+            <div className="mt-2.5 flex gap-2">
+              <button
+                type="button"
+                aria-label={movingPlacementIndex === selectedPlacementIndex ? "Cancel Move" : "Move"}
+                title={movingPlacementIndex === selectedPlacementIndex ? "Cancel Move" : "Move"}
+                onClick={() =>
+                  setMovingPlacementIndex(
+                    movingPlacementIndex === selectedPlacementIndex ? null : selectedPlacementIndex,
+                  )
+                }
+                className="civic-press flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--civic-slate-200)] bg-[var(--civic-green-50)] px-2.5 py-1.5 text-xs font-semibold text-[var(--civic-green-800)] hover:bg-[var(--civic-green-100)]"
+              >
+                <Move className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{movingPlacementIndex === selectedPlacementIndex ? "Cancel" : "Move"}</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Remove"
+                title="Remove"
+                onClick={() => {
+                  const next = placements.filter((_, i) => i !== selectedPlacementIndex);
+                  commitPlacements(next);
+                  setSelectedPlacementIndex(null);
+                  setMovingPlacementIndex(null);
+                }}
+                className="civic-press inline-flex items-center justify-center rounded-lg bg-red-600 px-3 py-1.5 text-white hover:bg-red-700"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Bottom-Center Floating Action / Validity Pill (Neal.fun style) */}
         {hoverValidation && activeTool && (
           <div
             data-testid="placement-validity"
-            className={`absolute left-1/2 top-6 z-[500] -translate-x-1/2 rounded-full border px-4 py-1.5 text-xs font-semibold shadow-lg backdrop-blur ${
+            className={`civic-dialog-enter absolute bottom-6 left-1/2 z-[500] -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-semibold tracking-wide shadow-lg backdrop-blur-md transition-colors duration-150 ${
               hoverValidation.valid
-                ? "border-emerald-400 bg-emerald-950/90 text-emerald-100"
-                : "border-red-400 bg-red-950/90 text-red-100"
+                ? "border-emerald-400 bg-white/95 text-emerald-900"
+                : "border-red-400 bg-white/95 text-red-800"
             }`}
           >
-            <span aria-hidden="true" className="mr-1.5">
-              {hoverValidation.valid ? "✓" : "✕"}
-            </span>
+            {hoverValidation.valid ? (
+              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            ) : (
+              <X className="h-3.5 w-3.5 shrink-0 text-red-700" aria-hidden="true" />
+            )}
             <span>
               {activeTool.name} @ ({hoverValidation.x}, {hoverValidation.y}):{" "}
               {hoverValidation.reason}
@@ -588,53 +559,23 @@ export function CommunityBuilderWorkspace() {
           </div>
         )}
 
-        {/* Selected Placement Inspector (Move / Remove) */}
-        {selectedPlacement && selectedPlacementItem && (
-          <div className="absolute right-6 top-6 z-[500] w-60 rounded-xl border border-amber-400/60 bg-[#183521]/95 p-3 shadow-lg">
-            <p className="text-xs font-bold text-amber-300">Selected Structure</p>
-            <p className="mt-1 text-sm font-semibold">
-              {CATEGORY_ICONS[selectedPlacementItem.category]} {selectedPlacementItem.name}
-            </p>
-            <p className="text-xs text-emerald-200/80">
-              Tile ({selectedPlacement.x}, {selectedPlacement.y}) ·{" "}
-              {formatLakhs(selectedPlacementItem.costInr)}
-            </p>
-            <div className="mt-2.5 flex gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setMovingPlacementIndex(
-                    movingPlacementIndex === selectedPlacementIndex ? null : selectedPlacementIndex,
-                  )
-                }
-                className="flex-1 rounded bg-[#20452b] px-2.5 py-1 text-xs font-semibold hover:bg-[#2a5938]"
-              >
-                {movingPlacementIndex === selectedPlacementIndex ? "Cancel Move" : "Move"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = placements.filter((_, i) => i !== selectedPlacementIndex);
-                  commitPlacements(next);
-                  setSelectedPlacementIndex(null);
-                  setMovingPlacementIndex(null);
-                }}
-                className="flex-1 rounded bg-red-700/80 px-2.5 py-1 text-xs font-semibold hover:bg-red-600"
-              >
-                Remove
-              </button>
-            </div>
+        {simpleMode && (
+          <div
+            data-testid="simple-mode-prompt"
+            className="absolute bottom-16 left-1/2 z-[500] -translate-x-1/2 rounded-full border border-[var(--civic-green-600)] bg-white/95 px-4 py-1.5 text-xs font-medium text-[var(--civic-green-800)] shadow-md backdrop-blur-md"
+          >
+            {t("simplePrompt")}
           </div>
         )}
 
-        {/* Gate Failures or Status Banner */}
+        {/* Gate Failures or Status Banner (Bottom-Left) */}
         {(gateErrors.length > 0 || statusMessage) && (
           <div
             role="status"
-            className={`absolute left-6 bottom-6 z-[500] max-w-md rounded-xl border p-3 text-xs shadow-lg ${
+            className={`absolute bottom-6 left-5 z-[500] max-w-sm rounded-2xl border p-3 text-xs shadow-lg backdrop-blur-md ${
               gateErrors.length > 0
-                ? "border-red-400 bg-red-950/95 text-red-100"
-                : "border-emerald-400 bg-emerald-950/95 text-emerald-100"
+                ? "border-red-300 bg-red-50/95 text-red-900"
+                : "border-emerald-300 bg-white/95 text-emerald-900"
             }`}
           >
             {gateErrors.length > 0 ? (
@@ -647,7 +588,7 @@ export function CommunityBuilderWorkspace() {
               <p className="font-semibold">
                 ✓ {statusMessage}{" "}
                 {savedRecord && (
-                  <span className="font-normal text-emerald-200">
+                  <span className="font-normal text-[var(--civic-slate-600)]">
                     ({savedRecord.placements.length} interventions ·{" "}
                     {formatLakhs(savedRecord.totalCostInr)})
                   </span>
@@ -657,110 +598,273 @@ export function CommunityBuilderWorkspace() {
           </div>
         )}
 
-        {/* Accessible Keyboard Tile Target & Place Control */}
-        <div className="absolute right-6 bottom-6 z-[500] flex items-center gap-2 rounded-xl border border-[#3a7046] bg-[#183521]/95 px-3 py-2 shadow-lg">
-          <label className="text-xs text-emerald-200">
-            X
-            <input
-              aria-label="Target tile X"
-              type="number"
-              min={0}
-              max={grid.width - 1}
-              value={targetTile.x}
-              onChange={(e) =>
-                setTargetTile((t) => ({
-                  ...t,
-                  x: Math.max(0, Math.min(grid.width - 1, Number(e.target.value) || 0)),
-                }))
-              }
-              className="ml-1 w-12 rounded border border-[#3a7046] bg-[#112617] px-1.5 py-0.5 text-xs text-white"
-            />
-          </label>
-          <label className="text-xs text-emerald-200">
-            Y
-            <input
-              aria-label="Target tile Y"
-              type="number"
-              min={0}
-              max={grid.height - 1}
-              value={targetTile.y}
-              onChange={(e) =>
-                setTargetTile((t) => ({
-                  ...t,
-                  y: Math.max(0, Math.min(grid.height - 1, Number(e.target.value) || 0)),
-                }))
-              }
-              className="ml-1 w-12 rounded border border-[#3a7046] bg-[#112617] px-1.5 py-0.5 text-xs text-white"
-            />
-          </label>
+        {/* Bottom-Right Floating Zoom Pill */}
+        <div className="absolute bottom-6 right-5 z-[500] flex items-center gap-1 rounded-full border border-[var(--civic-slate-200)] bg-white/90 px-2 py-1 shadow-md backdrop-blur-md">
           <button
             type="button"
-            onClick={() => handleTileAction(targetTile)}
-            className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+            aria-label="Zoom out"
+            title="Zoom out"
+            onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
+            className="civic-press rounded-full p-1.5 text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
           >
-            {movingPlacementIndex !== null ? "Move Here" : "Place on Tile"}
+            <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            title="Zoom in"
+            onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.15).toFixed(2))))}
+            className="civic-press rounded-full p-1.5 text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
+          >
+            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Reset"
+            title="Reset view"
+            onClick={() => {
+              setZoom(1);
+              setResetSignal((s) => s + 1);
+            }}
+            className="civic-press rounded-full p-1.5 text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-50)]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
-        </main>
+      </main>
 
-        {/* Right Facilities Sidebar with Search */}
-        <aside
-          aria-label="Build menu"
-          className="w-72 shrink-0 flex flex-col border-l border-[#2d5a36] bg-[#183521] p-3"
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-200/90">
-              Facilities ({filteredCatalogue.length})
-            </h2>
+      {/* Frosted Right Control Sidebar (Neal.fun inspired) */}
+      <aside
+        aria-label="Build menu"
+        className="w-full h-[46vh] md:h-full md:w-80 shrink-0 flex flex-col border-t md:border-t-0 md:border-l border-[var(--civic-slate-200)] bg-white/95 p-4 md:p-5 backdrop-blur-md"
+      >
+        <div className="text-center">
+          <h1 className="text-lg font-light tracking-[0.18em] uppercase text-[var(--foreground)]">
+            Community Builder
+          </h1>
+          <p className="mt-1 text-[11px] text-[var(--civic-slate-600)]">
+            Builders: {activeBuilders} / {MAX_BUILDERS} busy · Est. {estimatedDays} days · Synthetic
+          </p>
+        </div>
+
+        {/* Budget Pool & Resource Bar */}
+        <div className="mt-4 rounded-xl border border-[var(--civic-slate-200)] bg-[var(--civic-green-50)]/70 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <select
+              aria-label="Budget pool"
+              value={budgetPool}
+              onChange={(e) => setBudgetPool(e.target.value as "municipal" | "csr")}
+              className="rounded border border-[var(--civic-slate-200)] bg-white px-2 py-0.5 text-xs font-semibold text-[var(--civic-green-800)]"
+            >
+              <option value="municipal">Municipal Gold</option>
+              <option value="csr">CSR Climate Pool</option>
+            </select>
+            <span
+              className={`text-xs font-bold ${
+                remainingBudgetInr < 0 ? "text-red-700" : "text-[var(--civic-green-800)]"
+              }`}
+            >
+              {formatLakhs(remainingBudgetInr)} left
+            </span>
           </div>
-          <input
-            type="search"
-            aria-label="Search facilities"
-            value={facilityQuery}
-            onChange={(e) => setFacilityQuery(e.target.value)}
-            placeholder="Search facilities..."
-            className="mt-2 w-full rounded-lg border border-[#3a7046] bg-[#112617] px-3 py-1.5 text-xs text-white placeholder:text-emerald-200/50 focus:border-amber-400 focus:outline-none"
-          />
-          <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">
-            {filteredCatalogue.length === 0 ? (
-              <p className="text-xs text-emerald-200/70">
-                No facilities match &ldquo;{facilityQuery}&rdquo;.
-              </p>
-            ) : (
-              filteredCatalogue.map((item) => {
-                const selected = selectedToolId === item.id && movingPlacementIndex === null;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setMovingPlacementIndex(null);
-                      setSelectedToolId(item.id);
-                    }}
-                    className={`w-full rounded-xl border px-3 py-2.5 text-left transition-all ${
-                      selected
-                        ? "border-amber-400 bg-[#255233] ring-2 ring-amber-400/40"
-                        : "border-[#3a7046] bg-[#122919] hover:bg-[#1e4229]"
-                    }`}
-                  >
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--civic-slate-200)]">
+            <div
+              className={`h-full transition-all ${
+                remainingBudgetInr < 0 ? "bg-red-500" : "bg-[var(--civic-green-600)]"
+              }`}
+              style={{ width: `${budgetUsedPercent}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Search & Facilities List */}
+        <div className="mt-4 flex items-center justify-between">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--civic-slate-600)]">
+            {t("facilities")} ({filteredCatalogue.length})
+          </h2>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label="Undo"
+              title="Undo"
+              disabled={!canUndo}
+              onClick={() => setHistoryIndex((i) => Math.max(0, i - 1))}
+              className="civic-press rounded border border-[var(--civic-slate-200)] p-1 text-[var(--foreground)] hover:bg-[var(--civic-green-50)] disabled:opacity-40"
+            >
+              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Redo"
+              title="Redo"
+              disabled={!canRedo}
+              onClick={() => setHistoryIndex((i) => Math.min(history.length - 1, i + 1))}
+              className="civic-press rounded border border-[var(--civic-slate-200)] p-1 text-[var(--foreground)] hover:bg-[var(--civic-green-50)] disabled:opacity-40"
+            >
+              <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <input
+          type="search"
+          aria-label="Search facilities"
+          value={facilityQuery}
+          onChange={(e) => setFacilityQuery(e.target.value)}
+          placeholder={t("searchFacilities")}
+          className="mt-2 w-full rounded-lg border border-[var(--civic-slate-200)] bg-[var(--civic-green-50)]/40 px-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--civic-slate-600)] focus:border-[var(--civic-green-600)] focus:outline-none"
+        />
+
+        <div className="mt-2.5 flex-1 space-y-1.5 overflow-y-auto pr-1">
+          {filteredCatalogue.length === 0 ? (
+            <p className="text-xs text-[var(--civic-slate-600)]">
+              No facilities match &ldquo;{facilityQuery}&rdquo;.
+            </p>
+          ) : (
+            filteredCatalogue.map((item) => {
+              const selected = selectedToolId === item.id && movingPlacementIndex === null;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setMovingPlacementIndex(null);
+                    setSelectedToolId(item.id);
+                  }}
+                  className={`civic-press w-full rounded-xl border px-3 py-2 text-left ${
+                    selected
+                      ? "border-[var(--civic-green-600)] bg-[var(--civic-green-50)] ring-2 ring-[var(--civic-green-600)]/20"
+                      : "border-[var(--civic-slate-200)] bg-white hover:bg-[var(--civic-green-50)]/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span aria-hidden="true" className="text-base">
-                        {CATEGORY_ICONS[item.category]}
+                      {(() => {
+                        const Icon = CATEGORY_ICONS[item.category];
+                        return (
+                          <Icon
+                            className="h-4 w-4 shrink-0 text-[var(--civic-green-700)]"
+                            aria-hidden="true"
+                          />
+                        );
+                      })()}
+                      <span className="text-xs font-semibold text-[var(--foreground)]">
+                        {lang === "ta" ? item.nameTa : item.name}
                       </span>
-                      <span className="text-xs font-bold text-white">{item.name}</span>
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-[11px] text-amber-300">
-                      <span>{formatLakhs(item.costInr)}</span>
-                      <span className="text-emerald-200/75">{item.buildTimeDays}d</span>
-                    </div>
-                  </button>
-                );
-              })
-            )}
+                    <span className="text-[11px] font-medium text-[var(--civic-green-700)]">
+                      {formatLakhs(item.costInr)}
+                    </span>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Tile Target + Primary Actions */}
+        <div className="mt-3 space-y-2.5 border-t border-[var(--civic-slate-200)] pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs text-[var(--civic-slate-600)]">
+              X
+              <input
+                aria-label="Target tile X"
+                type="number"
+                min={0}
+                max={grid.width - 1}
+                value={targetTile.x}
+                onChange={(e) =>
+                  setTargetTile((t) => ({
+                    ...t,
+                    x: Math.max(0, Math.min(grid.width - 1, Number(e.target.value) || 0)),
+                  }))
+                }
+                className="ml-1 w-12 rounded border border-[var(--civic-slate-200)] px-1.5 py-1 text-xs"
+              />
+            </label>
+            <label className="text-xs text-[var(--civic-slate-600)]">
+              Y
+              <input
+                aria-label="Target tile Y"
+                type="number"
+                min={0}
+                max={grid.height - 1}
+                value={targetTile.y}
+                onChange={(e) =>
+                  setTargetTile((t) => ({
+                    ...t,
+                    y: Math.max(0, Math.min(grid.height - 1, Number(e.target.value) || 0)),
+                  }))
+                }
+                className="ml-1 w-12 rounded border border-[var(--civic-slate-200)] px-1.5 py-1 text-xs"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => handleTileAction(targetTile)}
+              className="flex-1 rounded-lg border border-[var(--civic-green-600)] bg-[var(--civic-green-50)] px-2.5 py-1.5 text-xs font-semibold text-[var(--civic-green-800)] hover:bg-[var(--civic-green-100)]"
+            >
+              {movingPlacementIndex !== null ? "Move Here" : t("placeOnTile")}
+            </button>
           </div>
-        </aside>
-      </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleSaveDraft}
+              className="rounded-lg border border-[var(--civic-slate-200)] bg-white px-3 py-2 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--civic-green-50)] disabled:opacity-50"
+            >
+              {busyAction === "save" ? "Saving..." : t("saveDraft")}
+            </button>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleRunStormTest}
+              className="rounded-lg border border-sky-600 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100 disabled:opacity-50"
+            >
+              {t("runStormTest")}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            disabled={busyAction !== null}
+            onClick={handleSubmitPlan}
+            className="civic-press w-full rounded-xl bg-[var(--civic-green-600)] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[var(--civic-green-700)] disabled:opacity-50"
+          >
+            {busyAction === "submit" ? "Submitting..." : t("submitPlan")}
+          </button>
+
+          {/* Subtle Accessibility Footer */}
+          <div className="flex items-center justify-between pt-1 text-[11px] text-[var(--civic-slate-600)]">
+            <button
+              type="button"
+              aria-pressed={simpleMode}
+              onClick={() => setSimpleMode(!simpleMode)}
+              className={`hover:underline ${simpleMode ? "font-bold text-[var(--civic-green-700)]" : ""}`}
+            >
+              {t("simpleMode")}
+            </button>
+            <button
+              type="button"
+              aria-pressed={communityHallMode}
+              onClick={() => setCommunityHallMode(!communityHallMode)}
+              className={`hover:underline ${communityHallMode ? "font-bold text-[var(--civic-green-700)]" : ""}`}
+            >
+              {t("hallMode")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang(lang === "en" ? "ta" : "en")}
+              className="font-semibold text-[var(--civic-green-800)] hover:underline"
+            >
+              {lang === "en" ? "தமிழ்" : "EN"}
+            </button>
+          </div>
+        </div>
+      </aside>
       {stormOpen && (
         <StormTestPanel
           grid={grid}
