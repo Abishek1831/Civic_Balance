@@ -47,13 +47,13 @@ def apply_municipal_decision(
     cleaned_reason = reason.strip()
     if action in REASONS_REQUIRED_ACTIONS and not cleaned_reason:
         raise AppError(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "REASON_REQUIRED",
             "A written reason is mandatory for approve, reject, and defer decisions.",
         )
     if not cleaned_reason:
         raise AppError(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "REASON_REQUIRED",
             "A written reason is mandatory for every municipal decision.",
         )
@@ -112,7 +112,7 @@ def _apply_decision_locked(
     if action == "approved":
         if not plan.is_valid:
             raise AppError(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "PLAN_GATE_FAILED",
                 "Cannot approve a plan that has not passed hard gate validation.",
             )

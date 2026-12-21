@@ -71,7 +71,7 @@ def create_council_review(
         raise AppError(status.HTTP_404_NOT_FOUND, "PLAN_NOT_FOUND", f"Plan '{payload.plan_id}' not found.")
     if plan.status == "draft":
         raise AppError(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "PLAN_NOT_ELIGIBLE",
             "Draft plans cannot be reviewed by the Youth Council.",
         )

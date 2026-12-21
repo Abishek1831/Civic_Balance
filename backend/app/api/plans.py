@@ -118,14 +118,14 @@ def _replace_placements(
         iid = p["intervention_id"]
         if iid not in catalogue:
             raise AppError(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "UNKNOWN_INTERVENTION",
                 f"Unknown intervention '{iid}'.",
             )
         tile = (int(p["x"]), int(p["y"]))
         if tile in seen_tiles:
             raise AppError(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "DUPLICATE_TILE_PLACEMENT",
                 f"Duplicate placement on tile ({tile[0]}, {tile[1]}).",
             )
@@ -171,7 +171,7 @@ def _resolve_event(event_id: str, params: dict[str, Any]) -> dict[str, Any]:
     events: dict[str, Any] = params.get("design_events", {})
     if event_id not in events:
         raise AppError(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "UNKNOWN_EVENT",
             f"Design event '{event_id}' is not defined.",
             {"availableEvents": sorted(events.keys())},
@@ -560,7 +560,7 @@ def submit_plan(
     val, catalogue, _ = _validate_placements_payload(db, ward, plan.budget_pool, placements)
     if not val["valid"]:
         raise AppError(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "PLAN_GATE_FAILED",
             val["gate_failures"][0] if val["gate_failures"] else "Plan failed hard gates.",
             {"gateFailures": val["gate_failures"], "missingDependencies": val["missing_dependencies"]},

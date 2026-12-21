@@ -98,7 +98,7 @@ def get_catalogue(
         allowed_cats = {"flood", "water", "waste", "green", "lighting", "access"}
         if category not in allowed_cats:
             raise AppError(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "INVALID_CATEGORY",
                 f"Category must be one of {sorted(allowed_cats)}.",
             )

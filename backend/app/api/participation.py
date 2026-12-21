@@ -126,7 +126,7 @@ def add_comment(
 
     cleaned = payload.body.strip()
     if not cleaned:
-        raise AppError(status.HTTP_422_UNPROCESSABLE_ENTITY, "EMPTY_COMMENT", "Comment body cannot be empty.")
+        raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "EMPTY_COMMENT", "Comment body cannot be empty.")
 
     if payload.parent_id:
         parent = db.scalar(select(Comment).where(Comment.id == payload.parent_id, Comment.plan_id == plan_id))

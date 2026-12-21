@@ -67,7 +67,7 @@ def cast_quadratic_endorsement(
 ) -> dict[str, object]:
     if not isinstance(votes, int) or isinstance(votes, bool) or votes <= 0:
         raise AppError(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "INVALID_VOTES",
             "Votes must be a positive whole integer.",
         )
@@ -106,7 +106,7 @@ def cast_quadratic_endorsement(
 
         if votes > int(vround.per_plan_vote_cap):
             raise AppError(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "VOTE_CAP_EXCEEDED",
                 f"Maximum {vround.per_plan_vote_cap} votes allowed per plan in this round.",
                 {"requestedVotes": votes, "perPlanVoteCap": int(vround.per_plan_vote_cap)},
@@ -119,7 +119,7 @@ def cast_quadratic_endorsement(
             raise AppError(status.HTTP_404_NOT_FOUND, "PLAN_NOT_FOUND", f"Plan '{plan_id}' was not found.")
         if plan.status == "draft":
             raise AppError(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "PLAN_NOT_ELIGIBLE",
                 "Draft plans cannot receive public endorsements.",
             )
@@ -175,7 +175,7 @@ def cast_quadratic_endorsement(
         if current_balance < credit_cost:
             db.rollback()
             raise AppError(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "INSUFFICIENT_CREDITS",
                 f"Casting {votes} votes costs {credit_cost} credits, but only {current_balance} remain.",
                 {
