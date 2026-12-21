@@ -1,5 +1,6 @@
 "use client";
 
+import { Droplets, Lightbulb, Recycle, Route, Trees, Waves, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -20,13 +21,13 @@ import type {
 import { validatePlanLocally, validateTilePlacement } from "@/lib/builder/validation";
 import { useI18n } from "@/lib/i18n/I18nContext";
 
-const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], string> = {
-  flood: "🌊",
-  water: "💧",
-  waste: "♻️",
-  green: "🌳",
-  lighting: "💡",
-  access: "🛤️",
+const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], LucideIcon> = {
+  flood: Waves,
+  water: Droplets,
+  waste: Recycle,
+  green: Trees,
+  lighting: Lightbulb,
+  access: Route,
 };
 
 const MAX_BUILDERS = 3;
@@ -635,8 +636,12 @@ export function CommunityBuilderWorkspace() {
         {selectedPlacement && selectedPlacementItem && (
           <div className="absolute right-6 top-6 z-[500] w-60 rounded-xl border border-amber-400/60 bg-[#183521]/95 p-3 shadow-lg">
             <p className="text-xs font-bold text-amber-300">Selected Structure</p>
-            <p className="mt-1 text-sm font-semibold">
-              {CATEGORY_ICONS[selectedPlacementItem.category]} {selectedPlacementItem.name}
+            <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
+              {(() => {
+                const Icon = CATEGORY_ICONS[selectedPlacementItem.category];
+                return <Icon className="h-4 w-4 text-emerald-300" aria-hidden="true" />;
+              })()}
+              <span>{selectedPlacementItem.name}</span>
             </p>
             <p className="text-xs text-emerald-200/80">
               Tile ({selectedPlacement.x}, {selectedPlacement.y}) ·{" "}
@@ -797,9 +802,10 @@ export function CommunityBuilderWorkspace() {
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span aria-hidden="true" className="text-base">
-                        {CATEGORY_ICONS[item.category]}
-                      </span>
+                      {(() => {
+                        const Icon = CATEGORY_ICONS[item.category];
+                        return <Icon className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />;
+                      })()}
                       <span className="text-xs font-bold text-white">
                         {lang === "ta" ? item.nameTa : item.name}
                       </span>

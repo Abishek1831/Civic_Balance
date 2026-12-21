@@ -1,5 +1,8 @@
 "use client";
 
+import { Blobatar } from "@blobatar/react";
+import "blobatar/motion.css";
+import { Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -45,7 +48,7 @@ export function AppShell({
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-[var(--civic-slate-200)] bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href={user ? ROLE_NAV_ITEMS[user.role][0].href : "/login"}
@@ -59,28 +62,7 @@ export function AppShell({
           </div>
 
           {user && (
-            <nav aria-label="Primary" className="flex flex-wrap items-center gap-2">
-              {navItems.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-[var(--civic-green-600)] text-white"
-                        : "text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-50)] hover:text-[var(--civic-green-800)]"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          )}
-
-          {user && (
-            <div className="relative flex items-center gap-3">
+            <div className="relative ml-auto flex shrink-0 items-center gap-3">
               <div className="flex rounded-lg border border-[var(--civic-slate-200)] p-0.5 text-xs">
                 <button
                   type="button"
@@ -111,9 +93,10 @@ export function AppShell({
                 type="button"
                 aria-label={`Notifications (${unreadCount} unread)`}
                 onClick={() => setBellOpen((o) => !o)}
-                className="relative rounded-lg border border-[var(--civic-slate-200)] px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--civic-green-50)]"
+                className="relative flex items-center rounded-lg border border-[var(--civic-slate-200)] px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--civic-green-50)]"
               >
-                🔔 {unreadCount > 0 && <span className="ml-1 font-bold text-[var(--civic-green-700)]">{unreadCount}</span>}
+                <Bell className="h-4 w-4 text-[var(--civic-slate-600)]" aria-hidden="true" />
+                {unreadCount > 0 && <span className="ml-1 font-bold text-[var(--civic-green-700)]">{unreadCount}</span>}
               </button>
 
               {bellOpen && (
@@ -152,9 +135,12 @@ export function AppShell({
                 </div>
               )}
 
-              <div className="text-right">
-                <p className="text-sm font-medium text-[var(--foreground)]">{user.name}</p>
-                <p className="text-xs text-[var(--civic-slate-600)]">{ROLE_LABELS[user.role]}</p>
+              <div className="flex items-center gap-2.5">
+                <Blobatar name={user.email || user.name} animate="hover" size={32} />
+                <div className="text-right">
+                  <p className="text-sm font-medium text-[var(--foreground)]">{user.name}</p>
+                  <p className="text-xs text-[var(--civic-slate-600)]">{ROLE_LABELS[user.role]}</p>
+                </div>
               </div>
               <button
                 type="button"
@@ -169,6 +155,32 @@ export function AppShell({
             </div>
           )}
         </div>
+
+        {user && (
+          <div className="border-t border-[var(--civic-slate-200)]/70 bg-[var(--civic-green-50)]/40">
+            <nav
+              aria-label="Primary"
+              className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2 sm:px-6"
+            >
+              {navItems.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`rounded-md px-3 py-1 text-sm font-medium transition-colors ${
+                      active
+                        ? "bg-[var(--civic-green-600)] text-white"
+                        : "text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-100)] hover:text-[var(--civic-green-800)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        )}
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
