@@ -5,6 +5,7 @@ from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
@@ -593,6 +594,93 @@ def submit_plan(
 # ---- Simulation & Scoring ----
 
 
+def _simulate_draft_preview(
+    plan_id: str,
+    payload: SimulateRequest,
+    db: Session,
+) -> SimResult:
+    if not payload.ward_id or payload.placements is None:
+        raise AppError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "DRAFT_PREVIEW_INCOMPLETE",
+            "Draft simulation preview requires wardId and placements.",
+        )
+    ward = _get_ward_or_404(db, payload.ward_id)
+    placements = [p.model_dump() for p in payload.placements]
+    budget_pool = payload.budget_pool or "municipal"
+    settings = get_settings()
+    params = load_parameters_config()
+    ev = _resolve_event(payload.event_id or settings.default_design_event_id, params)
+    adapters = get_adapters()
+    grid = adapters.gis.build_ward_grid(
+        ward.id, float(ward.center_lat), float(ward.center_lng), bool(ward.is_synthetic)
+    )
+    catalogue = load_catalogue_map(db)
+    plan_hash = compute_canonical_plan_hash(ward.id, budget_pool, placements)
+    plan_dict = {
+        "id": plan_id,
+        "ward_id": ward.id,
+        "budget_pool": budget_pool,
+        "placements": placements,
+    }
+    result = adapters.simulation.simulate(grid, plan_dict, ev, catalogue, params, ward_to_dict(ward))
+    return SimResult(
+        simulation_id=None,
+        plan_id=plan_id,
+        event_id=ev["id"],
+        status="completed",
+        cached=False,
+        plan_hash=plan_hash,
+        model_version=result["model_version"],
+        param_version=result["param_version"],
+        grid_version=result["grid_version"],
+        event_version=result["event_version"],
+        adapter_status=result["adapter_status"],
+        is_simulated_estimate=True,
+        indicators=SimIndicators.model_validate(result["indicators"]),
+        water_depth_frames=result["water_depth_frames"],
+    )
+
+
+def _score_draft_preview(
+    plan_id: str,
+    payload: SimulateRequest,
+    db: Session,
+) -> ScoreCard:
+    if not payload.ward_id or payload.placements is None:
+        raise AppError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "DRAFT_PREVIEW_INCOMPLETE",
+            "Draft score preview requires wardId and placements.",
+        )
+    ward = _get_ward_or_404(db, payload.ward_id)
+    placements = [p.model_dump() for p in payload.placements]
+    budget_pool = payload.budget_pool or "municipal"
+    val, catalogue, grid = _validate_placements_payload(db, ward, budget_pool, placements)
+    settings = get_settings()
+    params = load_parameters_config()
+    rubric = load_rubric_config()
+    ev = _resolve_event(payload.event_id or settings.default_design_event_id, params)
+    adapters = get_adapters()
+    plan_dict = {
+        "id": plan_id,
+        "ward_id": ward.id,
+        "budget_pool": budget_pool,
+        "placements": placements,
+    }
+    sim_out = adapters.simulation.simulate(grid, plan_dict, ev, catalogue, params, ward_to_dict(ward))
+    card_dict = adapters.scoring.score(
+        plan=plan_dict,
+        sim={"indicators": sim_out["indicators"]},
+        ward=ward_to_dict(ward),
+        validation=val,
+        rubric=rubric,
+        catalogue_by_id=catalogue,
+        support_votes=0,
+    )
+    return ScoreCard(score_id=None, **card_dict)
+
+
 @router.post("/plans/{plan_id}/simulate", response_model=SimResult)
 @limiter.limit(lambda: get_settings().rate_limit_expensive)
 def simulate_plan(
@@ -603,6 +691,9 @@ def simulate_plan(
     current_user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ) -> SimResult:
+    if plan_id.startswith("draft-") and payload is not None and payload.ward_id and payload.placements is not None:
+        return _simulate_draft_preview(plan_id, payload, db)
+
     plan = _get_plan_with_placements_or_404(db, plan_id)
     _assert_can_view_plan(plan, current_user)
     ward = _get_ward_or_404(db, plan.ward_id)
@@ -751,7 +842,29 @@ def simulate_plan(
         entity_type="plan",
         entity_id=plan.id,
     )
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = db.scalar(select(Simulation).where(Simulation.cache_key == cache_key))
+        if existing is not None and existing.status == "completed":
+            return SimResult(
+                simulation_id=existing.id,
+                plan_id=plan.id,
+                event_id=existing.event_id,
+                status="completed",
+                cached=True,
+                plan_hash=existing.plan_hash,
+                model_version=existing.model_version,
+                param_version=existing.param_version,
+                grid_version=existing.grid_version,
+                event_version=existing.event_version,
+                adapter_status=existing.adapter_status,
+                is_simulated_estimate=True,
+                indicators=SimIndicators.model_validate(existing.indicators),
+                water_depth_frames=existing.water_depth_frames,
+            )
+        raise
     return SimResult(
         simulation_id=sim_row.id,
         plan_id=plan.id,
@@ -818,9 +931,13 @@ def get_simulation_status(
 def score_plan(
     request: Request,
     plan_id: str,
+    payload: SimulateRequest | None = None,
     current_user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ) -> ScoreCard:
+    if plan_id.startswith("draft-") and payload is not None and payload.ward_id and payload.placements is not None:
+        return _score_draft_preview(plan_id, payload, db)
+
     plan = _get_plan_with_placements_or_404(db, plan_id)
     _assert_can_view_plan(plan, current_user)
     ward = _get_ward_or_404(db, plan.ward_id)
@@ -864,7 +981,16 @@ def score_plan(
             water_depth_frames=sim_out["water_depth_frames"],
         )
         db.add(sim_row)
-        db.flush()
+        try:
+            db.flush()
+        except IntegrityError:
+            db.rollback()
+            existing = db.scalar(
+                select(Simulation).where(Simulation.cache_key == cache_key, Simulation.status == "completed")
+            )
+            if existing is None:
+                raise
+            sim_row = existing
 
     card_dict = adapters.scoring.score(
         plan=plan_to_record_dict(plan),
