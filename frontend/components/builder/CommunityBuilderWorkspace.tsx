@@ -18,6 +18,7 @@ import type {
   WardTwinGrid,
 } from "@/lib/api/types";
 import { validatePlanLocally, validateTilePlacement } from "@/lib/builder/validation";
+import { useI18n } from "@/lib/i18n/I18nContext";
 
 const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], string> = {
   flood: "🌊",
@@ -29,12 +30,20 @@ const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], string> = {
 };
 
 const MAX_BUILDERS = 3;
+const SIMPLE_MODE_IDS = new Set([
+  "storm-drain",
+  "rainwater-tank",
+  "tree-cluster",
+  "streetlight",
+]);
 
 function formatLakhs(inr: number): string {
   return `Rs ${(inr / 100000).toFixed(2)} L`;
 }
 
 export function CommunityBuilderWorkspace() {
+  const { lang, setLang, simpleMode, setSimpleMode, communityHallMode, setCommunityHallMode, t } =
+    useI18n();
   const searchParams = useSearchParams();
   const requestedWardId = searchParams.get("wardId") ?? "ward-01";
   const forkPlanId = searchParams.get("forkPlanId");
@@ -126,15 +135,18 @@ export function CommunityBuilderWorkspace() {
   );
 
   const filteredCatalogue = useMemo(() => {
+    const base = simpleMode
+      ? catalogue.filter((item) => SIMPLE_MODE_IDS.has(item.id))
+      : catalogue;
     const q = facilityQuery.trim().toLowerCase();
-    if (!q) return catalogue;
-    return catalogue.filter(
+    if (!q) return base;
+    return base.filter(
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.nameTa.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q),
     );
-  }, [catalogue, facilityQuery]);
+  }, [catalogue, facilityQuery, simpleMode]);
 
   const activeTool = useMemo(() => {
     if (movingPlacementIndex !== null) {
@@ -406,6 +418,37 @@ export function CommunityBuilderWorkspace() {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
+              aria-pressed={simpleMode}
+              onClick={() => setSimpleMode(!simpleMode)}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+                simpleMode
+                  ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                  : "border-[#3a7046] bg-[#20452b] text-emerald-100"
+              }`}
+            >
+              {t("simpleMode")}
+            </button>
+            <button
+              type="button"
+              aria-pressed={communityHallMode}
+              onClick={() => setCommunityHallMode(!communityHallMode)}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+                communityHallMode
+                  ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                  : "border-[#3a7046] bg-[#20452b] text-emerald-100"
+              }`}
+            >
+              {t("hallMode")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang(lang === "en" ? "ta" : "en")}
+              className="rounded-lg border border-[#3a7046] bg-[#20452b] px-2.5 py-1.5 text-xs font-semibold text-emerald-100"
+            >
+              {lang === "en" ? "தமிழ்" : "EN"}
+            </button>
+            <button
+              type="button"
               disabled={!canUndo}
               onClick={() => setHistoryIndex((i) => Math.max(0, i - 1))}
               className="rounded-lg border border-[#3a7046] bg-[#20452b] px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
@@ -426,7 +469,7 @@ export function CommunityBuilderWorkspace() {
               onClick={handleSaveDraft}
               className="rounded-lg border border-emerald-500/60 bg-[#20452b] px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-[#2a5938] disabled:opacity-50"
             >
-              {busyAction === "save" ? "Saving..." : "Save Draft"}
+              {busyAction === "save" ? "Saving..." : t("saveDraft")}
             </button>
             <button
               type="button"
@@ -434,7 +477,7 @@ export function CommunityBuilderWorkspace() {
               onClick={handleRunStormTest}
               className="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 shadow hover:bg-sky-400 disabled:opacity-50"
             >
-              Run Storm Test
+              {t("runStormTest")}
             </button>
             <button
               type="button"
@@ -442,7 +485,7 @@ export function CommunityBuilderWorkspace() {
               onClick={handleSubmitPlan}
               className="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow hover:bg-amber-400 disabled:opacity-50"
             >
-              {busyAction === "submit" ? "Submitting..." : "Submit Plan"}
+              {busyAction === "submit" ? "Submitting..." : t("submitPlan")}
             </button>
           </div>
         </div>
@@ -698,9 +741,18 @@ export function CommunityBuilderWorkspace() {
             onClick={() => handleTileAction(targetTile)}
             className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
           >
-            {movingPlacementIndex !== null ? "Move Here" : "Place on Tile"}
+            {movingPlacementIndex !== null ? "Move Here" : t("placeOnTile")}
           </button>
         </div>
+
+        {simpleMode && (
+          <div
+            data-testid="simple-mode-prompt"
+            className="absolute left-1/2 bottom-6 z-[500] -translate-x-1/2 rounded-xl border border-amber-400 bg-[#183521]/95 px-4 py-2 text-xs font-medium text-amber-100 shadow-lg"
+          >
+            {t("simplePrompt")}
+          </div>
+        )}
         </main>
 
         {/* Right Facilities Sidebar with Search */}
@@ -710,7 +762,7 @@ export function CommunityBuilderWorkspace() {
         >
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-200/90">
-              Facilities ({filteredCatalogue.length})
+              {t("facilities")} ({filteredCatalogue.length})
             </h2>
           </div>
           <input
@@ -718,7 +770,7 @@ export function CommunityBuilderWorkspace() {
             aria-label="Search facilities"
             value={facilityQuery}
             onChange={(e) => setFacilityQuery(e.target.value)}
-            placeholder="Search facilities..."
+            placeholder={t("searchFacilities")}
             className="mt-2 w-full rounded-lg border border-[#3a7046] bg-[#112617] px-3 py-1.5 text-xs text-white placeholder:text-emerald-200/50 focus:border-amber-400 focus:outline-none"
           />
           <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">
@@ -748,7 +800,9 @@ export function CommunityBuilderWorkspace() {
                       <span aria-hidden="true" className="text-base">
                         {CATEGORY_ICONS[item.category]}
                       </span>
-                      <span className="text-xs font-bold text-white">{item.name}</span>
+                      <span className="text-xs font-bold text-white">
+                        {lang === "ta" ? item.nameTa : item.name}
+                      </span>
                     </div>
                     <div className="mt-1 flex items-center justify-between text-[11px] text-amber-300">
                       <span>{formatLakhs(item.costInr)}</span>

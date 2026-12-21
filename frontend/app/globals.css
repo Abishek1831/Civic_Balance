@@ -32,3 +32,11 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
+
+[data-community-hall="true"] button,
+[data-community-hall="true"] a,
+[data-community-hall="true"] select,
+[data-community-hall="true"] input {
+  min-height: 44px;
+  font-size: 0.95rem;
+}

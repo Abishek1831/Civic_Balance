@@ -7,6 +7,7 @@ import { RoleGuard } from "@/components/RoleGuard";
 import { getApiClient } from "@/lib/api/client";
 import type { WardSummary } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useI18n } from "@/lib/i18n/I18nContext";
 
 function formatLakhs(amountInr: number): string {
   return `Rs ${(amountInr / 100000).toFixed(2)} lakh`;
@@ -14,6 +15,7 @@ function formatLakhs(amountInr: number): string {
 
 export default function ResidentHomePage() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [wards, setWards] = useState<WardSummary[]>([]);
   const [selectedWardId, setSelectedWardId] = useState<string>("ward-01");
   const [loading, setLoading] = useState(true);
@@ -44,8 +46,8 @@ export default function ResidentHomePage() {
   return (
     <RoleGuard allowedRoles={["resident", "municipal", "youth_council"]}>
       <AppShell
-        title="Resident Ward Home"
-        subtitle="Select your ward to inspect baseline issues and launch the Community Builder."
+        title={t("residentHomeTitle")}
+        subtitle={t("residentHomeSubtitle")}
       >
         {loading ? (
           <p className="text-sm text-[var(--civic-slate-600)]">Loading synthetic wards...</p>
@@ -119,13 +121,13 @@ export default function ResidentHomePage() {
                   href={`/builder?wardId=${selectedWard.id}`}
                   className="mt-5 block w-full rounded-lg bg-[var(--civic-green-600)] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[var(--civic-green-700)]"
                 >
-                  Open Community Builder
+                  {t("openBuilder")}
                 </Link>
                 <Link
                   href="/leaderboard"
                   className="mt-2 block w-full rounded-lg border border-[var(--civic-slate-200)] px-4 py-2 text-center text-sm font-medium text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
                 >
-                  View Ward Leaderboard
+                  {t("viewLeaderboard")}
                 </Link>
               </aside>
             )}

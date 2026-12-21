@@ -7,6 +7,7 @@ import { getApiClient } from "@/lib/api/client";
 import type { AppNotification } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ROLE_LABELS, ROLE_NAV_ITEMS } from "@/lib/auth/roles";
+import { useI18n } from "@/lib/i18n/I18nContext";
 
 export function AppShell({
   title,
@@ -18,6 +19,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { user, logout } = useAuth();
+  const { lang, setLang, t } = useI18n();
   const pathname = usePathname();
   const router = useRouter();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -79,6 +81,32 @@ export function AppShell({
 
           {user && (
             <div className="relative flex items-center gap-3">
+              <div className="flex rounded-lg border border-[var(--civic-slate-200)] p-0.5 text-xs">
+                <button
+                  type="button"
+                  aria-pressed={lang === "en"}
+                  onClick={() => setLang("en")}
+                  className={`rounded px-2 py-1 font-semibold ${
+                    lang === "en"
+                      ? "bg-[var(--civic-green-600)] text-white"
+                      : "text-[var(--civic-slate-600)]"
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={lang === "ta"}
+                  onClick={() => setLang("ta")}
+                  className={`rounded px-2 py-1 font-semibold ${
+                    lang === "ta"
+                      ? "bg-[var(--civic-green-600)] text-white"
+                      : "text-[var(--civic-slate-600)]"
+                  }`}
+                >
+                  தமிழ்
+                </button>
+              </div>
               <button
                 type="button"
                 aria-label={`Notifications (${unreadCount} unread)`}
@@ -136,7 +164,7 @@ export function AppShell({
                 }}
                 className="rounded-lg border border-[var(--civic-slate-200)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
               >
-                Sign out
+                {t("signOut")}
               </button>
             </div>
           )}
