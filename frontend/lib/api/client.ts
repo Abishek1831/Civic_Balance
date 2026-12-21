@@ -1,12 +1,19 @@
+import { buildSyntheticWardGrid, INTERVENTION_CATALOGUE } from "./builderFixtures";
 import { buildMockSession, DEMO_USERS, SYNTHETIC_WARDS } from "./fixtures";
+import { validatePlanLocally } from "@/lib/builder/validation";
 import type {
   ApiErrorPayload,
   AuthSession,
+  InterventionCatalogueItem,
   LoginRequest,
+  PlanInput,
+  PlanRecord,
+  PlanValidationResult,
   RegisterRequest,
   User,
   UserRole,
   WardSummary,
+  WardTwinGrid,
 } from "./types";
 
 export class ApiClientError extends Error {
@@ -153,6 +160,87 @@ export class CivicApiClient {
       return SYNTHETIC_WARDS;
     }
     return this.request<WardSummary[]>("/api/wards");
+  }
+
+  async getWardTwin(wardId: string): Promise<WardTwinGrid> {
+    if (this.config.mode === "mock") {
+      return buildSyntheticWardGrid(wardId);
+    }
+    return this.request<WardTwinGrid>(`/api/wards/${wardId}/twin`);
+  }
+
+  async getCatalogue(): Promise<InterventionCatalogueItem[]> {
+    if (this.config.mode === "mock") {
+      return INTERVENTION_CATALOGUE;
+    }
+    return this.request<InterventionCatalogueItem[]>("/api/catalogue");
+  }
+
+  async validatePlan(plan: PlanInput): Promise<PlanValidationResult> {
+    if (this.config.mode === "mock") {
+      const ward = SYNTHETIC_WARDS.find((w) => w.id === plan.wardId) ?? SYNTHETIC_WARDS[0];
+      const grid = buildSyntheticWardGrid(ward.id);
+      return validatePlanLocally(grid, ward, INTERVENTION_CATALOGUE, plan);
+    }
+    return this.request<PlanValidationResult>("/api/plans/validate", {
+      method: "POST",
+      body: JSON.stringify(plan),
+    });
+  }
+
+  async savePlanDraft(plan: PlanInput, existingPlanId?: string): Promise<PlanRecord> {
+    if (this.config.mode === "mock") {
+      const byId = new Map(INTERVENTION_CATALOGUE.map((c) => [c.id, c]));
+      const totalCostInr = plan.placements.reduce(
+        (sum, p) => sum + (byId.get(p.interventionId)?.costInr ?? 0),
+        0,
+      );
+      const estimatedDays = plan.placements.reduce(
+        (max, p) => Math.max(max, byId.get(p.interventionId)?.buildTimeDays ?? 0),
+        0,
+      );
+      return {
+        id: existingPlanId ?? `plan-${Date.now()}`,
+        wardId: plan.wardId,
+        title: plan.title,
+        budgetPool: plan.budgetPool,
+        placements: plan.placements,
+        status: "draft",
+        totalCostInr,
+        estimatedDays,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+
+    if (existingPlanId) {
+      return this.request<PlanRecord>(`/api/plans/${existingPlanId}`, {
+        method: "PUT",
+        body: JSON.stringify(plan),
+      });
+    }
+    return this.request<PlanRecord>("/api/plans", {
+      method: "POST",
+      body: JSON.stringify(plan),
+    });
+  }
+
+  async submitPlan(planId: string, plan: PlanInput): Promise<PlanRecord> {
+    if (this.config.mode === "mock") {
+      const validation = await this.validatePlan(plan);
+      if (!validation.valid) {
+        throw new ApiClientError(422, {
+          code: "PLAN_GATE_FAILED",
+          message: validation.gateFailures[0] ?? "Plan failed hard gates.",
+          details: { gateFailures: validation.gateFailures },
+        });
+      }
+      const saved = await this.savePlanDraft(plan, planId);
+      return { ...saved, status: "submitted" };
+    }
+
+    return this.request<PlanRecord>(`/api/plans/${planId}/submit`, {
+      method: "POST",
+    });
   }
 }
 
