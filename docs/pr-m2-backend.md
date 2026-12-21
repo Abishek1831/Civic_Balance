@@ -37,5 +37,5 @@ See [`BLOCKERS.md`](../BLOCKERS.md):
 ## Rollout Checklist
 
 - [ ] Team confirms target branch (`dev` vs `main`)
-- [ ] GitHub Actions `Backend CI` (`lint-and-test` + `secret-scan`) green on `feat/m2-backend`
+- [x] GitHub Actions `Backend CI` (`lint-and-test` + `secret-scan`) green on `feat/m2-backend` ([run `50771625706`](https://github.com/Abishek1831/Civic_Balance/actions/runs/50771625706))
 - [ ] Member 1 + module owner review before merging

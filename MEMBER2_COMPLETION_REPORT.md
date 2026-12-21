@@ -48,7 +48,7 @@ Two real bugs caught during final PostgreSQL + frontend verification were fixed:
 | Analytics dashboard, fairness (Gini, top-2 share, warnings, GeoJSON), impact | **VERIFIED** | Verified on PostgreSQL 16 & Docker API |
 | Dependency CVE audit (`pip-audit -r requirements.txt --strict`) | **VERIFIED** | `No known vulnerabilities found` (32 CVEs patched) |
 | Clean-environment Docker Compose cold start (`down -v` → `up -d`) | **VERIFIED** | `hedcivicbalance-api` built in `python:3.11-slim`; `/ready` returned `postgis: true`; full live E2E passed |
-| GitHub Actions CI (`secret-scan` + `lint-and-test`) | **IN PROGRESS** | Prior runs `50764176031` & `50765069436` passed everything except `pytest` (fixed in this push; re-verifying after push) |
+| GitHub Actions CI (`secret-scan` + `lint-and-test`) | **VERIFIED** | Run [`50771625706`](https://github.com/Abishek1831/Civic_Balance/actions/runs/50771625706) (`f5e892c`): **`success`** across ALL jobs and steps (PostGIS container, pip install, `ruff`, Alembic+seed, strict OpenAPI diff, `pip-audit`, PostgreSQL/PostGIS `pytest`, and `gitleaks`) |
 | Official Member 3 / 4 / 5 module integration | **BLOCKED** | Not yet pushed to `Abishek1831/Civic_Balance` (`B-01`–`B-04` in `BLOCKERS.md`) |
 | Member 1 live frontend hookup (`client.ts` edits / remaining screens) | **BLOCKED** | Member 1-owned code (`B-05`–`B-06` in `BLOCKERS.md`) |
 | Strong government ID / eKYC Sybil resistance & real telecom SMS/IVR | **NOT IMPLEMENTED** | Out of scope for prototype (`docs/security.md`) |
@@ -57,8 +57,9 @@ Two real bugs caught during final PostgreSQL + frontend verification were fixed:
 
 ## 3. Actual Verification Evidence
 
-1. **GitHub Actions (pre-fix baseline)**:
-   - Run `50765069436` (`f4ca293`): `secret-scan` **success**, `lint-and-test` steps 1–9 (PostGIS container, pip install, `ruff`, Alembic+seed idempotency, strict OpenAPI diff, `pip-audit`) **success**, step 10 (`pytest`) **failure** (due to `conftest.py` `drop_all()`/`create_all()` stripping `geom` + `FOR UPDATE` outer-join bug in `voting.py`).
+1. **GitHub Actions**:
+   - Pre-fix run `50765069436` (`f4ca293`): `secret-scan` **success**, `lint-and-test` steps 1–9 **success**, step 10 (`pytest`) **failure** (fixed by `3986227` + `444e44f`).
+   - Verified green run [`50771625706`](https://github.com/Abishek1831/Civic_Balance/actions/runs/50771625706) (`f5e892c9d51ec4754feae99f15d87888f11ef9a0`): **`conclusion=success`** — both `secret-scan` (`gitleaks`) and every step of `lint-and-test` (PostGIS 3.4 container, clean Python 3.11 install, `ruff`, Alembic + seed idempotency, strict OpenAPI diff, `pip-audit`, PostgreSQL + PostGIS `pytest`) passed!
 2. **Real PostgreSQL 16 + PostGIS 3.4 Verification (`postgis/postgis:16-3.4` on `localhost:5433`)**:
    - `alembic upgrade head` → `seed.py` (`roles: 4, wards: 5, catalogue: 12, budgets: 12, users: 5, plans: 10`) → `seed.py` (`0` added) → `alembic downgrade base` → `alembic upgrade head`: **exit 0**.
    - `POSTGIS_VERSION: 3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1`
