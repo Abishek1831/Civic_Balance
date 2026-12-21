@@ -45,7 +45,13 @@ export interface WardTwinGrid {
   tileSizeMeters: number;
   width: number;
   height: number;
-  isSynthetic: true;
+  isSynthetic: boolean;
+  geoBounds?: {
+    north: number;
+    south: number;
+    east: number;
+    west: number;
+  };
   layers: {
     elevation: number[][];
     landUse: string[][];
@@ -83,6 +89,34 @@ export interface PlanInput {
   title: string;
   budgetPool: "municipal" | "csr";
   placements: PlanPlacement[];
+}
+
+export interface PlacementValidationItem {
+  x: number;
+  y: number;
+  interventionId: string;
+  valid: boolean;
+  reason: string;
+}
+
+export interface PlanValidationResult {
+  valid: boolean;
+  totalCostInr: number;
+  budgetLimitInr: number;
+  gateFailures: string[];
+  placementResults: PlacementValidationItem[];
+}
+
+export interface PlanRecord {
+  id: string;
+  wardId: string;
+  title: string;
+  budgetPool: "municipal" | "csr";
+  placements: PlanPlacement[];
+  status: PlanStatus;
+  totalCostInr: number;
+  estimatedDays: number;
+  updatedAt: string;
 }
 
 export type PlanStatus =

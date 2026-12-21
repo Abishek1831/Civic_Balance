@@ -1,0 +1,706 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { RealWardLeafletMap } from "@/components/builder/RealWardLeafletMap";
+import { VillageCanvas, type LayerVisibility } from "@/components/builder/VillageCanvas";
+import { ApiClientError, getApiClient } from "@/lib/api/client";
+import type {
+  InterventionCatalogueItem,
+  PlanInput,
+  PlanPlacement,
+  PlanRecord,
+  WardSummary,
+  WardTwinGrid,
+} from "@/lib/api/types";
+import { validatePlanLocally, validateTilePlacement } from "@/lib/builder/validation";
+
+const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], string> = {
+  flood: "🌊",
+  water: "💧",
+  waste: "♻️",
+  green: "🌳",
+  lighting: "💡",
+  access: "🛤️",
+};
+
+const MAX_BUILDERS = 3;
+
+function formatLakhs(inr: number): string {
+  return `Rs ${(inr / 100000).toFixed(2)} L`;
+}
+
+export function CommunityBuilderWorkspace() {
+  const searchParams = useSearchParams();
+  const requestedWardId = searchParams.get("wardId") ?? "ward-01";
+
+  const [wards, setWards] = useState<WardSummary[]>([]);
+  const [grid, setGrid] = useState<WardTwinGrid | null>(null);
+  const [catalogue, setCatalogue] = useState<InterventionCatalogueItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [planTitle, setPlanTitle] = useState("Ward Resilience Plan");
+  const [budgetPool, setBudgetPool] = useState<"municipal" | "csr">("municipal");
+  const [planId, setPlanId] = useState<string | undefined>(undefined);
+  const [savedRecord, setSavedRecord] = useState<PlanRecord | null>(null);
+
+  // Undo/Redo history for placements
+  const [history, setHistory] = useState<PlanPlacement[][]>([[]]);
+  const [historyIndex, setHistoryIndex] = useState(0);
+  const placements = useMemo(() => history[historyIndex] ?? [], [history, historyIndex]);
+
+  const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
+  const [facilityQuery, setFacilityQuery] = useState("");
+  const [selectedPlacementIndex, setSelectedPlacementIndex] = useState<number | null>(null);
+  const [movingPlacementIndex, setMovingPlacementIndex] = useState<number | null>(null);
+
+  const [mapMode, setMapMode] = useState<"village" | "real_map">("village");
+  const [layers, setLayers] = useState<LayerVisibility>({
+    terrain: true,
+    flood: true,
+    population: false,
+    assets: true,
+  });
+
+  const [hoverTile, setHoverTile] = useState<{ x: number; y: number } | null>(null);
+  const [targetTile, setTargetTile] = useState<{ x: number; y: number }>({ x: 8, y: 7 });
+  const [zoom, setZoom] = useState(1);
+  const [resetSignal, setResetSignal] = useState(0);
+
+  const [gateErrors, setGateErrors] = useState<string[]>([]);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<"save" | "submit" | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const api = getApiClient();
+    Promise.all([api.listWards(), api.getWardTwin(requestedWardId), api.getCatalogue()])
+      .then(([wardList, twin, cat]) => {
+        if (!active) return;
+        setWards(wardList);
+        setGrid(twin);
+        setCatalogue(cat);
+        if (cat.length > 0) {
+          setSelectedToolId(cat[0].id);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [requestedWardId]);
+
+  const ward = useMemo(
+    () => wards.find((w) => w.id === requestedWardId) ?? wards[0] ?? null,
+    [wards, requestedWardId],
+  );
+
+  const catalogueById = useMemo(
+    () => new Map(catalogue.map((c) => [c.id, c])),
+    [catalogue],
+  );
+
+  const filteredCatalogue = useMemo(() => {
+    const q = facilityQuery.trim().toLowerCase();
+    if (!q) return catalogue;
+    return catalogue.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.nameTa.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q),
+    );
+  }, [catalogue, facilityQuery]);
+
+  const activeTool = useMemo(() => {
+    if (movingPlacementIndex !== null) {
+      const p = placements[movingPlacementIndex];
+      return p ? catalogueById.get(p.interventionId) ?? null : null;
+    }
+    return selectedToolId ? catalogueById.get(selectedToolId) ?? null : null;
+  }, [movingPlacementIndex, placements, selectedToolId, catalogueById]);
+
+  const commitPlacements = useCallback(
+    (next: PlanPlacement[]) => {
+      setHistory((prev) => [...prev.slice(0, historyIndex + 1), next]);
+      setHistoryIndex((prev) => prev + 1);
+      setGateErrors([]);
+      setStatusMessage(null);
+    },
+    [historyIndex],
+  );
+
+  const canUndo = historyIndex > 0;
+  const canRedo = historyIndex < history.length - 1;
+
+  const activeTileForPreview = hoverTile ?? targetTile;
+  const hoverValidation = useMemo(() => {
+    if (!grid || !activeTool || !activeTileForPreview) return null;
+    const others =
+      movingPlacementIndex !== null
+        ? placements.filter((_, i) => i !== movingPlacementIndex)
+        : placements;
+    return validateTilePlacement(
+      grid,
+      activeTool,
+      activeTileForPreview.x,
+      activeTileForPreview.y,
+      others,
+    );
+  }, [grid, activeTool, activeTileForPreview, placements, movingPlacementIndex]);
+
+  const handleTileAction = useCallback(
+    (tile: { x: number; y: number }) => {
+      setTargetTile(tile);
+
+      // Check if clicking an existing placement when not moving
+      if (movingPlacementIndex === null) {
+        const existingIdx = placements.findIndex((p) => p.x === tile.x && p.y === tile.y);
+        if (existingIdx !== -1) {
+          setSelectedPlacementIndex(existingIdx);
+          return;
+        }
+      }
+
+      if (!grid || !activeTool) return;
+
+      if (movingPlacementIndex !== null) {
+        const others = placements.filter((_, i) => i !== movingPlacementIndex);
+        const check = validateTilePlacement(grid, activeTool, tile.x, tile.y, others);
+        if (!check.valid) {
+          setGateErrors([check.reason]);
+          return;
+        }
+        const next = placements.map((p, idx) =>
+          idx === movingPlacementIndex ? { ...p, x: tile.x, y: tile.y } : p,
+        );
+        commitPlacements(next);
+        setMovingPlacementIndex(null);
+        setSelectedPlacementIndex(movingPlacementIndex);
+        return;
+      }
+
+      const check = validateTilePlacement(grid, activeTool, tile.x, tile.y, placements);
+      if (!check.valid) {
+        setGateErrors([check.reason]);
+        return;
+      }
+
+      const next = [...placements, { interventionId: activeTool.id, x: tile.x, y: tile.y }];
+      commitPlacements(next);
+      setSelectedPlacementIndex(next.length - 1);
+    },
+    [grid, activeTool, movingPlacementIndex, placements, commitPlacements],
+  );
+
+  const totalCostInr = useMemo(
+    () =>
+      placements.reduce(
+        (sum, p) => sum + (catalogueById.get(p.interventionId)?.costInr ?? 0),
+        0,
+      ),
+    [placements, catalogueById],
+  );
+
+  const budgetLimitInr = ward
+    ? budgetPool === "csr"
+      ? ward.csrPoolInr
+      : ward.municipalBudgetInr
+    : 0;
+  const remainingBudgetInr = budgetLimitInr - totalCostInr;
+  const budgetUsedPercent =
+    budgetLimitInr > 0 ? Math.min(100, Math.round((totalCostInr / budgetLimitInr) * 100)) : 0;
+
+  const estimatedDays = useMemo(() => {
+    if (placements.length === 0) return 0;
+    const totalWorkDays = placements.reduce(
+      (sum, p) => sum + (catalogueById.get(p.interventionId)?.buildTimeDays ?? 0),
+      0,
+    );
+    return Math.ceil(totalWorkDays / Math.min(MAX_BUILDERS, placements.length));
+  }, [placements, catalogueById]);
+
+  const activeBuilders = Math.min(MAX_BUILDERS, placements.length);
+
+  async function handleSaveDraft() {
+    if (!ward) return;
+    setBusyAction("save");
+    setGateErrors([]);
+    try {
+      const payload: PlanInput = {
+        wardId: ward.id,
+        title: planTitle,
+        budgetPool,
+        placements,
+      };
+      const record = await getApiClient().savePlanDraft(payload, planId);
+      setPlanId(record.id);
+      setSavedRecord(record);
+      setStatusMessage("Draft saved.");
+    } catch (err) {
+      setGateErrors([err instanceof ApiClientError ? err.message : "Failed to save draft."]);
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleSubmitPlan() {
+    if (!ward || !grid) return;
+    setBusyAction("submit");
+    setGateErrors([]);
+    setStatusMessage(null);
+    const payload: PlanInput = {
+      wardId: ward.id,
+      title: planTitle,
+      budgetPool,
+      placements,
+    };
+
+    const localCheck = validatePlanLocally(grid, ward, catalogue, payload);
+    if (!localCheck.valid) {
+      setGateErrors(localCheck.gateFailures);
+      setBusyAction(null);
+      return;
+    }
+
+    try {
+      const draft = planId ? { id: planId } : await getApiClient().savePlanDraft(payload);
+      const submitted = await getApiClient().submitPlan(draft.id, payload);
+      setPlanId(submitted.id);
+      setSavedRecord(submitted);
+      setStatusMessage(`Plan submitted (${submitted.status})!`);
+    } catch (err) {
+      setGateErrors([err instanceof ApiClientError ? err.message : "Submission failed."]);
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  if (loading || !grid || !ward) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-[#132a1a] text-white">
+        <p className="text-sm">Loading ward village twin...</p>
+      </main>
+    );
+  }
+
+  const selectedPlacement =
+    selectedPlacementIndex !== null ? placements[selectedPlacementIndex] ?? null : null;
+  const selectedPlacementItem = selectedPlacement
+    ? catalogueById.get(selectedPlacement.interventionId) ?? null
+    : null;
+
+  return (
+    <div className="h-screen flex flex-col overflow-hidden bg-[#132a1a] text-white">
+      {/* Top Clash-style HUD */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2d5a36] bg-[#183521] px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/resident"
+            className="rounded-lg border border-[#3a7046] bg-[#20452b] px-2.5 py-1.5 text-xs font-medium text-emerald-100 hover:bg-[#2a5938]"
+          >
+            ← Wards
+          </Link>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="rounded bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300">
+                {ward.code}
+              </span>
+              <input
+                aria-label="Plan title"
+                value={planTitle}
+                onChange={(e) => setPlanTitle(e.target.value)}
+                className="rounded border border-[#3a7046] bg-[#112617] px-2 py-0.5 text-sm font-semibold text-white focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
+            <p className="mt-0.5 text-xs text-emerald-200/80">
+              Builders: {activeBuilders} / {MAX_BUILDERS} busy · Est. {estimatedDays} days · Synthetic
+            </p>
+          </div>
+        </div>
+
+        {/* Gold/Budget Bar + Actions */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 rounded-xl border border-[#3a7046] bg-[#112617] px-3 py-1.5">
+            <select
+              aria-label="Budget pool"
+              value={budgetPool}
+              onChange={(e) => setBudgetPool(e.target.value as "municipal" | "csr")}
+              className="rounded bg-[#20452b] px-2 py-0.5 text-xs font-semibold text-amber-200"
+            >
+              <option value="municipal">Municipal Gold</option>
+              <option value="csr">CSR Climate Pool</option>
+            </select>
+            <div className="min-w-[140px]">
+              <div className="flex justify-between text-xs font-semibold">
+                <span className={remainingBudgetInr < 0 ? "text-red-400" : "text-amber-300"}>
+                  {formatLakhs(remainingBudgetInr)} left
+                </span>
+                <span className="text-emerald-200/70">{budgetUsedPercent}%</span>
+              </div>
+              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#244a30]">
+                <div
+                  className={`h-full transition-all ${
+                    remainingBudgetInr < 0 ? "bg-red-500" : "bg-amber-400"
+                  }`}
+                  style={{ width: `${budgetUsedPercent}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={!canUndo}
+              onClick={() => setHistoryIndex((i) => Math.max(0, i - 1))}
+              className="rounded-lg border border-[#3a7046] bg-[#20452b] px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              disabled={!canRedo}
+              onClick={() => setHistoryIndex((i) => Math.min(history.length - 1, i + 1))}
+              className="rounded-lg border border-[#3a7046] bg-[#20452b] px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
+            >
+              Redo
+            </button>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleSaveDraft}
+              className="rounded-lg border border-emerald-500/60 bg-[#20452b] px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-[#2a5938] disabled:opacity-50"
+            >
+              {busyAction === "save" ? "Saving..." : "Save Draft"}
+            </button>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={handleSubmitPlan}
+              className="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow hover:bg-amber-400 disabled:opacity-50"
+            >
+              {busyAction === "submit" ? "Submitting..." : "Submit Plan"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Village Viewport + Facilities Sidebar */}
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+        <main className="relative flex-1 p-3 overflow-hidden">
+        {mapMode === "village" ? (
+          <VillageCanvas
+            grid={grid}
+            catalogue={catalogue}
+            placements={placements}
+            layers={layers}
+            selectedTile={targetTile}
+            hoverTile={activeTileForPreview}
+            hoverValidation={hoverValidation}
+            selectedPlacementIndex={selectedPlacementIndex}
+            zoom={zoom}
+            resetSignal={resetSignal}
+            onTileHover={setHoverTile}
+            onTileClick={handleTileAction}
+          />
+        ) : (
+          <RealWardLeafletMap
+            grid={grid}
+            catalogue={catalogue}
+            placements={placements}
+            layers={layers}
+            selectedTile={targetTile}
+            hoverTile={activeTileForPreview}
+            hoverValidation={hoverValidation}
+            selectedPlacementIndex={selectedPlacementIndex}
+            onTileHover={setHoverTile}
+            onTileClick={handleTileAction}
+          />
+        )}
+
+        {/* Floating Map Mode, Layer Toggles & Zoom */}
+        <aside className="absolute left-6 top-6 z-[500] flex flex-col gap-2 rounded-xl border border-[#3a7046] bg-[#183521]/95 p-3 shadow-lg backdrop-blur">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/80">
+            Map View
+          </p>
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#112617] p-1">
+            <button
+              type="button"
+              aria-pressed={mapMode === "village"}
+              onClick={() => setMapMode("village")}
+              className={`rounded px-2 py-1 text-[11px] font-semibold ${
+                mapMode === "village"
+                  ? "bg-emerald-600 text-white"
+                  : "text-emerald-200/75 hover:text-white"
+              }`}
+            >
+              Village 2.5D
+            </button>
+            <button
+              type="button"
+              aria-pressed={mapMode === "real_map"}
+              onClick={() => setMapMode("real_map")}
+              className={`rounded px-2 py-1 text-[11px] font-semibold ${
+                mapMode === "real_map"
+                  ? "bg-emerald-600 text-white"
+                  : "text-emerald-200/75 hover:text-white"
+              }`}
+            >
+              Real Map
+            </button>
+          </div>
+          {mapMode === "real_map" && (
+            <p className="text-[10px] text-amber-200">
+              {grid.isSynthetic ? "OSM Basemap · Synthetic Grid" : "Real Ward GIS"}
+            </p>
+          )}
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200/80">
+            Map Layers
+          </p>
+          {(
+            [
+              ["terrain", "Terrain"],
+              ["flood", "Flood-prone"],
+              ["population", "Population"],
+              ["assets", "Existing Assets"],
+            ] as [keyof LayerVisibility, string][]
+          ).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-2 text-xs cursor-pointer">
+              <input
+                type="checkbox"
+                checked={layers[key]}
+                onChange={(e) => setLayers((prev) => ({ ...prev, [key]: e.target.checked }))}
+              />
+              <span>{label}</span>
+            </label>
+          ))}
+
+          <div className="mt-1 flex items-center gap-1 border-t border-[#3a7046] pt-2">
+            <button
+              type="button"
+              aria-label="Zoom out"
+              onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
+              className="rounded bg-[#20452b] px-2 py-1 text-xs font-bold hover:bg-[#2a5938]"
+            >
+              -
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom in"
+              onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.15).toFixed(2))))}
+              className="rounded bg-[#20452b] px-2 py-1 text-xs font-bold hover:bg-[#2a5938]"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setZoom(1);
+                setResetSignal((s) => s + 1);
+              }}
+              className="rounded bg-[#20452b] px-2 py-1 text-xs hover:bg-[#2a5938]"
+            >
+              Reset
+            </button>
+          </div>
+        </aside>
+
+        {/* Floating Validity Ghost Banner (Icon + Text, never color alone) */}
+        {hoverValidation && activeTool && (
+          <div
+            data-testid="placement-validity"
+            className={`absolute left-1/2 top-6 z-[500] -translate-x-1/2 rounded-full border px-4 py-1.5 text-xs font-semibold shadow-lg backdrop-blur ${
+              hoverValidation.valid
+                ? "border-emerald-400 bg-emerald-950/90 text-emerald-100"
+                : "border-red-400 bg-red-950/90 text-red-100"
+            }`}
+          >
+            <span aria-hidden="true" className="mr-1.5">
+              {hoverValidation.valid ? "✓" : "✕"}
+            </span>
+            <span>
+              {activeTool.name} @ ({hoverValidation.x}, {hoverValidation.y}):{" "}
+              {hoverValidation.reason}
+            </span>
+          </div>
+        )}
+
+        {/* Selected Placement Inspector (Move / Remove) */}
+        {selectedPlacement && selectedPlacementItem && (
+          <div className="absolute right-6 top-6 z-[500] w-60 rounded-xl border border-amber-400/60 bg-[#183521]/95 p-3 shadow-lg">
+            <p className="text-xs font-bold text-amber-300">Selected Structure</p>
+            <p className="mt-1 text-sm font-semibold">
+              {CATEGORY_ICONS[selectedPlacementItem.category]} {selectedPlacementItem.name}
+            </p>
+            <p className="text-xs text-emerald-200/80">
+              Tile ({selectedPlacement.x}, {selectedPlacement.y}) ·{" "}
+              {formatLakhs(selectedPlacementItem.costInr)}
+            </p>
+            <div className="mt-2.5 flex gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setMovingPlacementIndex(
+                    movingPlacementIndex === selectedPlacementIndex ? null : selectedPlacementIndex,
+                  )
+                }
+                className="flex-1 rounded bg-[#20452b] px-2.5 py-1 text-xs font-semibold hover:bg-[#2a5938]"
+              >
+                {movingPlacementIndex === selectedPlacementIndex ? "Cancel Move" : "Move"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = placements.filter((_, i) => i !== selectedPlacementIndex);
+                  commitPlacements(next);
+                  setSelectedPlacementIndex(null);
+                  setMovingPlacementIndex(null);
+                }}
+                className="flex-1 rounded bg-red-700/80 px-2.5 py-1 text-xs font-semibold hover:bg-red-600"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Gate Failures or Status Banner */}
+        {(gateErrors.length > 0 || statusMessage) && (
+          <div
+            role="status"
+            className={`absolute left-6 bottom-6 z-[500] max-w-md rounded-xl border p-3 text-xs shadow-lg ${
+              gateErrors.length > 0
+                ? "border-red-400 bg-red-950/95 text-red-100"
+                : "border-emerald-400 bg-emerald-950/95 text-emerald-100"
+            }`}
+          >
+            {gateErrors.length > 0 ? (
+              <ul className="list-disc pl-4 space-y-1">
+                {gateErrors.map((err) => (
+                  <li key={err}>{err}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="font-semibold">
+                ✓ {statusMessage}{" "}
+                {savedRecord && (
+                  <span className="font-normal text-emerald-200">
+                    ({savedRecord.placements.length} interventions ·{" "}
+                    {formatLakhs(savedRecord.totalCostInr)})
+                  </span>
+                )}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Accessible Keyboard Tile Target & Place Control */}
+        <div className="absolute right-6 bottom-6 z-[500] flex items-center gap-2 rounded-xl border border-[#3a7046] bg-[#183521]/95 px-3 py-2 shadow-lg">
+          <label className="text-xs text-emerald-200">
+            X
+            <input
+              aria-label="Target tile X"
+              type="number"
+              min={0}
+              max={grid.width - 1}
+              value={targetTile.x}
+              onChange={(e) =>
+                setTargetTile((t) => ({
+                  ...t,
+                  x: Math.max(0, Math.min(grid.width - 1, Number(e.target.value) || 0)),
+                }))
+              }
+              className="ml-1 w-12 rounded border border-[#3a7046] bg-[#112617] px-1.5 py-0.5 text-xs text-white"
+            />
+          </label>
+          <label className="text-xs text-emerald-200">
+            Y
+            <input
+              aria-label="Target tile Y"
+              type="number"
+              min={0}
+              max={grid.height - 1}
+              value={targetTile.y}
+              onChange={(e) =>
+                setTargetTile((t) => ({
+                  ...t,
+                  y: Math.max(0, Math.min(grid.height - 1, Number(e.target.value) || 0)),
+                }))
+              }
+              className="ml-1 w-12 rounded border border-[#3a7046] bg-[#112617] px-1.5 py-0.5 text-xs text-white"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => handleTileAction(targetTile)}
+            className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+          >
+            {movingPlacementIndex !== null ? "Move Here" : "Place on Tile"}
+          </button>
+        </div>
+        </main>
+
+        {/* Right Facilities Sidebar with Search */}
+        <aside
+          aria-label="Build menu"
+          className="w-72 shrink-0 flex flex-col border-l border-[#2d5a36] bg-[#183521] p-3"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-200/90">
+              Facilities ({filteredCatalogue.length})
+            </h2>
+          </div>
+          <input
+            type="search"
+            aria-label="Search facilities"
+            value={facilityQuery}
+            onChange={(e) => setFacilityQuery(e.target.value)}
+            placeholder="Search facilities..."
+            className="mt-2 w-full rounded-lg border border-[#3a7046] bg-[#112617] px-3 py-1.5 text-xs text-white placeholder:text-emerald-200/50 focus:border-amber-400 focus:outline-none"
+          />
+          <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">
+            {filteredCatalogue.length === 0 ? (
+              <p className="text-xs text-emerald-200/70">
+                No facilities match &ldquo;{facilityQuery}&rdquo;.
+              </p>
+            ) : (
+              filteredCatalogue.map((item) => {
+                const selected = selectedToolId === item.id && movingPlacementIndex === null;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setMovingPlacementIndex(null);
+                      setSelectedToolId(item.id);
+                    }}
+                    className={`w-full rounded-xl border px-3 py-2.5 text-left transition-all ${
+                      selected
+                        ? "border-amber-400 bg-[#255233] ring-2 ring-amber-400/40"
+                        : "border-[#3a7046] bg-[#122919] hover:bg-[#1e4229]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span aria-hidden="true" className="text-base">
+                        {CATEGORY_ICONS[item.category]}
+                      </span>
+                      <span className="text-xs font-bold text-white">{item.name}</span>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[11px] text-amber-300">
+                      <span>{formatLakhs(item.costInr)}</span>
+                      <span className="text-emerald-200/75">{item.buildTimeDays}d</span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
