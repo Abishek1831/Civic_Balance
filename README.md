@@ -1,26 +1,59 @@
 # CIVIC-BALANCE · WardWise
 
-GoodFellas' RE:IMAGINE 2026 project for HED8-THK-04 compares municipal project portfolios under a fixed budget.
+GoodFellas' **RE:IMAGINE 2026** project for **HED8-THK-04** (Track: RE:THINK — *Decisions That Include Everyone*).
 
-## Browser prototype
+Residents design their own ward in a game-style interface (**Community Builder**), a deterministic simulation tests every plan, a transparent 5-component score ranks it, quadratic voting prevents loud voices from dominating, Google OR-Tools optimizes portfolios across five wards inside a fixed budget, and municipal officers record decisions with mandatory written reasons in an append-only public decision log.
 
-Download `index.html` and open it in a browser. Change the budget or balanced ward floor and select Compare scenarios. The standalone page includes the five-project synthetic pilot. Its portfolio choices were checked against the Python solver across budgets 0–25 lakh and coverage floors 0–4. Public hosting is pending.
+> **Synthetic Data Notice:** All wards, tile grids, budgets (₹50 lakh municipal + ₹12.5 lakh CSR pool), plans, and simulation indicators are synthetic demo data (`isSynthetic: true` / `isSimulatedEstimate: true`). The SMS gateway is a labeled simulator (`isSimulated: true`).
 
-## Command-line demo
+## Repository Layout
 
-With Python 3.8 or later, run from the repository root:
+| Path | Owner | Description |
+|------|-------|-------------|
+| `frontend/` | Member 1 | Next.js 16 + TypeScript + Tailwind + PixiJS ward twin + Playwright E2E |
+| `backend/` | Member 2 | FastAPI + Pydantic v2 + SQLAlchemy 2.0 + PostgreSQL/PostGIS + Alembic + pytest |
+| `backend/app/simulation/`, `scoring/`, `optimizer/` | Member 4 boundary | Deterministic simulation, 5-component scoring, OR-Tools CP-SAT optimizer (M2 reference adapters awaiting M4 sign-off) |
+| `backend/app/gis/` | Member 5 boundary | Ward grid builder, placement rules, spatial fairness metrics (M2 reference adapter awaiting M5 sign-off) |
+| `config/`, `data/` | Member 3 boundary | Bootstrap `catalogue.yaml`, `parameters.yaml`, `rubric.yaml`, `wards.json`, `sample_plans.json`, `ward_boundaries.geojson` |
+| `docs/` | All | OpenAPI spec, mock fixtures, architecture, API, DB ER diagram, security, testing & handoff docs |
 
-```sh
-python wardwise.py --budget 10 --min-wards 2
-python -m unittest -v
+## Quick Start (Backend with Docker Compose)
+
+```bash
+cp .env.example .env
+# Set a strong JWT_SECRET_KEY (min 32 chars) and local DEMO_USER_PASSWORD in .env
+docker compose up --build
 ```
 
-The pilot includes five synthetic projects across four fictional wards. Costs are in whole lakh rupees. Support, need and environmental benefit are illustrative scores from 0 to 100.
+- API base URL: `http://localhost:8000`
+- Swagger UI: `http://localhost:8000/docs`
+- Health / Readiness: `http://localhost:8000/health` and `http://localhost:8000/ready`
 
-Each policy maximizes the sum of selected project scores under the same budget. Popularity uses support alone. Need uses need alone. Balanced uses 30% support, 50% need and 20% environmental benefit, plus a configurable minimum count of distinct wards. These weights are pilot assumptions. Any ward can count toward the pilot floor. Infeasible coverage is reported explicitly. Ties prefer lower spending, then the first portfolio encountered in sample order.
+## Local Development (Without Docker)
 
-At ₹10 lakh, popularity funds the Central park and footpath. Need and balanced both fund the East drainage project and South waste collection point. All three spend ₹10 lakh. These outcomes describe the sample data only.
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/activate   # or: source .venv/bin/activate
+pip install -r requirements-dev.txt
+python scripts/export_openapi.py
+pytest -v --cov=app
+ruff check app tests scripts migrations
+```
 
-## Architecture and next milestone
+## Documentation
 
-The browser planner mirrors a command-line reference solver that enumerates portfolios for small datasets. Its results provide test cases for the planned OR-Tools engine. The next milestone is a FastAPI endpoint for scenario comparison, followed by the Next.js planner dashboard, PostgreSQL-backed proposal review, and Tamil/English resident intake. Deployment and user validation are pending.
+- [`docs/api-contract.md`](./docs/api-contract.md) & [`docs/openapi.json`](./docs/openapi.json)
+- [`docs/backend-architecture.md`](./docs/backend-architecture.md)
+- [`docs/database-design.md`](./docs/database-design.md)
+- [`docs/security.md`](./docs/security.md)
+- [`docs/integration-guide.md`](./docs/integration-guide.md)
+- [`docs/testing.md`](./docs/testing.md)
+- [`docs/member-2-handoff.md`](./docs/member-2-handoff.md)
+- [`BLOCKERS.md`](./BLOCKERS.md)
+
+## Branch Strategy
+
+- `main`: always working
+- `dev`: integration (PR reviewed by Member 1 + module owner)
+- Feature branches (e.g., `feat/m2-backend`) for active module work

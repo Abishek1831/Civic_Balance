@@ -1,0 +1,6656 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CIVIC-BALANCE · WARDWISE API",
+    "description": "Backend API for CIVIC-BALANCE (WARDWISE Community Builder — RE:IMAGINE 2026). Synthetic demo datasets and simulated estimates are clearly labeled.",
+    "version": "0.2.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness check (API prefix)",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Check Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Check Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Readiness check (API prefix)",
+        "operationId": "readiness_check_api_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Readiness Check Api Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Readiness check including database and PostGIS status",
+        "operationId": "readiness_check_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Readiness Check Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "operationId": "register_api_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SafeRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Refresh Tokens",
+        "operationId": "refresh_tokens_api_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Logout Api Auth Logout Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Get Me",
+        "operationId": "get_me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/wards": {
+      "get": {
+        "tags": [
+          "wards-and-catalogue"
+        ],
+        "summary": "List Wards",
+        "operationId": "list_wards_api_wards_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WardSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Wards Api Wards Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wards/{ward_id}": {
+      "get": {
+        "tags": [
+          "wards-and-catalogue"
+        ],
+        "summary": "Get Ward",
+        "operationId": "get_ward_api_wards__ward_id__get",
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ward Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WardDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wards/{ward_id}/twin": {
+      "get": {
+        "tags": [
+          "wards-and-catalogue"
+        ],
+        "summary": "Get Ward Twin",
+        "operationId": "get_ward_twin_api_wards__ward_id__twin_get",
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ward Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WardGrid"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalogue": {
+      "get": {
+        "tags": [
+          "wards-and-catalogue"
+        ],
+        "summary": "Get Catalogue",
+        "operationId": "get_catalogue_api_catalogue_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "pool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pool"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InterventionCatalogueItem"
+                  },
+                  "title": "Response Get Catalogue Api Catalogue Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/validate": {
+      "post": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Validate Plan Draft",
+        "operationId": "validate_plan_draft_api_plans_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans": {
+      "post": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Create Plan",
+        "operationId": "create_plan_api_plans_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "List Plans",
+        "operationId": "list_plans_api_plans_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "mine_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Mine Only"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanRecord"
+                  },
+                  "title": "Response List Plans Api Plans Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}": {
+      "get": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Get Plan",
+        "operationId": "get_plan_api_plans__plan_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Replace Plan",
+        "operationId": "replace_plan_api_plans__plan_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Patch Plan",
+        "operationId": "patch_plan_api_plans__plan_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/version": {
+      "post": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Create Plan Version",
+        "operationId": "create_plan_version_api_plans__plan_id__version_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanVersionRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/versions": {
+      "get": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "List Plan Versions",
+        "operationId": "list_plan_versions_api_plans__plan_id__versions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanVersionRecord"
+                  },
+                  "title": "Response List Plan Versions Api Plans  Plan Id  Versions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/fork": {
+      "post": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Fork Plan",
+        "operationId": "fork_plan_api_plans__plan_id__fork_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ForkPlanRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/validate": {
+      "post": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Validate Saved Plan",
+        "operationId": "validate_saved_plan_api_plans__plan_id__validate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/submit": {
+      "post": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Submit Plan",
+        "operationId": "submit_plan_api_plans__plan_id__submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/simulate": {
+      "post": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Simulate Plan",
+        "operationId": "simulate_plan_api_plans__plan_id__simulate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SimulateRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/simulations/{simulation_id}": {
+      "get": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Get Simulation Status",
+        "operationId": "get_simulation_status_api_plans__plan_id__simulations__simulation_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          },
+          {
+            "name": "simulation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/score": {
+      "post": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Score Plan",
+        "operationId": "score_plan_api_plans__plan_id__score_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreCard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leaderboard": {
+      "get": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Get Leaderboard",
+        "operationId": "get_leaderboard_api_leaderboard_get",
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward Id"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "score",
+                "cost",
+                "support"
+              ],
+              "type": "string",
+              "default": "score",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LeaderboardEntry"
+                  },
+                  "title": "Response Get Leaderboard Api Leaderboard Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wards/{ward_id}/leaderboard": {
+      "get": {
+        "tags": [
+          "plans-simulation-leaderboard"
+        ],
+        "summary": "Get Ward Leaderboard",
+        "operationId": "get_ward_leaderboard_api_wards__ward_id__leaderboard_get",
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ward Id"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "score",
+                "cost",
+                "support"
+              ],
+              "type": "string",
+              "default": "score",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LeaderboardEntry"
+                  },
+                  "title": "Response Get Ward Leaderboard Api Wards  Ward Id  Leaderboard Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/voting/rounds": {
+      "get": {
+        "tags": [
+          "voting"
+        ],
+        "summary": "List Voting Rounds",
+        "operationId": "list_voting_rounds_api_voting_rounds_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VotingRoundResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Voting Rounds Api Voting Rounds Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/voting/credits": {
+      "get": {
+        "tags": [
+          "voting"
+        ],
+        "summary": "Get My Voting Credits",
+        "operationId": "get_my_voting_credits_api_voting_credits_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Round Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VotingCreditsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{plan_id}/endorse": {
+      "post": {
+        "tags": [
+          "voting"
+        ],
+        "summary": "Endorse Plan",
+        "operationId": "endorse_plan_api_plans__plan_id__endorse_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndorseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndorseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/optimization/run": {
+      "post": {
+        "tags": [
+          "optimization"
+        ],
+        "summary": "Run Optimization",
+        "operationId": "run_optimization_api_optimization_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/optimization/scenarios": {
+      "get": {
+        "tags": [
+          "optimization"
+        ],
+        "summary": "List Scenarios",
+        "operationId": "list_scenarios_api_optimization_scenarios_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scenario_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario Type"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OptimizationResult"
+                  },
+                  "title": "Response List Scenarios Api Optimization Scenarios Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/optimization/scenarios/{scenario_id}": {
+      "get": {
+        "tags": [
+          "optimization"
+        ],
+        "summary": "Get Scenario",
+        "operationId": "get_scenario_api_optimization_scenarios__scenario_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/optimization/compare": {
+      "post": {
+        "tags": [
+          "optimization"
+        ],
+        "summary": "Compare Scenarios",
+        "operationId": "compare_scenarios_api_optimization_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizationCompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationCompareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/decisions": {
+      "post": {
+        "tags": [
+          "decisions-and-audit"
+        ],
+        "summary": "Create Decision",
+        "operationId": "create_decision_api_decisions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "decisions-and-audit"
+        ],
+        "summary": "List Decisions",
+        "operationId": "list_decisions_api_decisions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward Id"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DecisionRecord"
+                  },
+                  "title": "Response List Decisions Api Decisions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decision-log": {
+      "get": {
+        "tags": [
+          "decisions-and-audit"
+        ],
+        "summary": "Get Public Decision Log",
+        "operationId": "get_public_decision_log_api_decision_log_get",
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward Id"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "include_scenarios",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Scenarios"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DecisionRecord"
+                  },
+                  "title": "Response Get Public Decision Log Api Decision Log Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/council/reviews": {
+      "post": {
+        "tags": [
+          "council-and-projects"
+        ],
+        "summary": "Create Council Review",
+        "operationId": "create_council_review_api_council_reviews_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CouncilReviewCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouncilReviewRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "council-and-projects"
+        ],
+        "summary": "List Council Reviews",
+        "operationId": "list_council_reviews_api_council_reviews_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "plan_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plan Id"
+            }
+          },
+          {
+            "name": "unanswered_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unanswered Only"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CouncilReviewRecord"
+                  },
+                  "title": "Response List Council Reviews Api Council Reviews Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/council/reviews/{review_id}/respond": {
+      "post": {
+        "tags": [
+          "council-and-projects"
+        ],
+        "summary": "Respond To Council Review",
+        "operationId": "respond_to_council_review_api_council_reviews__review_id__respond_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CouncilRespondRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouncilReviewRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "tags": [
+          "council-and-projects"
+        ],
+        "summary": "List Projects",
+        "operationId": "list_projects_api_projects_get",
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectRecord"
+                  },
+                  "title": "Response List Projects Api Projects Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}": {
+      "get": {
+        "tags": [
+          "council-and-projects"
+        ],
+        "summary": "Get Project",
+        "operationId": "get_project_api_projects__project_id__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/milestones": {
+      "post": {
+        "tags": [
+          "council-and-projects"
+        ],
+        "summary": "Add Milestone",
+        "operationId": "add_milestone_api_projects__project_id__milestones_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilestoneCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestoneRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/status": {
+      "patch": {
+        "tags": [
+          "council-and-projects"
+        ],
+        "summary": "Update Project Status",
+        "operationId": "update_project_status_api_projects__project_id__status_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectStatusPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "notifications-comments-sms"
+        ],
+        "summary": "List Notifications",
+        "operationId": "list_notifications_api_notifications_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "unread_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unread Only"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationRecord"
+                  },
+                  "title": "Response List Notifications Api Notifications Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/{notification_id}/read": {
+      "patch": {
+        "tags": [
+          "notifications-comments-sms"
+        ],
+        "summary": "Mark Notification Read",
+        "operationId": "mark_notification_read_api_notifications__notification_id__read_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "tags": [
+          "notifications-comments-sms"
+        ],
+        "summary": "Mark All Notifications Read",
+        "operationId": "mark_all_notifications_read_api_notifications_read_all_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Mark All Notifications Read Api Notifications Read All Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/plans/{plan_id}/comments": {
+      "post": {
+        "tags": [
+          "notifications-comments-sms"
+        ],
+        "summary": "Add Comment",
+        "operationId": "add_comment_api_plans__plan_id__comments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "notifications-comments-sms"
+        ],
+        "summary": "List Comments",
+        "operationId": "list_comments_api_plans__plan_id__comments_get",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommentRecord"
+                  },
+                  "title": "Response List Comments Api Plans  Plan Id  Comments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comments/{comment_id}": {
+      "delete": {
+        "tags": [
+          "notifications-comments-sms"
+        ],
+        "summary": "Delete Comment",
+        "operationId": "delete_comment_api_comments__comment_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Delete Comment Api Comments  Comment Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sms/simulate": {
+      "post": {
+        "tags": [
+          "notifications-comments-sms"
+        ],
+        "summary": "Simulate Sms",
+        "operationId": "simulate_sms_api_sms_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsSimulateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsSimulateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sms/logs": {
+      "get": {
+        "tags": [
+          "notifications-comments-sms"
+        ],
+        "summary": "List Sms Logs",
+        "operationId": "list_sms_logs_api_sms_logs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  },
+                  "title": "Response List Sms Logs Api Sms Logs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/dashboard": {
+      "get": {
+        "tags": [
+          "analytics-and-fairness"
+        ],
+        "summary": "Get Dashboard Analytics",
+        "operationId": "get_dashboard_analytics_api_analytics_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardAnalyticsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/fairness": {
+      "get": {
+        "tags": [
+          "analytics-and-fairness"
+        ],
+        "summary": "Get Fairness Analytics",
+        "operationId": "get_fairness_analytics_api_analytics_fairness_get",
+        "parameters": [
+          {
+            "name": "high_need_threshold",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "default": 0.8,
+              "title": "High Need Threshold"
+            }
+          },
+          {
+            "name": "include_geojson",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Geojson"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairnessMetrics"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/impact": {
+      "get": {
+        "tags": [
+          "analytics-and-fairness"
+        ],
+        "summary": "Get Impact Analytics",
+        "operationId": "get_impact_analytics_api_analytics_impact_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactAnalyticsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthSessionResponse": {
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "title": "Accesstoken"
+          },
+          "refreshToken": {
+            "type": "string",
+            "title": "Refreshtoken"
+          },
+          "tokenType": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Tokentype",
+            "default": "bearer"
+          },
+          "expiresInSeconds": {
+            "type": "integer",
+            "title": "Expiresinseconds"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresInSeconds",
+          "user"
+        ],
+        "title": "AuthSessionResponse"
+      },
+      "CommentCreateRequest": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ta",
+              "mixed"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "parentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "CommentCreateRequest"
+      },
+      "CommentRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "authorName": {
+            "type": "string",
+            "title": "Authorname"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ta",
+              "mixed"
+            ],
+            "title": "Language"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "parentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "planId",
+          "userId",
+          "authorName",
+          "language",
+          "body",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "CommentRecord"
+      },
+      "CouncilRespondRequest": {
+        "properties": {
+          "responseText": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 5,
+            "title": "Responsetext"
+          },
+          "decisionAlignment": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "partially_accepted",
+              "noted",
+              "rejected"
+            ],
+            "title": "Decisionalignment",
+            "default": "accepted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "responseText"
+        ],
+        "title": "CouncilRespondRequest"
+      },
+      "CouncilResponseRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "reviewId": {
+            "type": "string",
+            "title": "Reviewid"
+          },
+          "responderName": {
+            "type": "string",
+            "title": "Respondername"
+          },
+          "responseText": {
+            "type": "string",
+            "title": "Responsetext"
+          },
+          "decisionAlignment": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "partially_accepted",
+              "noted",
+              "rejected"
+            ],
+            "title": "Decisionalignment"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reviewId",
+          "responderName",
+          "responseText",
+          "decisionAlignment",
+          "createdAt"
+        ],
+        "title": "CouncilResponseRecord"
+      },
+      "CouncilReviewCreateRequest": {
+        "properties": {
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "climateLens": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Climatelens",
+            "default": "Long-term climate resilience"
+          },
+          "recommendation": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 5,
+            "title": "Recommendation"
+          },
+          "suggestedStance": {
+            "type": "string",
+            "enum": [
+              "support",
+              "support_with_conditions",
+              "request_revision",
+              "oppose"
+            ],
+            "title": "Suggestedstance",
+            "default": "support_with_conditions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planId",
+          "recommendation"
+        ],
+        "title": "CouncilReviewCreateRequest"
+      },
+      "CouncilReviewRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "planTitle": {
+            "type": "string",
+            "title": "Plantitle"
+          },
+          "wardId": {
+            "type": "string",
+            "title": "Wardid"
+          },
+          "reviewerName": {
+            "type": "string",
+            "title": "Reviewername"
+          },
+          "climateLens": {
+            "type": "string",
+            "title": "Climatelens"
+          },
+          "recommendation": {
+            "type": "string",
+            "title": "Recommendation"
+          },
+          "suggestedStance": {
+            "type": "string",
+            "enum": [
+              "support",
+              "support_with_conditions",
+              "request_revision",
+              "oppose"
+            ],
+            "title": "Suggestedstance"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "responded"
+            ],
+            "title": "Status"
+          },
+          "mandatoryResponseRequired": {
+            "type": "boolean",
+            "title": "Mandatoryresponserequired",
+            "default": true
+          },
+          "legalAuthorityDisclaimer": {
+            "type": "string",
+            "title": "Legalauthoritydisclaimer",
+            "default": "Prototype tracks mandatory on-record municipal responses as a policy proposal, not legal binding power."
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Dueat"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CouncilResponseRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "planId",
+          "planTitle",
+          "wardId",
+          "reviewerName",
+          "climateLens",
+          "recommendation",
+          "suggestedStance",
+          "status",
+          "dueAt",
+          "createdAt"
+        ],
+        "title": "CouncilReviewRecord"
+      },
+      "DashboardAnalyticsResponse": {
+        "properties": {
+          "totalMunicipalBudgetInr": {
+            "type": "integer",
+            "title": "Totalmunicipalbudgetinr"
+          },
+          "totalMunicipalSpentInr": {
+            "type": "integer",
+            "title": "Totalmunicipalspentinr"
+          },
+          "totalCsrPoolInr": {
+            "type": "integer",
+            "title": "Totalcsrpoolinr"
+          },
+          "totalCsrSpentInr": {
+            "type": "integer",
+            "title": "Totalcsrspentinr"
+          },
+          "totalPlans": {
+            "type": "integer",
+            "title": "Totalplans"
+          },
+          "submittedPlans": {
+            "type": "integer",
+            "title": "Submittedplans"
+          },
+          "approvedProjects": {
+            "type": "integer",
+            "title": "Approvedprojects"
+          },
+          "pendingCouncilReviews": {
+            "type": "integer",
+            "title": "Pendingcouncilreviews"
+          },
+          "estimatedHouseholdsBenefited": {
+            "type": "integer",
+            "title": "Estimatedhouseholdsbenefited"
+          },
+          "wardAllocations": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Wardallocations"
+          },
+          "scenarioComparisonSummary": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Scenariocomparisonsummary"
+          },
+          "isSyntheticData": {
+            "type": "boolean",
+            "title": "Issyntheticdata",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "totalMunicipalBudgetInr",
+          "totalMunicipalSpentInr",
+          "totalCsrPoolInr",
+          "totalCsrSpentInr",
+          "totalPlans",
+          "submittedPlans",
+          "approvedProjects",
+          "pendingCouncilReviews",
+          "estimatedHouseholdsBenefited",
+          "wardAllocations",
+          "scenarioComparisonSummary"
+        ],
+        "title": "DashboardAnalyticsResponse"
+      },
+      "DecisionCreateRequest": {
+        "properties": {
+          "planId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Planid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "under_review",
+              "verified",
+              "selected",
+              "approved",
+              "in_progress",
+              "completed",
+              "deferred",
+              "rejected"
+            ],
+            "title": "Action"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "scenarioId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarioid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planId",
+          "action",
+          "reason"
+        ],
+        "title": "DecisionCreateRequest"
+      },
+      "DecisionRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "planId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planid"
+          },
+          "planTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plantitle"
+          },
+          "wardId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wardid"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "entityType": {
+            "type": "string",
+            "title": "Entitytype",
+            "default": "plan"
+          },
+          "entityId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entityid"
+          },
+          "previousState": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previousstate"
+          },
+          "newState": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newstate"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "planScore": {
+            "type": "number",
+            "title": "Planscore",
+            "default": 0.0
+          },
+          "officerName": {
+            "type": "string",
+            "title": "Officername"
+          },
+          "actorRole": {
+            "type": "string",
+            "title": "Actorrole",
+            "default": "municipal"
+          },
+          "scenarioId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarioid"
+          },
+          "requestId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "reason",
+          "officerName",
+          "createdAt"
+        ],
+        "title": "DecisionRecord",
+        "example": {
+          "action": "approved",
+          "createdAt": "2026-12-20T09:30:00Z",
+          "id": "dec-seed-01",
+          "newState": "approved",
+          "officerName": "Commissioner R. Selvam",
+          "planId": "plan-w03-water",
+          "planScore": 73.2,
+          "planTitle": "Rainwater Storage & Recharge",
+          "previousState": "verified",
+          "reason": "Addresses dry-season water shortage in Ward 03 with strong equity reach.",
+          "requestId": "req-123",
+          "wardId": "ward-03"
+        }
+      },
+      "EndorseRequest": {
+        "properties": {
+          "roundId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roundid"
+          },
+          "votes": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Votes",
+            "description": "Whole integer votes; quadratic cost = votes^2 credits."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 4,
+            "title": "Idempotencykey"
+          }
+        },
+        "type": "object",
+        "required": [
+          "votes",
+          "idempotencyKey"
+        ],
+        "title": "EndorseRequest"
+      },
+      "EndorseResponse": {
+        "properties": {
+          "endorsementId": {
+            "type": "string",
+            "title": "Endorsementid"
+          },
+          "roundId": {
+            "type": "string",
+            "title": "Roundid"
+          },
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "creditCost": {
+            "type": "integer",
+            "title": "Creditcost"
+          },
+          "creditsRemaining": {
+            "type": "integer",
+            "title": "Creditsremaining"
+          },
+          "planTotalSupportVotes": {
+            "type": "integer",
+            "title": "Plantotalsupportvotes"
+          },
+          "idempotentReplay": {
+            "type": "boolean",
+            "title": "Idempotentreplay",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "endorsementId",
+          "roundId",
+          "planId",
+          "votes",
+          "creditCost",
+          "creditsRemaining",
+          "planTotalSupportVotes"
+        ],
+        "title": "EndorseResponse"
+      },
+      "FairnessMetrics": {
+        "properties": {
+          "giniOfCoverage": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Giniofcoverage"
+          },
+          "topTwoWardsSpendShare": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Toptwowardsspendshare"
+          },
+          "highNeedWardsWithoutFundedPlans": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Highneedwardswithoutfundedplans"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "wardBreakdown": {
+            "items": {
+              "$ref": "#/components/schemas/WardFairnessItem"
+            },
+            "type": "array",
+            "title": "Wardbreakdown"
+          },
+          "geojson": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geojson"
+          },
+          "isSimulatedEstimate": {
+            "type": "boolean",
+            "title": "Issimulatedestimate",
+            "default": true
+          },
+          "adapterStatus": {
+            "type": "string",
+            "title": "Adapterstatus",
+            "default": "reference_fallback_awaiting_m5"
+          }
+        },
+        "type": "object",
+        "required": [
+          "giniOfCoverage",
+          "topTwoWardsSpendShare",
+          "highNeedWardsWithoutFundedPlans",
+          "warnings",
+          "wardBreakdown"
+        ],
+        "title": "FairnessMetrics",
+        "example": {
+          "adapterStatus": "reference_fallback_awaiting_m5",
+          "giniOfCoverage": 0.28,
+          "highNeedWardsWithoutFundedPlans": [
+            "ward-05"
+          ],
+          "isSimulatedEstimate": true,
+          "topTwoWardsSpendShare": 0.62,
+          "wardBreakdown": [],
+          "warnings": [
+            "High-need ward ward-05 has no funded plan."
+          ]
+        }
+      },
+      "ForkPlanRequest": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 180,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "public"
+            ],
+            "title": "Visibility",
+            "default": "public"
+          }
+        },
+        "type": "object",
+        "title": "ForkPlanRequest"
+      },
+      "GeoBounds": {
+        "properties": {
+          "north": {
+            "type": "number",
+            "title": "North"
+          },
+          "south": {
+            "type": "number",
+            "title": "South"
+          },
+          "east": {
+            "type": "number",
+            "title": "East"
+          },
+          "west": {
+            "type": "number",
+            "title": "West"
+          }
+        },
+        "type": "object",
+        "required": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "title": "GeoBounds"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ImpactAnalyticsResponse": {
+        "properties": {
+          "estimatedSummary": {
+            "type": "object",
+            "title": "Estimatedsummary"
+          },
+          "plannedSummary": {
+            "type": "object",
+            "title": "Plannedsummary"
+          },
+          "verifiedSummary": {
+            "type": "object",
+            "title": "Verifiedsummary"
+          },
+          "labelPolicy": {
+            "type": "string",
+            "title": "Labelpolicy",
+            "default": "Estimated (simulation), planned (approved targets), and verified (post-build measurements) are kept strictly separate."
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimatedSummary",
+          "plannedSummary",
+          "verifiedSummary"
+        ],
+        "title": "ImpactAnalyticsResponse"
+      },
+      "InterventionCatalogueItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "nameTa": {
+            "type": "string",
+            "title": "Nameta"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "flood",
+              "water",
+              "waste",
+              "green",
+              "lighting",
+              "access"
+            ],
+            "title": "Category"
+          },
+          "costInr": {
+            "type": "integer",
+            "title": "Costinr"
+          },
+          "buildTimeDays": {
+            "type": "integer",
+            "title": "Buildtimedays"
+          },
+          "effectRadiusMeters": {
+            "type": "integer",
+            "title": "Effectradiusmeters"
+          },
+          "capacity": {
+            "type": "integer",
+            "title": "Capacity"
+          },
+          "maintenanceLoad": {
+            "type": "string",
+            "title": "Maintenanceload",
+            "default": "medium"
+          },
+          "allowedPools": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "municipal",
+                "csr"
+              ]
+            },
+            "type": "array",
+            "title": "Allowedpools"
+          },
+          "dependencies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dependencies"
+          },
+          "sourceNote": {
+            "type": "string",
+            "title": "Sourcenote",
+            "default": ""
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "default": true
+          },
+          "placementRules": {
+            "$ref": "#/components/schemas/PlacementRules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "nameTa",
+          "category",
+          "costInr",
+          "buildTimeDays",
+          "effectRadiusMeters",
+          "capacity",
+          "placementRules"
+        ],
+        "title": "InterventionCatalogueItem",
+        "example": {
+          "allowedPools": [
+            "municipal",
+            "csr"
+          ],
+          "buildTimeDays": 14,
+          "capacity": 120,
+          "category": "flood",
+          "costInr": 220000,
+          "dependencies": [],
+          "effectRadiusMeters": 40,
+          "id": "storm-drain",
+          "isSynthetic": true,
+          "maintenanceLoad": "medium",
+          "name": "Storm Drain",
+          "nameTa": "மழைநீர் வடிகால்",
+          "placementRules": {
+            "disallowOnBuildingsOrRoads": true,
+            "maxSlopePercent": 12,
+            "minDistanceMeters": 10,
+            "publicLandOnly": true
+          },
+          "sourceNote": "Synthetic estimate aligned with CPHEEO concepts."
+        }
+      },
+      "LeaderboardEntry": {
+        "properties": {
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "wardId": {
+            "type": "string",
+            "title": "Wardid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "authorName": {
+            "type": "string",
+            "title": "Authorname"
+          },
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool"
+          },
+          "totalCostInr": {
+            "type": "integer",
+            "title": "Totalcostinr"
+          },
+          "supportVotes": {
+            "type": "integer",
+            "title": "Supportvotes"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "under_review",
+              "verified",
+              "selected",
+              "approved",
+              "in_progress",
+              "completed",
+              "deferred",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPlacement"
+            },
+            "type": "array",
+            "title": "Placements"
+          },
+          "scoreCard": {
+            "$ref": "#/components/schemas/ScoreCard"
+          },
+          "indicators": {
+            "$ref": "#/components/schemas/SimIndicators"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank",
+            "default": 1
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "default": false
+          },
+          "extraMetadata": {
+            "type": "object",
+            "title": "Extrametadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planId",
+          "wardId",
+          "title",
+          "authorName",
+          "budgetPool",
+          "totalCostInr",
+          "supportVotes",
+          "status",
+          "placements",
+          "scoreCard",
+          "indicators"
+        ],
+        "title": "LeaderboardEntry"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 5,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest"
+      },
+      "LogoutRequest": {
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Refreshtoken"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refreshToken"
+        ],
+        "title": "LogoutRequest"
+      },
+      "MilestoneCreateRequest": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Description",
+            "default": ""
+          },
+          "targetDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetdate"
+          },
+          "plannedSpendInr": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Plannedspendinr",
+            "default": 0
+          },
+          "actualSpendInr": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Actualspendinr",
+            "default": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "in_progress",
+              "completed",
+              "delayed"
+            ],
+            "title": "Status",
+            "default": "planned"
+          },
+          "completionPercent": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Completionpercent",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "MilestoneCreateRequest"
+      },
+      "MilestoneRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "projectId": {
+            "type": "string",
+            "title": "Projectid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "targetDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetdate"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "plannedSpendInr": {
+            "type": "integer",
+            "title": "Plannedspendinr"
+          },
+          "actualSpendInr": {
+            "type": "integer",
+            "title": "Actualspendinr"
+          },
+          "completionPercent": {
+            "type": "integer",
+            "title": "Completionpercent"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "projectId",
+          "title",
+          "description",
+          "status",
+          "plannedSpendInr",
+          "actualSpendInr",
+          "completionPercent",
+          "createdAt"
+        ],
+        "title": "MilestoneRecord"
+      },
+      "NotificationRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "entityType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entitytype"
+          },
+          "entityId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entityid"
+          },
+          "isRead": {
+            "type": "boolean",
+            "title": "Isread"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readat"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "title",
+          "message",
+          "isRead",
+          "createdAt"
+        ],
+        "title": "NotificationRecord"
+      },
+      "OptimizationCompareRequest": {
+        "properties": {
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool",
+            "default": "municipal"
+          },
+          "budgetLimitInr": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Budgetlimitinr",
+            "default": 5000000
+          },
+          "minHighNeedWards": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Minhighneedwards",
+            "default": 2
+          },
+          "highNeedThreshold": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Highneedthreshold",
+            "default": 0.8
+          },
+          "maxConcurrentCrews": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Maxconcurrentcrews",
+            "default": 3
+          },
+          "onePlanPerWard": {
+            "type": "boolean",
+            "title": "Oneplanperward",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "OptimizationCompareRequest"
+      },
+      "OptimizationCompareResponse": {
+        "properties": {
+          "budgetLimitInr": {
+            "type": "integer",
+            "title": "Budgetlimitinr"
+          },
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool"
+          },
+          "scenarios": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/OptimizationResult"
+            },
+            "propertyNames": {
+              "enum": [
+                "popularity",
+                "need",
+                "balanced"
+              ]
+            },
+            "type": "object",
+            "title": "Scenarios"
+          },
+          "differencesSummary": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Differencessummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "budgetLimitInr",
+          "budgetPool",
+          "scenarios",
+          "differencesSummary"
+        ],
+        "title": "OptimizationCompareResponse"
+      },
+      "OptimizationRequest": {
+        "properties": {
+          "scenarioType": {
+            "type": "string",
+            "enum": [
+              "popularity",
+              "need",
+              "balanced"
+            ],
+            "title": "Scenariotype",
+            "default": "balanced"
+          },
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool",
+            "default": "municipal"
+          },
+          "budgetLimitInr": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Budgetlimitinr",
+            "examples": [
+              5000000
+            ]
+          },
+          "minHighNeedWards": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Minhighneedwards",
+            "default": 2
+          },
+          "highNeedThreshold": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Highneedthreshold",
+            "default": 0.8
+          },
+          "maxConcurrentCrews": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Maxconcurrentcrews",
+            "default": 3
+          },
+          "onePlanPerWard": {
+            "type": "boolean",
+            "title": "Oneplanperward",
+            "default": true
+          },
+          "candidatePlanIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidateplanids"
+          },
+          "dependencies": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Dependencies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "budgetLimitInr"
+        ],
+        "title": "OptimizationRequest",
+        "example": {
+          "budgetLimitInr": 5000000,
+          "budgetPool": "municipal",
+          "maxConcurrentCrews": 3,
+          "minHighNeedWards": 2,
+          "onePlanPerWard": true,
+          "scenarioType": "balanced"
+        }
+      },
+      "OptimizationResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "scenarioType": {
+            "type": "string",
+            "enum": [
+              "popularity",
+              "need",
+              "balanced"
+            ],
+            "title": "Scenariotype"
+          },
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool"
+          },
+          "budgetLimitInr": {
+            "type": "integer",
+            "title": "Budgetlimitinr"
+          },
+          "totalCostInr": {
+            "type": "integer",
+            "title": "Totalcostinr"
+          },
+          "remainingBudgetInr": {
+            "type": "integer",
+            "title": "Remainingbudgetinr"
+          },
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "infeasibilityReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Infeasibilityreason"
+          },
+          "conflictingConstraints": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conflictingconstraints"
+          },
+          "objectiveValue": {
+            "type": "number",
+            "title": "Objectivevalue",
+            "default": 0.0
+          },
+          "highNeedWardsCovered": {
+            "type": "integer",
+            "title": "Highneedwardscovered",
+            "default": 0
+          },
+          "wardsCovered": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Wardscovered"
+          },
+          "selectedPlans": {
+            "items": {
+              "$ref": "#/components/schemas/OptimizationSelectedPlan"
+            },
+            "type": "array",
+            "title": "Selectedplans"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation",
+            "default": ""
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          },
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "adapterStatus": {
+            "type": "string",
+            "title": "Adapterstatus"
+          },
+          "isSimulatedEstimate": {
+            "type": "boolean",
+            "title": "Issimulatedestimate",
+            "default": true
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "scenarioType",
+          "budgetPool",
+          "budgetLimitInr",
+          "totalCostInr",
+          "remainingBudgetInr",
+          "feasible",
+          "modelVersion",
+          "configVersion",
+          "adapterStatus"
+        ],
+        "title": "OptimizationResult",
+        "example": {
+          "adapterStatus": "reference_ortools_awaiting_m4",
+          "budgetLimitInr": 5000000,
+          "budgetPool": "municipal",
+          "configVersion": "0.1.0-bootstrap",
+          "explanation": "Balanced WARDWISE scenario blends plan score, need impact, and environmental co-benefit.",
+          "feasible": true,
+          "highNeedWardsCovered": 3,
+          "id": "opt-example-01",
+          "isSimulatedEstimate": true,
+          "modelVersion": "m2-ref-ortools-0.1.0",
+          "objectiveValue": 245.6,
+          "remainingBudgetInr": 3555000,
+          "scenarioType": "balanced",
+          "selectedPlans": [],
+          "totalCostInr": 1445000,
+          "wardsCovered": [
+            "ward-01",
+            "ward-03",
+            "ward-05"
+          ]
+        }
+      },
+      "OptimizationSelectedPlan": {
+        "properties": {
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "wardId": {
+            "type": "string",
+            "title": "Wardid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "costInr": {
+            "type": "integer",
+            "title": "Costinr"
+          },
+          "planScore": {
+            "type": "number",
+            "title": "Planscore"
+          },
+          "needIndex": {
+            "type": "number",
+            "title": "Needindex"
+          },
+          "supportVotes": {
+            "type": "integer",
+            "title": "Supportvotes"
+          },
+          "environmentScore": {
+            "type": "number",
+            "title": "Environmentscore"
+          },
+          "estimatedHouseholdsBenefited": {
+            "type": "integer",
+            "title": "Estimatedhouseholdsbenefited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planId",
+          "wardId",
+          "title",
+          "costInr",
+          "planScore",
+          "needIndex",
+          "supportVotes",
+          "environmentScore",
+          "estimatedHouseholdsBenefited"
+        ],
+        "title": "OptimizationSelectedPlan"
+      },
+      "PlacementRules": {
+        "properties": {
+          "publicLandOnly": {
+            "type": "boolean",
+            "title": "Publiclandonly",
+            "default": true
+          },
+          "maxSlopePercent": {
+            "type": "number",
+            "title": "Maxslopepercent",
+            "default": 12.0
+          },
+          "minDistanceMeters": {
+            "type": "integer",
+            "title": "Mindistancemeters",
+            "default": 10
+          },
+          "disallowOnBuildingsOrRoads": {
+            "type": "boolean",
+            "title": "Disallowonbuildingsorroads",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "PlacementRules"
+      },
+      "PlacementValidationItem": {
+        "properties": {
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "interventionId": {
+            "type": "string",
+            "title": "Interventionid"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "interventionId",
+          "valid",
+          "reason"
+        ],
+        "title": "PlacementValidationItem"
+      },
+      "PlanInput": {
+        "properties": {
+          "wardId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Wardid"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "default": ""
+          },
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool",
+            "default": "municipal"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "public"
+            ],
+            "title": "Visibility",
+            "default": "public"
+          },
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPlacement"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Placements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wardId",
+          "title"
+        ],
+        "title": "PlanInput",
+        "example": {
+          "budgetPool": "municipal",
+          "description": "Targets lowland ponding near market road.",
+          "placements": [
+            {
+              "interventionId": "storm-drain",
+              "x": 8,
+              "y": 7
+            },
+            {
+              "interventionId": "bio-swale",
+              "x": 9,
+              "y": 7
+            }
+          ],
+          "title": "Drainage First + Bio-Swale",
+          "visibility": "public",
+          "wardId": "ward-01"
+        }
+      },
+      "PlanPatchRequest": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 180,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "budgetPool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "municipal",
+                  "csr"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budgetpool"
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "private",
+                  "public"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visibility"
+          },
+          "placements": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlanPlacement"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placements"
+          }
+        },
+        "type": "object",
+        "title": "PlanPatchRequest"
+      },
+      "PlanPlacement": {
+        "properties": {
+          "interventionId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Interventionid",
+            "examples": [
+              "storm-drain"
+            ]
+          },
+          "x": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "X",
+            "examples": [
+              8
+            ]
+          },
+          "y": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "examples": [
+              7
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "interventionId",
+          "x",
+          "y"
+        ],
+        "title": "PlanPlacement"
+      },
+      "PlanRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "wardId": {
+            "type": "string",
+            "title": "Wardid"
+          },
+          "ownerId": {
+            "type": "string",
+            "title": "Ownerid"
+          },
+          "authorName": {
+            "type": "string",
+            "title": "Authorname"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "public"
+            ],
+            "title": "Visibility"
+          },
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPlacement"
+            },
+            "type": "array",
+            "title": "Placements"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "under_review",
+              "verified",
+              "selected",
+              "approved",
+              "in_progress",
+              "completed",
+              "deferred",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "totalCostInr": {
+            "type": "integer",
+            "title": "Totalcostinr"
+          },
+          "estimatedDays": {
+            "type": "integer",
+            "title": "Estimateddays"
+          },
+          "currentVersion": {
+            "type": "integer",
+            "title": "Currentversion"
+          },
+          "canonicalHash": {
+            "type": "string",
+            "title": "Canonicalhash"
+          },
+          "forkedFromPlanId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forkedfromplanid"
+          },
+          "supportVotes": {
+            "type": "integer",
+            "title": "Supportvotes",
+            "default": 0
+          },
+          "isValid": {
+            "type": "boolean",
+            "title": "Isvalid",
+            "default": false
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "default": false
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedat"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "wardId",
+          "ownerId",
+          "authorName",
+          "title",
+          "budgetPool",
+          "visibility",
+          "placements",
+          "status",
+          "totalCostInr",
+          "estimatedDays",
+          "currentVersion",
+          "canonicalHash",
+          "updatedAt"
+        ],
+        "title": "PlanRecord"
+      },
+      "PlanVersionRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "versionNumber": {
+            "type": "integer",
+            "title": "Versionnumber"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool"
+          },
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPlacement"
+            },
+            "type": "array",
+            "title": "Placements"
+          },
+          "canonicalHash": {
+            "type": "string",
+            "title": "Canonicalhash"
+          },
+          "totalCostInr": {
+            "type": "integer",
+            "title": "Totalcostinr"
+          },
+          "estimatedDays": {
+            "type": "integer",
+            "title": "Estimateddays"
+          },
+          "isSubmitted": {
+            "type": "boolean",
+            "title": "Issubmitted"
+          },
+          "isImmutable": {
+            "type": "boolean",
+            "title": "Isimmutable"
+          },
+          "createdBy": {
+            "type": "string",
+            "title": "Createdby"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "planId",
+          "versionNumber",
+          "title",
+          "budgetPool",
+          "placements",
+          "canonicalHash",
+          "totalCostInr",
+          "estimatedDays",
+          "isSubmitted",
+          "isImmutable",
+          "createdBy",
+          "createdAt"
+        ],
+        "title": "PlanVersionRecord"
+      },
+      "ProjectRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "planTitle": {
+            "type": "string",
+            "title": "Plantitle"
+          },
+          "wardId": {
+            "type": "string",
+            "title": "Wardid"
+          },
+          "budgetPool": {
+            "type": "string",
+            "enum": [
+              "municipal",
+              "csr"
+            ],
+            "title": "Budgetpool"
+          },
+          "approvedBudgetInr": {
+            "type": "integer",
+            "title": "Approvedbudgetinr"
+          },
+          "plannedExpenditureInr": {
+            "type": "integer",
+            "title": "Plannedexpenditureinr"
+          },
+          "actualExpenditureInr": {
+            "type": "integer",
+            "title": "Actualexpenditureinr"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "under_review",
+              "verified",
+              "selected",
+              "approved",
+              "in_progress",
+              "completed",
+              "deferred",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "completionPercent": {
+            "type": "integer",
+            "title": "Completionpercent"
+          },
+          "estimatedImpact": {
+            "type": "object",
+            "title": "Estimatedimpact"
+          },
+          "plannedImpact": {
+            "type": "object",
+            "title": "Plannedimpact"
+          },
+          "verifiedImpact": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verifiedimpact"
+          },
+          "outcomeLabelNote": {
+            "type": "string",
+            "title": "Outcomelabelnote",
+            "default": "Estimated impact comes from simulation; verified impact is only populated from measured post-build data."
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/MilestoneRecord"
+            },
+            "type": "array",
+            "title": "Milestones"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "planId",
+          "planTitle",
+          "wardId",
+          "budgetPool",
+          "approvedBudgetInr",
+          "plannedExpenditureInr",
+          "actualExpenditureInr",
+          "status",
+          "completionPercent",
+          "estimatedImpact",
+          "plannedImpact",
+          "updatedAt"
+        ],
+        "title": "ProjectRecord"
+      },
+      "ProjectStatusPatchRequest": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "in_progress",
+              "completed",
+              "deferred"
+            ],
+            "title": "Status"
+          },
+          "completionPercent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completionpercent"
+          },
+          "actualExpenditureInr": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actualexpenditureinr"
+          },
+          "verifiedImpact": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verifiedimpact"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "ProjectStatusPatchRequest"
+      },
+      "RefreshTokenRequest": {
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Refreshtoken"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refreshToken"
+        ],
+        "title": "RefreshTokenRequest"
+      },
+      "SafeRegisterRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 5,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "wardId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wardid"
+          },
+          "phoneNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phonenumber"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "title": "SafeRegisterRequest"
+      },
+      "ScoreCard": {
+        "properties": {
+          "scoreId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scoreid"
+          },
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "totalScore": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Totalscore"
+          },
+          "gatesPassed": {
+            "type": "boolean",
+            "title": "Gatespassed"
+          },
+          "gateFailures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gatefailures"
+          },
+          "rubricVersion": {
+            "type": "string",
+            "title": "Rubricversion",
+            "default": "0.1.0-bootstrap"
+          },
+          "adapterStatus": {
+            "type": "string",
+            "title": "Adapterstatus",
+            "default": "reference_fallback_awaiting_m4"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreComponent"
+            },
+            "type": "array",
+            "title": "Components"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planId",
+          "totalScore",
+          "gatesPassed",
+          "gateFailures",
+          "components"
+        ],
+        "title": "ScoreCard",
+        "example": {
+          "adapterStatus": "reference_fallback_awaiting_m4",
+          "components": [
+            {
+              "assumption": "Weighted by baseline ward need per rupee spent.",
+              "explanation": "Reduces simulated flood-affected households.",
+              "key": "impact",
+              "label": "Impact",
+              "score": 82,
+              "weight": 0.35,
+              "weightedContribution": 28.7
+            }
+          ],
+          "gateFailures": [],
+          "gatesPassed": true,
+          "planId": "plan-w01-drainage",
+          "rubricVersion": "0.1.0-bootstrap",
+          "scoreId": "score-example-01",
+          "totalScore": 76.3
+        }
+      },
+      "ScoreComponent": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "impact",
+              "feasibility",
+              "equity",
+              "environment",
+              "support"
+            ],
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "weightedContribution": {
+            "type": "number",
+            "title": "Weightedcontribution"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "assumption": {
+            "type": "string",
+            "title": "Assumption"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "score",
+          "weight",
+          "weightedContribution",
+          "explanation",
+          "assumption"
+        ],
+        "title": "ScoreComponent"
+      },
+      "SimIndicators": {
+        "properties": {
+          "householdsFloodedBefore": {
+            "type": "integer",
+            "title": "Householdsfloodedbefore"
+          },
+          "householdsFloodedAfter": {
+            "type": "integer",
+            "title": "Householdsfloodedafter"
+          },
+          "waterShortageDaysBefore": {
+            "type": "integer",
+            "title": "Watershortagedaysbefore"
+          },
+          "waterShortageDaysAfter": {
+            "type": "integer",
+            "title": "Watershortagedaysafter"
+          },
+          "wasteCoveragePercentBefore": {
+            "type": "number",
+            "title": "Wastecoveragepercentbefore"
+          },
+          "wasteCoveragePercentAfter": {
+            "type": "number",
+            "title": "Wastecoveragepercentafter"
+          },
+          "canopyPercentBefore": {
+            "type": "number",
+            "title": "Canopypercentbefore"
+          },
+          "canopyPercentAfter": {
+            "type": "number",
+            "title": "Canopypercentafter"
+          },
+          "roadLitPercentBefore": {
+            "type": "number",
+            "title": "Roadlitpercentbefore"
+          },
+          "roadLitPercentAfter": {
+            "type": "number",
+            "title": "Roadlitpercentafter"
+          },
+          "accessCoveragePercentBefore": {
+            "type": "number",
+            "title": "Accesscoveragepercentbefore",
+            "default": 55.0
+          },
+          "accessCoveragePercentAfter": {
+            "type": "number",
+            "title": "Accesscoveragepercentafter",
+            "default": 55.0
+          },
+          "equityReachPercent": {
+            "type": "number",
+            "title": "Equityreachpercent",
+            "default": 0.0
+          },
+          "uncollectedTonnesBefore": {
+            "type": "number",
+            "title": "Uncollectedtonnesbefore",
+            "default": 0.0
+          },
+          "uncollectedTonnesAfter": {
+            "type": "number",
+            "title": "Uncollectedtonnesafter",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "householdsFloodedBefore",
+          "householdsFloodedAfter",
+          "waterShortageDaysBefore",
+          "waterShortageDaysAfter",
+          "wasteCoveragePercentBefore",
+          "wasteCoveragePercentAfter",
+          "canopyPercentBefore",
+          "canopyPercentAfter",
+          "roadLitPercentBefore",
+          "roadLitPercentAfter"
+        ],
+        "title": "SimIndicators"
+      },
+      "SimResult": {
+        "properties": {
+          "simulationId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulationid"
+          },
+          "planId": {
+            "type": "string",
+            "title": "Planid"
+          },
+          "eventId": {
+            "type": "string",
+            "title": "Eventid",
+            "default": "monsoon-50yr"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "default": "completed"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached",
+            "default": false
+          },
+          "planHash": {
+            "type": "string",
+            "title": "Planhash",
+            "default": ""
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion",
+            "default": "m2-ref-sim-0.1.0"
+          },
+          "paramVersion": {
+            "type": "string",
+            "title": "Paramversion",
+            "default": "0.1.0-bootstrap"
+          },
+          "gridVersion": {
+            "type": "string",
+            "title": "Gridversion",
+            "default": "m5-ref-grid-0.1.0"
+          },
+          "eventVersion": {
+            "type": "string",
+            "title": "Eventversion",
+            "default": "1.0"
+          },
+          "adapterStatus": {
+            "type": "string",
+            "title": "Adapterstatus",
+            "default": "reference_fallback_awaiting_m4"
+          },
+          "isSimulatedEstimate": {
+            "type": "boolean",
+            "title": "Issimulatedestimate",
+            "default": true
+          },
+          "errorMessage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errormessage"
+          },
+          "indicators": {
+            "$ref": "#/components/schemas/SimIndicators"
+          },
+          "waterDepthFrames": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Waterdepthframes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planId",
+          "indicators",
+          "waterDepthFrames"
+        ],
+        "title": "SimResult",
+        "example": {
+          "adapterStatus": "reference_fallback_awaiting_m4",
+          "cached": false,
+          "eventId": "monsoon-50yr",
+          "indicators": {
+            "accessCoveragePercentAfter": 55.0,
+            "accessCoveragePercentBefore": 55.0,
+            "canopyPercentAfter": 15.0,
+            "canopyPercentBefore": 15.0,
+            "equityReachPercent": 72.4,
+            "householdsFloodedAfter": 210,
+            "householdsFloodedBefore": 340,
+            "roadLitPercentAfter": 64.0,
+            "roadLitPercentBefore": 64.0,
+            "uncollectedTonnesAfter": 0.9,
+            "uncollectedTonnesBefore": 0.9,
+            "wasteCoveragePercentAfter": 58.0,
+            "wasteCoveragePercentBefore": 58.0,
+            "waterShortageDaysAfter": 12,
+            "waterShortageDaysBefore": 18
+          },
+          "isSimulatedEstimate": true,
+          "modelVersion": "m2-ref-sim-0.1.0",
+          "planHash": "abc123",
+          "planId": "plan-w01-drainage",
+          "simulationId": "sim-example-01",
+          "status": "completed",
+          "waterDepthFrames": [
+            [
+              [
+                0.0,
+                0.12
+              ]
+            ]
+          ]
+        }
+      },
+      "SimulateRequest": {
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Eventid",
+            "default": "monsoon-50yr"
+          },
+          "runAsync": {
+            "type": "boolean",
+            "title": "Runasync",
+            "default": false
+          },
+          "wardId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wardid"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "budgetPool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "municipal",
+                  "csr"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budgetpool"
+          },
+          "placements": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlanPlacement"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placements"
+          }
+        },
+        "type": "object",
+        "title": "SimulateRequest"
+      },
+      "SmsSimulateRequest": {
+        "properties": {
+          "phoneNumber": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 6,
+            "title": "Phonenumber",
+            "examples": [
+              "+919876543210"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Message",
+            "examples": [
+              "STATUS plan-w01-drainage"
+            ]
+          },
+          "idempotencyKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotencykey"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phoneNumber",
+          "message"
+        ],
+        "title": "SmsSimulateRequest"
+      },
+      "SmsSimulateResponse": {
+        "properties": {
+          "logId": {
+            "type": "string",
+            "title": "Logid"
+          },
+          "command": {
+            "type": "string",
+            "enum": [
+              "STATUS",
+              "REPORT",
+              "ENDORSE",
+              "UNKNOWN"
+            ],
+            "title": "Command"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processed",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "replyMessage": {
+            "type": "string",
+            "title": "Replymessage"
+          },
+          "parsedPayload": {
+            "type": "object",
+            "title": "Parsedpayload"
+          },
+          "isSimulated": {
+            "type": "boolean",
+            "title": "Issimulated",
+            "default": true
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "SIMULATED SMS gateway only — no real telecom or IVR integration."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "logId",
+          "command",
+          "status",
+          "replyMessage",
+          "parsedPayload",
+          "createdAt"
+        ],
+        "title": "SmsSimulateResponse"
+      },
+      "UserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "user-res-01"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Anitha K."
+            ]
+          },
+          "email": {
+            "type": "string",
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "examples": [
+              "resident@wardwise.local"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "resident",
+              "municipal",
+              "analyst",
+              "youth_council"
+            ],
+            "title": "Role",
+            "examples": [
+              "resident"
+            ]
+          },
+          "wardId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wardid",
+            "examples": [
+              "ward-01"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role"
+        ],
+        "title": "UserResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValidationResult": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "totalCostInr": {
+            "type": "integer",
+            "title": "Totalcostinr"
+          },
+          "budgetLimitInr": {
+            "type": "integer",
+            "title": "Budgetlimitinr"
+          },
+          "gateFailures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gatefailures"
+          },
+          "missingDependencies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missingdependencies"
+          },
+          "placementResults": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementValidationItem"
+            },
+            "type": "array",
+            "title": "Placementresults"
+          },
+          "validatorSource": {
+            "type": "string",
+            "title": "Validatorsource",
+            "default": "m2-reference-gis-adapter"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valid",
+          "totalCostInr",
+          "budgetLimitInr",
+          "gateFailures",
+          "placementResults"
+        ],
+        "title": "ValidationResult",
+        "example": {
+          "budgetLimitInr": 1200000,
+          "gateFailures": [],
+          "missingDependencies": [],
+          "placementResults": [
+            {
+              "interventionId": "storm-drain",
+              "reason": "Valid public land",
+              "valid": true,
+              "x": 8,
+              "y": 7
+            }
+          ],
+          "totalCostInr": 330000,
+          "valid": true,
+          "validatorSource": "m2-reference-gis-adapter"
+        }
+      },
+      "VotingCreditsResponse": {
+        "properties": {
+          "roundId": {
+            "type": "string",
+            "title": "Roundid"
+          },
+          "roundCode": {
+            "type": "string",
+            "title": "Roundcode"
+          },
+          "creditsAllocated": {
+            "type": "integer",
+            "title": "Creditsallocated"
+          },
+          "creditsSpent": {
+            "type": "integer",
+            "title": "Creditsspent"
+          },
+          "creditsRemaining": {
+            "type": "integer",
+            "title": "Creditsremaining"
+          },
+          "perPlanVoteCap": {
+            "type": "integer",
+            "title": "Perplanvotecap"
+          },
+          "endorsements": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Endorsements"
+          },
+          "transactions": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Transactions"
+          },
+          "sybilLimitationNote": {
+            "type": "string",
+            "title": "Sybillimitationnote",
+            "default": "Prototype uses registered accounts without government ID/eKYC; Sybil resistance is limited."
+          }
+        },
+        "type": "object",
+        "required": [
+          "roundId",
+          "roundCode",
+          "creditsAllocated",
+          "creditsSpent",
+          "creditsRemaining",
+          "perPlanVoteCap",
+          "endorsements",
+          "transactions"
+        ],
+        "title": "VotingCreditsResponse"
+      },
+      "VotingRoundResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "active",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "creditsPerResident": {
+            "type": "integer",
+            "title": "Creditsperresident"
+          },
+          "perPlanVoteCap": {
+            "type": "integer",
+            "title": "Perplanvotecap"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Startsat"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Endsat"
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "status",
+          "creditsPerResident",
+          "perPlanVoteCap",
+          "startsAt",
+          "endsAt"
+        ],
+        "title": "VotingRoundResponse"
+      },
+      "WardDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "ward-01"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "W01"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Ward 01 · Lowland Basin"
+            ]
+          },
+          "primaryIssue": {
+            "type": "string",
+            "title": "Primaryissue",
+            "examples": [
+              "Frequent monsoon flooding"
+            ]
+          },
+          "households": {
+            "type": "integer",
+            "title": "Households",
+            "examples": [
+              1420
+            ]
+          },
+          "population": {
+            "type": "integer",
+            "title": "Population",
+            "examples": [
+              5680
+            ]
+          },
+          "municipalBudgetInr": {
+            "type": "integer",
+            "title": "Municipalbudgetinr",
+            "examples": [
+              1200000
+            ]
+          },
+          "csrPoolInr": {
+            "type": "integer",
+            "title": "Csrpoolinr",
+            "examples": [
+              300000
+            ]
+          },
+          "needIndex": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Needindex",
+            "examples": [
+              0.89
+            ]
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "default": true
+          },
+          "centerLat": {
+            "type": "number",
+            "title": "Centerlat"
+          },
+          "centerLng": {
+            "type": "number",
+            "title": "Centerlng"
+          },
+          "gridVersion": {
+            "type": "string",
+            "title": "Gridversion"
+          },
+          "baselineMetrics": {
+            "type": "object",
+            "title": "Baselinemetrics"
+          },
+          "boundaryGeojson": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundarygeojson"
+          },
+          "budgetSpentMunicipalInr": {
+            "type": "integer",
+            "title": "Budgetspentmunicipalinr",
+            "default": 0
+          },
+          "budgetSpentCsrInr": {
+            "type": "integer",
+            "title": "Budgetspentcsrinr",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "primaryIssue",
+          "households",
+          "population",
+          "municipalBudgetInr",
+          "csrPoolInr",
+          "needIndex",
+          "centerLat",
+          "centerLng",
+          "gridVersion"
+        ],
+        "title": "WardDetail"
+      },
+      "WardFairnessItem": {
+        "properties": {
+          "wardId": {
+            "type": "string",
+            "title": "Wardid"
+          },
+          "wardName": {
+            "type": "string",
+            "title": "Wardname"
+          },
+          "needIndex": {
+            "type": "number",
+            "title": "Needindex"
+          },
+          "allocatedInr": {
+            "type": "integer",
+            "title": "Allocatedinr"
+          },
+          "fundedPlansCount": {
+            "type": "integer",
+            "title": "Fundedplanscount"
+          },
+          "submittedPlansCount": {
+            "type": "integer",
+            "title": "Submittedplanscount"
+          },
+          "needCoverageRatio": {
+            "type": "number",
+            "title": "Needcoverageratio"
+          },
+          "households": {
+            "type": "integer",
+            "title": "Households"
+          },
+          "estimatedHouseholdsBenefited": {
+            "type": "integer",
+            "title": "Estimatedhouseholdsbenefited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wardId",
+          "wardName",
+          "needIndex",
+          "allocatedInr",
+          "fundedPlansCount",
+          "submittedPlansCount",
+          "needCoverageRatio",
+          "households",
+          "estimatedHouseholdsBenefited"
+        ],
+        "title": "WardFairnessItem"
+      },
+      "WardGrid": {
+        "properties": {
+          "wardId": {
+            "type": "string",
+            "title": "Wardid"
+          },
+          "tileSizeMeters": {
+            "type": "integer",
+            "title": "Tilesizemeters",
+            "default": 10
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "default": true
+          },
+          "gridVersion": {
+            "type": "string",
+            "title": "Gridversion",
+            "default": "m5-ref-grid-0.1.0"
+          },
+          "geoBounds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeoBounds"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "layers": {
+            "$ref": "#/components/schemas/WardGridLayers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wardId",
+          "width",
+          "height",
+          "layers"
+        ],
+        "title": "WardGrid",
+        "example": {
+          "geoBounds": {
+            "east": 80.27232,
+            "north": 13.08396,
+            "south": 13.08144,
+            "west": 80.26908
+          },
+          "gridVersion": "m5-ref-grid-0.1.0",
+          "height": 14,
+          "isSynthetic": true,
+          "layers": {
+            "elevation": [
+              [
+                18.0,
+                17.6
+              ]
+            ],
+            "existingAssets": [
+              [
+                "",
+                "light"
+              ]
+            ],
+            "landUse": [
+              [
+                "grass",
+                "road"
+              ]
+            ],
+            "ownership": [
+              [
+                "public",
+                "public"
+              ]
+            ],
+            "population": [
+              [
+                8,
+                18
+              ]
+            ]
+          },
+          "tileSizeMeters": 10,
+          "wardId": "ward-01",
+          "width": 18
+        }
+      },
+      "WardGridLayers": {
+        "properties": {
+          "elevation": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Elevation"
+          },
+          "landUse": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Landuse"
+          },
+          "population": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Population"
+          },
+          "ownership": {
+            "items": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "private"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Ownership"
+          },
+          "existingAssets": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Existingassets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "elevation",
+          "landUse",
+          "population",
+          "ownership",
+          "existingAssets"
+        ],
+        "title": "WardGridLayers"
+      },
+      "WardSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "ward-01"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "W01"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Ward 01 · Lowland Basin"
+            ]
+          },
+          "primaryIssue": {
+            "type": "string",
+            "title": "Primaryissue",
+            "examples": [
+              "Frequent monsoon flooding"
+            ]
+          },
+          "households": {
+            "type": "integer",
+            "title": "Households",
+            "examples": [
+              1420
+            ]
+          },
+          "population": {
+            "type": "integer",
+            "title": "Population",
+            "examples": [
+              5680
+            ]
+          },
+          "municipalBudgetInr": {
+            "type": "integer",
+            "title": "Municipalbudgetinr",
+            "examples": [
+              1200000
+            ]
+          },
+          "csrPoolInr": {
+            "type": "integer",
+            "title": "Csrpoolinr",
+            "examples": [
+              300000
+            ]
+          },
+          "needIndex": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Needindex",
+            "examples": [
+              0.89
+            ]
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "primaryIssue",
+          "households",
+          "population",
+          "municipalBudgetInr",
+          "csrPoolInr",
+          "needIndex"
+        ],
+        "title": "WardSummary"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
