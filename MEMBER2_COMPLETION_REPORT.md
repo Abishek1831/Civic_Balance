@@ -13,7 +13,7 @@ Implemented the complete, integration-ready FastAPI + SQLAlchemy 2.0 + Alembic +
 
 - **51 OpenAPI paths** exported to [`docs/openapi.json`](./docs/openapi.json) plus frontend mock fixtures in [`docs/mock-fixtures.json`](./docs/mock-fixtures.json).
 - **23 normalized database tables** with integer-rupee (`BIGINT`) budgets, UTC timestamps, check/unique/FK constraints, PostGIS geometry + GiST migration support, and dual-layer append-only ledger protection.
-- **20/20 pytest tests passing** with **91% total code coverage** (`3108` statements, `266` missed), **`ruff check`** passing (0 errors), **`ruff format --check`** passing (65 files formatted), and **Alembic `upgrade → seed → seed → downgrade → upgrade`** verified on SQLite.
+- **23/23 pytest tests passing** with **94% total code coverage** (`3108` statements, `196` missed), **`pip-audit -r requirements.txt --strict`** reporting **`No known vulnerabilities found`**, **`ruff check`** passing (0 errors), **`ruff format --check`** passing (66 files formatted), **live 10-step `uvicorn` HTTP smoke test passing** (`LIVE_SMOKE_10_STEP_OK`), and **Alembic `upgrade → seed → seed → downgrade → upgrade`** verified on SQLite.
 - Honest **reference adapters** provided behind typed `Protocol` boundaries for Members 3, 4, and 5 so the entire resident-to-municipal flow runs deterministically end-to-end while clearly tagging synthetic/simulated provenance.
 
 ---
@@ -49,7 +49,9 @@ Status classifications follow strict verification evidence (SQLite local runtime
 | Documentation suite (`README.md`, `docs/*.md`, `BLOCKERS.md`) | **VERIFIED** | Created and reviewed |
 | PostgreSQL 16 + PostGIS 3.4 DDL, GiST indexes, PL/pgSQL append-only triggers & `FOR UPDATE` locking | **IMPLEMENTED BUT NOT VERIFIED** | Docker Desktop Linux engine was stopped during session; local Windows PostgreSQL 18 lacked credentials/PostGIS extension |
 | `docker compose up --build` & GitHub Actions CI run | **IMPLEMENTED BUT NOT VERIFIED** | Written and lint-checked; requires running Docker daemon / GitHub push |
-| `pip-audit` CVE dependency scan | **NOT IMPLEMENTED** *(tool installed, not run yet)* | Run in CI or locally with internet access |
+| `pip-audit` CVE dependency scan (`requirements.txt`) | **VERIFIED** | Upgraded `PyJWT`, `python-multipart`, `fastapi`, `starlette`, `ortools`, `protobuf`, and `pytest`; cleared all 32 CVEs (`No known vulnerabilities found`) |
+| Live 10-step TCP HTTP smoke test (`uvicorn`, `RATE_LIMIT_ENABLED=true`) | **VERIFIED** | Passed `/health`, `/ready`, `/docs`, `/openapi.json` (51 paths), full resident→council→optimizer→municipal→decision-log→project→fairness flow (`LIVE_SMOKE_10_STEP_OK`) |
+| Competing-plan concurrent budget overspend race & frontend camelCase sync | **VERIFIED** | `test_edge_cases_and_contracts.py` verifies exactly 1 winner (`201`), 1 `WARD_BUDGET_EXCEEDED` (`409`), `spent_inr <= allocated_inr`, and live `/openapi.json` equals committed `docs/openapi.json` |
 | Official Member 3 / 4 / 5 module sign-off & live frontend hookup | **BLOCKED** | Tracked in [`BLOCKERS.md`](./BLOCKERS.md) (`B-01`–`B-06`) |
 | Strong government ID / eKYC Sybil resistance & real telecom SMS/IVR | **NOT IMPLEMENTED** | Explicitly out of scope for prototype; documented in [`docs/security.md`](./docs/security.md) |
 
@@ -101,11 +103,16 @@ Argon2id hashing (`pwdlib[argon2]`), HS256 JWT access + rotating refresh tokens 
      - Downgrade + re-upgrade exited 0.
 4. **Pytest + Coverage**
    - Command: `pytest -v --cov=app --cov-report=term-missing`
-   - Result: `20 passed, 1 warning in 20.59s`, `TOTAL 3108 statements, 266 missed, 91% coverage` (exit 0)
-   - Warning: Starlette `TestClient` `anyio.abc.BlockingPortal` deprecation warning.
-5. **Lint & Format**
+   - Result: `23 passed, 1 warning in 27.48s`, `TOTAL 3108 statements, 196 missed, 94% coverage` (exit 0)
+   - Warning: Starlette `TestClient` `httpx` deprecation warning (all `HTTP_422_UNPROCESSABLE_ENTITY` warnings fixed).
+5. **Dependency Security Audit (`pip-audit`)**
+   - Command: `pip-audit -r requirements.txt --strict --progress-spinner off`
+   - Result: `No known vulnerabilities found` (exit 0) after upgrading `PyJWT==2.15.1`, `python-multipart==0.0.37`, `fastapi==0.168.3`, `starlette==1.11.2`, `ortools==9.15.6755`, `protobuf==6.33.6` (and dev dep `pytest==9.0.3`).
+6. **Live HTTP 10-Step Smoke Test (`uvicorn` on `127.0.0.1:8765`, `RATE_LIMIT_ENABLED=true`)**
+   - Result: `LIVE_SMOKE_10_STEP_OK` (exit 0) against freshly migrated and seeded SQLite database.
+7. **Lint & Format**
    - Commands: `ruff check app tests scripts migrations` and `ruff format --check app tests scripts migrations`
-   - Result: `All checks passed!` and `65 files already formatted` (exit 0)
+   - Result: `All checks passed!` and `66 files already formatted` (exit 0)
 
 ---
 

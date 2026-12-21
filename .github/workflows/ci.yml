@@ -74,7 +74,10 @@ jobs:
       - name: Verify OpenAPI spec export matches committed contract
         run: |
           python scripts/export_openapi.py
-          git diff --exit-code ../docs/openapi.json || true
+          git diff --exit-code ../docs/openapi.json
+
+      - name: Run dependency vulnerability audit (pip-audit)
+        run: pip-audit -r requirements.txt --strict
 
       - name: Run pytest (PostgreSQL + PostGIS integration & concurrency tests)
         run: pytest -v --cov=app --cov-report=term-missing
