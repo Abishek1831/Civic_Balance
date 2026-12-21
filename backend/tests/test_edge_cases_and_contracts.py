@@ -4,13 +4,15 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import select, text
+from sqlalchemy.exc import DBAPIError
 
 from app.core.database import Base
 from app.main import app
 from app.models.governance import Budget
-from tests.conftest import login_as
+from tests.conftest import TEST_PASSWORD, login_as
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -194,9 +196,7 @@ def test_frontend_contract_shapes_and_openapi_sync(client: TestClient) -> None:
     assert live_spec == committed_spec
 
     # Verify exact camelCase keys consumed by frontend/lib/api/types.ts
-    login = client.post(
-        "/api/auth/login", json={"email": "resident@wardwise.local", "password": "TestPass!2026"}
-    ).json()
+    login = client.post("/api/auth/login", json={"email": "resident@wardwise.local", "password": TEST_PASSWORD}).json()
     assert {"accessToken", "tokenType", "user"}.issubset(login.keys())
     assert login["tokenType"] == "bearer"
     assert {"id", "name", "email", "role"}.issubset(login["user"].keys())
@@ -264,6 +264,65 @@ def test_frontend_contract_shapes_and_openapi_sync(client: TestClient) -> None:
         "createdAt",
     }.issubset(dlog[0].keys())
 
+    # Unsaved builder Storm Test preview matches CommunityBuilderWorkspace.tsx (draft-ward-01)
+    draft_payload = {
+        "wardId": "ward-01",
+        "title": "Unsaved Builder Preview",
+        "budgetPool": "municipal",
+        "placements": [{"interventionId": "storm-drain", "x": 8, "y": 7}],
+    }
+    sim_preview = client.post("/api/plans/draft-ward-01/simulate", json=draft_payload)
+    assert sim_preview.status_code == 200
+    assert sim_preview.json()["isSimulatedEstimate"] is True
+    assert sim_preview.json()["planId"] == "draft-ward-01"
+    score_preview = client.post("/api/plans/draft-ward-01/score", json=draft_payload)
+    assert score_preview.status_code == 200
+    assert score_preview.json()["gatesPassed"] is True
+    # Unknown non-draft plan still returns 404
+    assert client.post("/api/plans/nonexistent-id/simulate", json=draft_payload).status_code == 404
+
     # Confirm all expected tables exist in metadata
     assert len(Base.metadata.tables) == 23
     assert app.openapi()["info"]["title"]
+
+
+def test_postgis_spatial_indexes_and_append_only_db_triggers(client: TestClient, test_env) -> None:
+    TestingSession, is_pg = test_env
+    if not is_pg:
+        pytest.skip("PostgreSQL + PostGIS specific verification (run with TEST_DATABASE_URL).")
+
+    # Cast one vote so voice_credit_transactions contains real rows for trigger testing
+    res_hdrs = login_as(client, "resident@wardwise.local")
+    vote = client.post(
+        "/api/plans/plan-w01-drainage/endorse",
+        headers=res_hdrs,
+        json={"votes": 2, "idempotencyKey": "pg-trigger-check-01"},
+    )
+    assert vote.status_code == 201
+
+    with TestingSession() as s:
+        assert s.execute(text("SELECT PostGIS_Version()")).scalar_one()
+        count, all_valid, srid = s.execute(
+            text("SELECT count(*), bool_and(ST_IsValid(geom)), min(ST_SRID(geom)) FROM wards WHERE geom IS NOT NULL")
+        ).one()
+        assert count == 5
+        assert all_valid is True
+        assert srid == 4326
+
+        gist_names = {
+            row[0]
+            for row in s.execute(
+                text(
+                    "SELECT indexname FROM pg_indexes "
+                    "WHERE indexname IN ('ix_wards_geom_gist', 'ix_plan_placements_geom_gist')"
+                )
+            ).all()
+        }
+        assert gist_names == {"ix_wards_geom_gist", "ix_plan_placements_geom_gist"}
+
+        for tbl in ("decision_logs", "voice_credit_transactions"):
+            for mut_sql in (f"UPDATE {tbl} SET reason = 'tampered'", f"DELETE FROM {tbl}"):
+                sp = s.begin_nested()
+                with pytest.raises(DBAPIError, match="append-only"):
+                    s.execute(text(mut_sql))
+                sp.rollback()

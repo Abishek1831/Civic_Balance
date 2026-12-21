@@ -17,8 +17,10 @@ if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 import pytest  # noqa: E402
+from alembic import command  # noqa: E402
+from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import create_engine, event  # noqa: E402
+from sqlalchemy import create_engine, event, text  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 
 import app.api.plans as plans_module  # noqa: E402
@@ -53,14 +55,47 @@ def _build_test_engine(tmp_path: Path):
     return eng, False
 
 
+_PG_MIGRATED = False
+
+
+def _ensure_pg_migrated(pg_url: str) -> None:
+    global _PG_MIGRATED
+    if _PG_MIGRATED:
+        return
+    old_url = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = pg_url
+    try:
+        from app.core.config import get_settings
+
+        get_settings.cache_clear()
+        cfg = Config(str(BACKEND_ROOT / "alembic.ini"))
+        cfg.set_main_option("script_location", str(BACKEND_ROOT / "migrations"))
+        cfg.set_main_option("sqlalchemy.url", pg_url)
+        command.downgrade(cfg, "base")
+        command.upgrade(cfg, "head")
+        _PG_MIGRATED = True
+    finally:
+        if old_url is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_url
+        from app.core.config import get_settings
+
+        get_settings.cache_clear()
+
+
 @pytest.fixture()
 def test_env(tmp_path: Path) -> Generator[tuple[sessionmaker[Session], bool], None, None]:
     eng, is_pg = _build_test_engine(tmp_path)
     TestingSession = sessionmaker(bind=eng, autoflush=False, autocommit=False, expire_on_commit=False)
 
     if is_pg:
-        Base.metadata.drop_all(bind=eng)
-    Base.metadata.create_all(bind=eng)
+        _ensure_pg_migrated(os.environ["TEST_DATABASE_URL"].strip())
+        table_names = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
+        with eng.begin() as conn:
+            conn.execute(text(f"TRUNCATE TABLE {table_names} RESTART IDENTITY CASCADE"))
+    else:
+        Base.metadata.create_all(bind=eng)
 
     with TestingSession() as s:
         seed_database(s, allow_demo_users=True, demo_password=TEST_PASSWORD)
@@ -84,8 +119,6 @@ def test_env(tmp_path: Path) -> Generator[tuple[sessionmaker[Session], bool], No
         app.dependency_overrides.pop(get_db, None)
         db_module.SessionLocal = old_session_local
         plans_module.SessionLocal = old_plans_session_local
-        if is_pg:
-            Base.metadata.drop_all(bind=eng)
         eng.dispose()
 
 
