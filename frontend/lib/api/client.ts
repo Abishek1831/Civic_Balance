@@ -7,7 +7,9 @@ import { buildMockScoreCard, buildMockSimResult } from "./simFixtures";
 import { validatePlanLocally } from "@/lib/builder/validation";
 import type {
   ApiErrorPayload,
+  AppNotification,
   AuthSession,
+  CouncilRecommendation,
   DecisionAction,
   DecisionLogEntry,
   EndorsementWallet,
@@ -26,6 +28,7 @@ import type {
   ScoreCard,
   SimResult,
   SmsSimulationRecord,
+  TrackedProject,
   User,
   UserRole,
   WardSummary,
@@ -107,6 +110,56 @@ export class CivicApiClient {
     },
   ];
   private mockSmsLog: SmsSimulationRecord[] = [];
+  private mockCouncilRecommendations: CouncilRecommendation[] = [
+    {
+      id: "counc-seed-01",
+      planId: "plan-w01-drainage",
+      planTitle: "Drainage First + Bio-Swale",
+      wardId: "ward-01",
+      recommendation: "Endorse with 2050 storm-intensity buffer",
+      climateLensNotes:
+        "Bio-swale + percolation pits protect groundwater recharge over 25-year horizon.",
+      submittedBy: "Karthik S. (Youth Council)",
+      createdAt: "2026-12-20T14:00:00.000Z",
+    },
+  ];
+  private mockTrackedProjects: TrackedProject[] = [
+    {
+      id: "proj-w03-water",
+      planId: "plan-w03-water",
+      title: "Rainwater Storage & Recharge",
+      wardId: "ward-03",
+      status: "in_progress",
+      plannedSpendInr: 365000,
+      actualSpendInr: 180000,
+      milestones: [
+        { id: "m1", title: "Site survey & public land clearance", status: "completed", targetDate: "2026-12-10" },
+        { id: "m2", title: "Tank civil works & recharge pit excavation", status: "in_progress", targetDate: "2027-01-15" },
+        { id: "m3", title: "Commissioning & ward handover", status: "pending", targetDate: "2027-02-01" },
+      ],
+      outcomes: {
+        estimated: "Water shortage days reduced from 28d to 11d (Simulation)",
+        planned: "2 rainwater tanks + 1 percolation pit serving 340 households",
+        verified: "Pending post-monsoon field audit (0 verified yet)",
+      },
+    },
+  ];
+  private mockNotifications: AppNotification[] = [
+    {
+      id: "notif-seed-01",
+      title: "Youth Council Review Pending",
+      body: "Drainage First + Bio-Swale has a Youth Council climate recommendation awaiting municipal response.",
+      read: false,
+      createdAt: "2026-12-20T14:05:00.000Z",
+    },
+    {
+      id: "notif-seed-02",
+      title: "Project Approved in Ward 03",
+      body: "Rainwater Storage & Recharge moved to implementation tracking.",
+      read: false,
+      createdAt: "2026-12-20T09:35:00.000Z",
+    },
+  ];
 
   constructor(config: ApiClientConfig = resolveApiConfig()) {
     this.config = config;
@@ -560,6 +613,128 @@ export class CivicApiClient {
     return this.request<SmsSimulationRecord>("/api/sms/simulate", {
       method: "POST",
       body: JSON.stringify({ phone, command: command.trim() }),
+    });
+  }
+
+  async listCouncilRecommendations(): Promise<CouncilRecommendation[]> {
+    if (this.config.mode === "mock") {
+      return [...this.mockCouncilRecommendations];
+    }
+    return this.request<CouncilRecommendation[]>("/api/council/recommendations");
+  }
+
+  async submitCouncilRecommendation(
+    planId: string,
+    recommendation: string,
+    climateLensNotes: string,
+  ): Promise<CouncilRecommendation> {
+    if (!recommendation.trim() || !climateLensNotes.trim()) {
+      throw new ApiClientError(422, {
+        code: "INVALID_RECOMMENDATION",
+        message: "Recommendation and climate-lens notes are required.",
+      });
+    }
+    if (this.config.mode === "mock") {
+      const plan = SYNTHETIC_LEADERBOARD.find((p) => p.planId === planId);
+      const entry: CouncilRecommendation = {
+        id: `counc-${Date.now()}`,
+        planId,
+        planTitle: plan?.title ?? planId,
+        wardId: plan?.wardId ?? "ward-01",
+        recommendation: recommendation.trim(),
+        climateLensNotes: climateLensNotes.trim(),
+        submittedBy: DEMO_USERS.youth_council.name,
+        createdAt: new Date().toISOString(),
+      };
+      this.mockCouncilRecommendations = [entry, ...this.mockCouncilRecommendations];
+      this.mockNotifications = [
+        {
+          id: `notif-${Date.now()}`,
+          title: "New Youth Council Recommendation",
+          body: `${entry.planTitle}: ${entry.recommendation}`,
+          read: false,
+          createdAt: new Date().toISOString(),
+        },
+        ...this.mockNotifications,
+      ];
+      return entry;
+    }
+    return this.request<CouncilRecommendation>("/api/council/recommendations", {
+      method: "POST",
+      body: JSON.stringify({ planId, recommendation, climateLensNotes }),
+    });
+  }
+
+  async respondToCouncilRecommendation(
+    recommendationId: string,
+    responseText: string,
+  ): Promise<CouncilRecommendation> {
+    if (!responseText.trim()) {
+      throw new ApiClientError(422, {
+        code: "RESPONSE_REQUIRED",
+        message: "A public on-record municipal response is mandatory.",
+      });
+    }
+    if (this.config.mode === "mock") {
+      let updated: CouncilRecommendation | null = null;
+      this.mockCouncilRecommendations = this.mockCouncilRecommendations.map((item) => {
+        if (item.id !== recommendationId) return item;
+        updated = {
+          ...item,
+          municipalResponse: responseText.trim(),
+          respondedBy: DEMO_USERS.municipal.name,
+          respondedAt: new Date().toISOString(),
+        };
+        return updated;
+      });
+      if (!updated) {
+        throw new ApiClientError(404, {
+          code: "NOT_FOUND",
+          message: "Recommendation not found.",
+        });
+      }
+      this.mockNotifications = [
+        {
+          id: `notif-${Date.now()}`,
+          title: "Municipal Response Recorded",
+          body: `Responded to Youth Council on ${(updated as CouncilRecommendation).planTitle}.`,
+          read: false,
+          createdAt: new Date().toISOString(),
+        },
+        ...this.mockNotifications,
+      ];
+      return updated;
+    }
+    return this.request<CouncilRecommendation>(
+      `/api/council/recommendations/${recommendationId}/respond`,
+      {
+        method: "POST",
+        body: JSON.stringify({ response: responseText.trim() }),
+      },
+    );
+  }
+
+  async listTrackedProjects(): Promise<TrackedProject[]> {
+    if (this.config.mode === "mock") {
+      return [...this.mockTrackedProjects];
+    }
+    return this.request<TrackedProject[]>("/api/projects");
+  }
+
+  async listNotifications(): Promise<AppNotification[]> {
+    if (this.config.mode === "mock") {
+      return [...this.mockNotifications];
+    }
+    return this.request<AppNotification[]>("/api/notifications");
+  }
+
+  async markAllNotificationsRead(): Promise<AppNotification[]> {
+    if (this.config.mode === "mock") {
+      this.mockNotifications = this.mockNotifications.map((n) => ({ ...n, read: true }));
+      return [...this.mockNotifications];
+    }
+    return this.request<AppNotification[]>("/api/notifications/read-all", {
+      method: "POST",
     });
   }
 }

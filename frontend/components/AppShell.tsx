@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { getApiClient } from "@/lib/api/client";
+import type { AppNotification } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ROLE_LABELS, ROLE_NAV_ITEMS } from "@/lib/auth/roles";
 
@@ -18,6 +20,23 @@ export function AppShell({
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [bellOpen, setBellOpen] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    getApiClient()
+      .listNotifications()
+      .then((list) => {
+        if (active) setNotifications(list);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const navItems = user ? ROLE_NAV_ITEMS[user.role] : [];
 
@@ -59,7 +78,52 @@ export function AppShell({
           )}
 
           {user && (
-            <div className="flex items-center gap-3">
+            <div className="relative flex items-center gap-3">
+              <button
+                type="button"
+                aria-label={`Notifications (${unreadCount} unread)`}
+                onClick={() => setBellOpen((o) => !o)}
+                className="relative rounded-lg border border-[var(--civic-slate-200)] px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--civic-green-50)]"
+              >
+                🔔 {unreadCount > 0 && <span className="ml-1 font-bold text-[var(--civic-green-700)]">{unreadCount}</span>}
+              </button>
+
+              {bellOpen && (
+                <div
+                  role="region"
+                  aria-label="Notifications"
+                  className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-[var(--civic-slate-200)] bg-white p-3 shadow-xl"
+                >
+                  <div className="flex items-center justify-between border-b border-[var(--civic-slate-200)] pb-2">
+                    <span className="text-xs font-bold text-[var(--foreground)]">
+                      Notifications
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        getApiClient().markAllNotificationsRead().then(setNotifications)
+                      }
+                      className="text-[11px] font-medium text-[var(--civic-green-700)] hover:underline"
+                    >
+                      Mark all read
+                    </button>
+                  </div>
+                  <ul className="mt-2 max-h-60 space-y-2 overflow-y-auto text-xs">
+                    {notifications.map((n) => (
+                      <li
+                        key={n.id}
+                        className={`rounded-lg p-2 ${
+                          n.read ? "bg-slate-50" : "bg-[var(--civic-green-50)]"
+                        }`}
+                      >
+                        <p className="font-semibold text-[var(--foreground)]">{n.title}</p>
+                        <p className="mt-0.5 text-[var(--civic-slate-600)]">{n.body}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className="text-right">
                 <p className="text-sm font-medium text-[var(--foreground)]">{user.name}</p>
                 <p className="text-xs text-[var(--civic-slate-600)]">{ROLE_LABELS[user.role]}</p>

@@ -7,6 +7,7 @@ import { RoleGuard } from "@/components/RoleGuard";
 import { StormTestPanel } from "@/components/simulation/StormTestPanel";
 import { ApiClientError, getApiClient } from "@/lib/api/client";
 import type {
+  CouncilRecommendation,
   DecisionAction,
   LeaderboardEntry,
   ScoreCard,
@@ -47,8 +48,13 @@ export default function MunicipalHomePage() {
   const [decisionError, setDecisionError] = useState<string | null>(null);
   const [submittingDecision, setSubmittingDecision] = useState(false);
 
+  const [councilRecs, setCouncilRecs] = useState<CouncilRecommendation[]>([]);
+  const [councilDrafts, setCouncilDrafts] = useState<Record<string, string>>({});
+  const [councilError, setCouncilError] = useState<string | null>(null);
+
   useEffect(() => {
     getApiClient().listWards().then(setWards);
+    getApiClient().listCouncilRecommendations().then(setCouncilRecs);
   }, []);
 
   useEffect(() => {
@@ -115,6 +121,17 @@ export default function MunicipalHomePage() {
       setDecisionError(err instanceof ApiClientError ? err.message : "Decision failed.");
     } finally {
       setSubmittingDecision(false);
+    }
+  }
+
+  async function handleCouncilRespond(recId: string) {
+    setCouncilError(null);
+    const text = councilDrafts[recId] ?? "";
+    try {
+      const updated = await getApiClient().respondToCouncilRecommendation(recId, text);
+      setCouncilRecs((prev) => prev.map((r) => (r.id === recId ? updated : r)));
+    } catch (err) {
+      setCouncilError(err instanceof ApiClientError ? err.message : "Failed to record response.");
     }
   }
 
@@ -229,6 +246,65 @@ export default function MunicipalHomePage() {
             ))}
           </div>
         )}
+
+        {/* Youth Council Recommendations (Mandatory Response Rule) */}
+        <section
+          aria-label="Youth Council Recommendations"
+          className="mt-8 rounded-xl border border-[var(--civic-slate-200)] bg-white p-5 space-y-3"
+          data-testid="municipal-council-section"
+        >
+          <h2 className="text-base font-bold text-[var(--foreground)]">
+            Youth &amp; Future Generations Council Recommendations
+          </h2>
+          <p className="text-xs text-[var(--civic-slate-600)]">
+            Municipal officers must record a public response to every council recommendation.
+          </p>
+          {councilError && (
+            <p role="alert" className="text-xs text-red-700">
+              {councilError}
+            </p>
+          )}
+          <div className="space-y-3">
+            {councilRecs.map((rec) => (
+              <div
+                key={rec.id}
+                className="rounded-lg border border-[var(--civic-slate-200)] p-3 text-xs space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[var(--civic-green-700)]">
+                    {rec.wardId.toUpperCase()} · {rec.planTitle}
+                  </span>
+                  <span className="text-[var(--civic-slate-600)]">By {rec.submittedBy}</span>
+                </div>
+                <p className="text-sm font-semibold text-[var(--foreground)]">{rec.recommendation}</p>
+                {rec.municipalResponse ? (
+                  <p className="rounded bg-[var(--civic-green-50)] p-2 text-[var(--civic-green-800)]">
+                    ✓ Recorded response: {rec.municipalResponse}
+                  </p>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      aria-label={`Response for ${rec.planTitle}`}
+                      value={councilDrafts[rec.id] ?? ""}
+                      onChange={(e) =>
+                        setCouncilDrafts((prev) => ({ ...prev, [rec.id]: e.target.value }))
+                      }
+                      placeholder="Write mandatory on-record response..."
+                      className="flex-1 rounded border border-[var(--civic-slate-200)] px-2.5 py-1.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleCouncilRespond(rec.id)}
+                      className="rounded bg-[var(--civic-green-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)]"
+                    >
+                      Record Response
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
 
         {pendingDecision && (
           <div

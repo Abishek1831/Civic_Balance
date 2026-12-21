@@ -282,6 +282,51 @@ export interface SmsSimulationRecord {
   createdAt: string;
 }
 
+export interface CouncilRecommendation {
+  id: string;
+  planId: string;
+  planTitle: string;
+  wardId: string;
+  recommendation: string;
+  climateLensNotes: string;
+  submittedBy: string;
+  createdAt: string;
+  municipalResponse?: string;
+  respondedBy?: string;
+  respondedAt?: string;
+}
+
+export interface ProjectMilestone {
+  id: string;
+  title: string;
+  status: "completed" | "in_progress" | "pending";
+  targetDate: string;
+}
+
+export interface TrackedProject {
+  id: string;
+  planId: string;
+  title: string;
+  wardId: string;
+  status: "approved" | "in_progress" | "completed";
+  plannedSpendInr: number;
+  actualSpendInr: number;
+  milestones: ProjectMilestone[];
+  outcomes: {
+    estimated: string;
+    planned: string;
+    verified: string;
+  };
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+}
+
 export interface ApiErrorPayload {
   code: string;
   message: string;
