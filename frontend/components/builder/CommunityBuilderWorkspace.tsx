@@ -1,6 +1,17 @@
 "use client";
 
-import { Droplets, Lightbulb, Recycle, Route, Trees, Waves, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Droplets,
+  Lightbulb,
+  Recycle,
+  Route,
+  Trees,
+  Waves,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -358,9 +369,9 @@ export function CommunityBuilderWorkspace() {
     : null;
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden bg-[#f6faf7] text-[var(--foreground)]">
+    <div className="h-screen w-screen flex flex-col md:flex-row overflow-hidden bg-[#f6faf7] text-[var(--foreground)]">
       {/* Full-bleed Map Viewport (Neal.fun inspired) */}
-      <main className="relative flex-1 h-full overflow-hidden">
+      <main className="relative flex-1 min-h-0 h-full overflow-hidden">
         {mapMode === "village" ? (
           <VillageCanvas
             grid={grid}
@@ -395,9 +406,10 @@ export function CommunityBuilderWorkspace() {
         <div className="absolute left-5 top-5 z-[500] flex items-center gap-2.5 rounded-full border border-[var(--civic-slate-200)] bg-white/90 px-4 py-2 shadow-md backdrop-blur-md">
           <Link
             href="/resident"
-            className="text-xs font-bold text-[var(--civic-green-700)] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[var(--civic-green-700)] hover:underline"
           >
-            ← Wards
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Wards</span>
           </Link>
           <span className="h-3.5 w-px bg-[var(--civic-slate-200)]" />
           <span className="rounded bg-[var(--civic-green-100)] px-2 py-0.5 text-[11px] font-bold text-[var(--civic-green-800)]">
@@ -517,15 +529,17 @@ export function CommunityBuilderWorkspace() {
         {hoverValidation && activeTool && (
           <div
             data-testid="placement-validity"
-            className={`absolute bottom-6 left-1/2 z-[500] -translate-x-1/2 rounded-full border px-5 py-2 text-xs font-semibold tracking-wide shadow-lg backdrop-blur-md ${
+            className={`absolute bottom-6 left-1/2 z-[500] -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-semibold tracking-wide shadow-lg backdrop-blur-md ${
               hoverValidation.valid
                 ? "border-emerald-400 bg-white/95 text-emerald-900"
                 : "border-red-400 bg-white/95 text-red-800"
             }`}
           >
-            <span aria-hidden="true" className="mr-1.5">
-              {hoverValidation.valid ? "✓" : "✕"}
-            </span>
+            {hoverValidation.valid ? (
+              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            ) : (
+              <X className="h-3.5 w-3.5 shrink-0 text-red-700" aria-hidden="true" />
+            )}
             <span>
               {activeTool.name} @ ({hoverValidation.x}, {hoverValidation.y}):{" "}
               {hoverValidation.reason}
@@ -606,7 +620,7 @@ export function CommunityBuilderWorkspace() {
       {/* Frosted Right Control Sidebar (Neal.fun inspired) */}
       <aside
         aria-label="Build menu"
-        className="w-80 shrink-0 h-full flex flex-col border-l border-[var(--civic-slate-200)] bg-white/95 p-5 backdrop-blur-md"
+        className="w-full h-[46vh] md:h-full md:w-80 shrink-0 flex flex-col border-t md:border-t-0 md:border-l border-[var(--civic-slate-200)] bg-white/95 p-4 md:p-5 backdrop-blur-md"
       >
         <div className="text-center">
           <h1 className="text-lg font-light tracking-[0.18em] uppercase text-[var(--foreground)]">

@@ -31,6 +31,34 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  caret-color: var(--civic-green-600);
+}
+
+::selection {
+  background: var(--civic-green-100);
+  color: var(--civic-green-800);
+}
+
+:focus-visible {
+  outline: 2px solid var(--civic-green-700);
+  outline-offset: 2px;
+}
+
+table,
+dl,
+[data-testid="credit-balance"],
+[data-testid="quadratic-cost"] {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 [data-community-hall="true"] button,

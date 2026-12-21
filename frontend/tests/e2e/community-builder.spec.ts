@@ -22,7 +22,7 @@ test.describe("Community Builder village workspace", () => {
     // Invalid tile (2, 2) is private building -> red validity indicator with icon + text
     await page.getByLabel("Target tile X").fill("2");
     await page.getByLabel("Target tile Y").fill("2");
-    await expect(page.getByTestId("placement-validity")).toContainText("✕");
+    await expect(page.getByTestId("placement-validity").locator("svg")).toBeVisible();
     await expect(page.getByTestId("placement-validity")).toContainText(
       "Private land — public land only",
     );
@@ -30,7 +30,8 @@ test.describe("Community Builder village workspace", () => {
     // Valid tile (8, 7) -> green validity indicator, place Storm Drain
     await page.getByLabel("Target tile X").fill("8");
     await page.getByLabel("Target tile Y").fill("7");
-    await expect(page.getByTestId("placement-validity")).toContainText("✓");
+    await expect(page.getByTestId("placement-validity").locator("svg")).toBeVisible();
+    await expect(page.getByTestId("placement-validity")).toContainText("Valid public land");
     await page.getByRole("button", { name: "Place on Tile" }).click();
     await expect(page.getByText(/Builders: 1 \/ 3 busy/)).toBeVisible();
 
