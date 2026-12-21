@@ -1,0 +1,224 @@
+# Bootstrap Intervention Catalogue (Owner: Member 3 — Policy, Environment & Data)
+# Status: SYNTHETIC BOOTSTRAP DATA matching frontend/lib/api/builderFixtures.ts.
+# Member 3 may update this file directly; the backend loads it dynamically.
+version: "0.1.0-bootstrap"
+is_synthetic: true
+currency: "INR"
+owner_note: "Replace with Member 3 reviewed catalogue.yaml when finalized."
+
+interventions:
+  - id: storm-drain
+    name: Storm Drain
+    name_ta: "மழைநீர் வடிகால்"
+    category: flood
+    cost_inr: 220000
+    build_time_days: 14
+    effect_radius_meters: 40
+    capacity: 120
+    maintenance_load: medium
+    allowed_pools: ["municipal", "csr"]
+    dependencies: []
+    source_note: "Synthetic estimate aligned with CPHEEO Manual on Storm Water Drainage concepts."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 12
+      min_distance_meters: 10
+      disallow_on_buildings_or_roads: true
+
+  - id: rainwater-tank
+    name: Rainwater Tank
+    name_ta: "மழைநீர் சேமிப்புத் தொட்டி"
+    category: water
+    cost_inr: 150000
+    build_time_days: 10
+    effect_radius_meters: 30
+    capacity: 80
+    maintenance_load: low
+    allowed_pools: ["municipal", "csr"]
+    dependencies: []
+    source_note: "Synthetic community-scale storage unit (approx. 20,000 L tank norm assumption)."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 8
+      min_distance_meters: 10
+      disallow_on_buildings_or_roads: true
+
+  - id: tank-connection
+    name: Catchment Tank Connection
+    name_ta: "நீர்ப்பிடிப்புத் தொட்டி இணைப்பு"
+    category: water
+    cost_inr: 55000
+    build_time_days: 4
+    effect_radius_meters: 25
+    capacity: 35
+    maintenance_load: low
+    allowed_pools: ["municipal", "csr"]
+    dependencies: ["rainwater-tank"]
+    source_note: "Requires at least one rainwater-tank in the same plan (hard dependency gate test)."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 10
+      min_distance_meters: 0
+      disallow_on_buildings_or_roads: true
+
+  - id: percolation-pit
+    name: Percolation Pit
+    name_ta: "நிலத்தடி நீர் உறிஞ்சு குழி"
+    category: water
+    cost_inr: 65000
+    build_time_days: 5
+    effect_radius_meters: 25
+    capacity: 45
+    maintenance_load: low
+    allowed_pools: ["municipal", "csr"]
+    dependencies: []
+    source_note: "Synthetic recharge pit estimate aligned with Tamil Nadu urban RWH norms."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 10
+      min_distance_meters: 10
+      disallow_on_buildings_or_roads: true
+
+  - id: bio-swale
+    name: Bio-Swale
+    name_ta: "பசுமை வடிகால்"
+    category: flood
+    cost_inr: 110000
+    build_time_days: 8
+    effect_radius_meters: 35
+    capacity: 75
+    maintenance_load: medium
+    allowed_pools: ["municipal", "csr"]
+    dependencies: []
+    source_note: "Synthetic vegetated retention swale estimate."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 10
+      min_distance_meters: 10
+      disallow_on_buildings_or_roads: true
+
+  - id: tree-cluster
+    name: Tree Cluster
+    name_ta: "மரக் கூட்டம்"
+    category: green
+    cost_inr: 45000
+    build_time_days: 4
+    effect_radius_meters: 30
+    capacity: 60
+    maintenance_load: low
+    allowed_pools: ["municipal", "csr"]
+    dependencies: []
+    source_note: "Synthetic pocket canopy cluster (~15 native saplings with guards)."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 15
+      min_distance_meters: 10
+      disallow_on_buildings_or_roads: true
+
+  - id: waste-point
+    name: Waste Collection Point
+    name_ta: "குப்பை சேகரிப்பு மையம்"
+    category: waste
+    cost_inr: 85000
+    build_time_days: 6
+    effect_radius_meters: 60
+    capacity: 150
+    maintenance_load: medium
+    allowed_pools: ["municipal"]
+    dependencies: []
+    source_note: "Synthetic segregated collection shed (eligible under municipal pool)."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 8
+      min_distance_meters: 20
+      disallow_on_buildings_or_roads: true
+
+  - id: composting-unit
+    name: Micro Composting Unit
+    name_ta: "நுண் உர தயாரிப்பு மையம்"
+    category: waste
+    cost_inr: 135000
+    build_time_days: 12
+    effect_radius_meters: 65
+    capacity: 130
+    maintenance_load: high
+    allowed_pools: ["municipal", "csr"]
+    dependencies: []
+    source_note: "Synthetic decentralized wet-waste composting facility."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 8
+      min_distance_meters: 20
+      disallow_on_buildings_or_roads: true
+
+  - id: streetlight
+    name: Solar Streetlight
+    name_ta: "சூரிய ஒளி தெருவிளக்கு"
+    category: lighting
+    cost_inr: 35000
+    build_time_days: 3
+    effect_radius_meters: 25
+    capacity: 40
+    maintenance_load: low
+    allowed_pools: ["municipal", "csr"]
+    dependencies: []
+    source_note: "Synthetic LED solar pole with battery backup."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 15
+      min_distance_meters: 10
+      disallow_on_buildings_or_roads: true
+
+  - id: footpath
+    name: Accessible Footpath
+    name_ta: "நடைபாதை"
+    category: access
+    cost_inr: 95000
+    build_time_days: 9
+    effect_radius_meters: 40
+    capacity: 100
+    maintenance_load: low
+    allowed_pools: ["municipal"]
+    dependencies: []
+    source_note: "Synthetic tactile pedestrian path segment (municipal pool only)."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 10
+      min_distance_meters: 0
+      disallow_on_buildings_or_roads: true
+
+  - id: road-repair
+    name: Permeable Road Repair
+    name_ta: "சாலை சீரமைப்பு"
+    category: access
+    cost_inr: 180000
+    build_time_days: 12
+    effect_radius_meters: 35
+    capacity: 110
+    maintenance_load: medium
+    allowed_pools: ["municipal"]
+    dependencies: []
+    source_note: "Synthetic road resurfacing with permeable shoulders (municipal pool only)."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 12
+      min_distance_meters: 0
+      disallow_on_buildings_or_roads: false
+
+  - id: toilet-block
+    name: Community Toilet Block
+    name_ta: "பொது கழிப்பறை"
+    category: waste
+    cost_inr: 210000
+    build_time_days: 18
+    effect_radius_meters: 70
+    capacity: 160
+    maintenance_load: high
+    allowed_pools: ["municipal"]
+    dependencies: []
+    source_note: "Synthetic accessible sanitation block (municipal pool only)."
+    placement_rules:
+      public_land_only: true
+      max_slope_percent: 8
+      min_distance_meters: 20
+      disallow_on_buildings_or_roads: true

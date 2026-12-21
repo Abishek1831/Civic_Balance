@@ -1,0 +1,58 @@
+# Bootstrap Simulation Parameters (Owner: Member 3 — Policy, Environment & Data)
+# Status: SYNTHETIC BOOTSTRAP ASSUMPTIONS for physics-lite deterministic modeling.
+version: "0.1.0-bootstrap"
+is_synthetic: true
+
+design_events:
+  monsoon-50yr:
+    version: "1.0"
+    label: "Synthetic Monsoon Design Storm"
+    rainfall_mm: 120.0
+    duration_hours: 3.0
+    time_steps: 5
+    dry_spell_days: 30
+  heatwave-summer:
+    version: "1.0"
+    label: "Synthetic Peak Summer Dry Spell"
+    rainfall_mm: 20.0
+    duration_hours: 1.0
+    time_steps: 5
+    dry_spell_days: 45
+
+runoff_coefficients:
+  road: 0.85
+  building: 0.90
+  grass: 0.30
+  park: 0.22
+  flood_basin: 0.45
+  default: 0.40
+
+hydraulics:
+  drain_removal_mm_per_step: 18.0
+  bioswale_removal_mm_per_step: 11.0
+  existing_drain_removal_mm_per_step: 12.0
+  percolation_infiltration_mm_per_step: 6.0
+  flow_fraction_per_step: 0.35
+  flood_threshold_m: 0.15
+
+water_supply:
+  lpcd_demand: 135.0  # Illustrative CPHEEO urban norm reference (synthetic ward usage)
+  tank_storage_liters: 20000.0
+  percolation_recharge_liters_per_day: 1200.0
+  baseline_shortage_days: 28
+
+waste:
+  kg_per_household_per_day: 1.5
+  collection_walk_radius_tiles: 6
+  baseline_coverage_percent: 54.0
+
+green_heat:
+  canopy_gain_per_cluster_percent: 3.2
+  baseline_canopy_percent: 14.0
+
+lighting:
+  lamp_radius_tiles: 2.5
+  baseline_road_lit_percent: 62.0
+
+implementation_capacity:
+  max_concurrent_builders: 3

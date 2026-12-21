@@ -1,0 +1,47 @@
+# Bootstrap Scoring Rubric (Owner: Member 3 — Policy, Environment & Data)
+# Status: ALIGNED WITH OFFICIAL BLUEPRINT SECTION 5 (Page 6).
+version: "0.1.0-bootstrap"
+is_synthetic: true
+
+weights:
+  impact:
+    weight: 0.35
+    label: "Impact"
+    reason: "Prioritizes measurable simulated improvement weighted by baseline ward need per rupee spent."
+  feasibility:
+    weight: 0.25
+    label: "Feasibility"
+    reason: "Reflects budget utilization, build time against concurrent crew capacity, and maintenance burden."
+  equity:
+    weight: 0.20
+    label: "Equity"
+    reason: "Measures share of benefit reaching least-served households by infrastructure access only."
+  environment:
+    weight: 0.10
+    label: "Environment"
+    reason: "Rewards water conserved, canopy added, waste diverted, and long-term flood resilience."
+  support:
+    weight: 0.10
+    label: "Community Support"
+    reason: "Quadratic endorsements capped at 10% so popularity cannot override documented need."
+
+voting_rules:
+  default_credits_per_resident: 100
+  default_per_plan_vote_cap: 5
+  support_normalization_cap_votes: 100
+
+council_rules:
+  response_deadline_days: 14
+  mandatory_response: true
+  legal_binding_note: "Policy proposal only; prototype enforces on-record response tracking, not legal authority."
+
+optimizer_defaults:
+  city_municipal_budget_inr: 5000000  # Rs 50 lakh
+  city_csr_pool_inr: 1250000          # Rs 12.5 lakh separate CSR climate pool
+  high_need_threshold: 0.80
+  min_high_need_wards_covered: 2
+  max_concurrent_crews: 3
+  balanced_weights:
+    plan_score: 0.45
+    need_impact: 0.35
+    environment: 0.20

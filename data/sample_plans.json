@@ -1,0 +1,162 @@
+{
+  "version": "0.1.0-bootstrap",
+  "isSynthetic": true,
+  "ownerNote": "Synthetic sample resident plans across all 5 wards. Every tile coordinate verified against ReferenceGISAdapter.",
+  "plans": [
+    {
+      "id": "plan-w01-drainage",
+      "wardId": "ward-01",
+      "title": "Drainage First + Bio-Swale",
+      "authorEmail": "resident@wardwise.local",
+      "authorName": "Ward 01 Flood Watch",
+      "budgetPool": "municipal",
+      "status": "submitted",
+      "supportVotes": 60,
+      "placements": [
+        { "interventionId": "storm-drain", "x": 8, "y": 7 },
+        { "interventionId": "bio-swale", "x": 9, "y": 7 },
+        { "interventionId": "rainwater-tank", "x": 10, "y": 7 },
+        { "interventionId": "percolation-pit", "x": 11, "y": 8 }
+      ]
+    },
+    {
+      "id": "plan-w01-roadpark",
+      "wardId": "ward-01",
+      "title": "Road Repair & Pocket Park",
+      "authorEmail": "resident2@wardwise.local",
+      "authorName": "Market Street Association",
+      "budgetPool": "municipal",
+      "status": "submitted",
+      "supportVotes": 95,
+      "placements": [
+        { "interventionId": "road-repair", "x": 6, "y": 5 },
+        { "interventionId": "tree-cluster", "x": 15, "y": 8 },
+        { "interventionId": "streetlight", "x": 16, "y": 8 }
+      ]
+    },
+    {
+      "id": "plan-w01-combo",
+      "wardId": "ward-01",
+      "title": "Lowland Retention & Lighting",
+      "authorEmail": "youth@wardwise.local",
+      "authorName": "Youth Climate Collective",
+      "budgetPool": "municipal",
+      "status": "under_review",
+      "supportVotes": 42,
+      "placements": [
+        { "interventionId": "storm-drain", "x": 10, "y": 6 },
+        { "interventionId": "waste-point", "x": 12, "y": 7 },
+        { "interventionId": "streetlight", "x": 11, "y": 9 }
+      ]
+    },
+    {
+      "id": "plan-w02-canopy",
+      "wardId": "ward-02",
+      "title": "Shade Canopy & Cool Walkways",
+      "authorEmail": "resident@wardwise.local",
+      "authorName": "Ward 02 Greening Group",
+      "budgetPool": "municipal",
+      "status": "submitted",
+      "supportVotes": 58,
+      "placements": [
+        { "interventionId": "tree-cluster", "x": 15, "y": 8 },
+        { "interventionId": "tree-cluster", "x": 16, "y": 9 },
+        { "interventionId": "footpath", "x": 8, "y": 6 }
+      ]
+    },
+    {
+      "id": "plan-w02-csr-cool",
+      "wardId": "ward-02",
+      "title": "CSR Urban Cooling Grove",
+      "authorEmail": "youth@wardwise.local",
+      "authorName": "Green Ward Youth",
+      "budgetPool": "csr",
+      "status": "verified",
+      "supportVotes": 31,
+      "placements": [
+        { "interventionId": "tree-cluster", "x": 15, "y": 10 },
+        { "interventionId": "bio-swale", "x": 10, "y": 8 },
+        { "interventionId": "percolation-pit", "x": 12, "y": 7 }
+      ]
+    },
+    {
+      "id": "plan-w03-water",
+      "wardId": "ward-03",
+      "title": "Rainwater Storage & Recharge",
+      "authorEmail": "resident@wardwise.local",
+      "authorName": "Dry Ridge Residents",
+      "budgetPool": "municipal",
+      "status": "verified",
+      "supportVotes": 74,
+      "placements": [
+        { "interventionId": "rainwater-tank", "x": 10, "y": 7 },
+        { "interventionId": "rainwater-tank", "x": 12, "y": 6 },
+        { "interventionId": "percolation-pit", "x": 9, "y": 8 }
+      ]
+    },
+    {
+      "id": "plan-w03-ridge-swale",
+      "wardId": "ward-03",
+      "title": "Ridge Swale & Tank Connection",
+      "authorEmail": "resident2@wardwise.local",
+      "authorName": "North Ridge Collective",
+      "budgetPool": "municipal",
+      "status": "submitted",
+      "supportVotes": 48,
+      "placements": [
+        { "interventionId": "rainwater-tank", "x": 11, "y": 7 },
+        { "interventionId": "tank-connection", "x": 13, "y": 7 },
+        { "interventionId": "bio-swale", "x": 10, "y": 8 }
+      ]
+    },
+    {
+      "id": "plan-w04-market-road",
+      "wardId": "ward-04",
+      "title": "Market Corridor Upgrade",
+      "authorEmail": "resident2@wardwise.local",
+      "authorName": "Traders Forum",
+      "budgetPool": "municipal",
+      "status": "submitted",
+      "supportVotes": 98,
+      "placements": [
+        { "interventionId": "road-repair", "x": 6, "y": 5 },
+        { "interventionId": "road-repair", "x": 15, "y": 5 },
+        { "interventionId": "streetlight", "x": 16, "y": 8 },
+        { "interventionId": "tree-cluster", "x": 15, "y": 8 }
+      ]
+    },
+    {
+      "id": "plan-w05-essentials",
+      "wardId": "ward-05",
+      "title": "Sanitation, Waste & Safe Lighting",
+      "authorEmail": "resident@wardwise.local",
+      "authorName": "Outer Settlement Sangam",
+      "budgetPool": "municipal",
+      "status": "submitted",
+      "supportVotes": 38,
+      "placements": [
+        { "interventionId": "waste-point", "x": 10, "y": 6 },
+        { "interventionId": "toilet-block", "x": 12, "y": 9 },
+        { "interventionId": "streetlight", "x": 15, "y": 8 },
+        { "interventionId": "streetlight", "x": 16, "y": 9 },
+        { "interventionId": "storm-drain", "x": 8, "y": 8 }
+      ]
+    },
+    {
+      "id": "plan-w05-drain-water",
+      "wardId": "ward-05",
+      "title": "Flood & Water Security Bundle",
+      "authorEmail": "youth@wardwise.local",
+      "authorName": "W05 Climate Volunteers",
+      "budgetPool": "municipal",
+      "status": "verified",
+      "supportVotes": 44,
+      "placements": [
+        { "interventionId": "storm-drain", "x": 10, "y": 8 },
+        { "interventionId": "bio-swale", "x": 11, "y": 8 },
+        { "interventionId": "rainwater-tank", "x": 12, "y": 7 },
+        { "interventionId": "composting-unit", "x": 13, "y": 8 }
+      ]
+    }
+  ]
+}
