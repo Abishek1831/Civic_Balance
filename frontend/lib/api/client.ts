@@ -10,6 +10,7 @@ import type {
   AuthSession,
   DecisionAction,
   DecisionLogEntry,
+  EndorsementWallet,
   FairnessAuditResponse,
   InterventionCatalogueItem,
   LeaderboardEntry,
@@ -17,12 +18,14 @@ import type {
   LoginRequest,
   OptimizationComparisonResponse,
   OptimizationRunRequest,
+  PlanComment,
   PlanInput,
   PlanRecord,
   PlanValidationResult,
   RegisterRequest,
   ScoreCard,
   SimResult,
+  SmsSimulationRecord,
   User,
   UserRole,
   WardSummary,
@@ -78,6 +81,32 @@ export class CivicApiClient {
       createdAt: "2026-12-20T09:30:00.000Z",
     },
   ];
+  private mockWallet: EndorsementWallet = {
+    totalCredits: 25,
+    remainingCredits: 25,
+    perPlanVoteCap: 4,
+    votesByPlan: {},
+  };
+  private mockSupportAdditions = new Map<string, number>();
+  private mockComments: PlanComment[] = [
+    {
+      id: "cmt-seed-01",
+      planId: "plan-w01-drainage",
+      authorName: "Senthil V.",
+      language: "ta",
+      body: "தாழ்வான பகுதியில் மழைநீர் வடிகால் அமைப்பது மிகவும் அவசியம்.",
+      createdAt: "2026-12-20T11:00:00.000Z",
+    },
+    {
+      id: "cmt-seed-02",
+      planId: "plan-w01-drainage",
+      authorName: "Lakshmi N.",
+      language: "en",
+      body: "Pairing the storm drain with a bio-swale keeps water out of the school lane.",
+      createdAt: "2026-12-20T12:15:00.000Z",
+    },
+  ];
+  private mockSmsLog: SmsSimulationRecord[] = [];
 
   constructor(config: ApiClientConfig = resolveApiConfig()) {
     this.config = config;
@@ -302,6 +331,7 @@ export class CivicApiClient {
       return filtered
         .map((e) => ({
           ...e,
+          supportVotes: e.supportVotes + (this.mockSupportAdditions.get(e.planId) ?? 0),
           status: this.mockPlanStatuses.get(e.planId) ?? e.status,
         }))
         .sort((a, b) => {
@@ -398,6 +428,139 @@ export class CivicApiClient {
     return this.request<FairnessAuditResponse>(
       `/api/analytics/fairness?budget_inr=${encodeURIComponent(budgetInr)}`,
     );
+  }
+
+  async getEndorsementWallet(): Promise<EndorsementWallet> {
+    if (this.config.mode === "mock") {
+      return {
+        ...this.mockWallet,
+        votesByPlan: { ...this.mockWallet.votesByPlan },
+      };
+    }
+    return this.request<EndorsementWallet>("/api/endorsements/wallet");
+  }
+
+  async endorsePlan(planId: string, votes: number): Promise<EndorsementWallet> {
+    if (this.config.mode === "mock") {
+      if (!Number.isInteger(votes) || votes < 1) {
+        throw new ApiClientError(422, {
+          code: "INVALID_VOTES",
+          message: "Select at least 1 vote.",
+        });
+      }
+      if (votes > this.mockWallet.perPlanVoteCap) {
+        throw new ApiClientError(422, {
+          code: "CAP_EXCEEDED",
+          message: `Maximum ${this.mockWallet.perPlanVoteCap} votes allowed per plan.`,
+        });
+      }
+      if (this.mockWallet.votesByPlan[planId]) {
+        throw new ApiClientError(409, {
+          code: "ALREADY_VOTED",
+          message: "One ballot per plan per round is enforced.",
+        });
+      }
+      const creditCost = votes * votes;
+      if (creditCost > this.mockWallet.remainingCredits) {
+        throw new ApiClientError(422, {
+          code: "INSUFFICIENT_CREDITS",
+          message: `Requires ${creditCost} credits, but only ${this.mockWallet.remainingCredits} remaining.`,
+        });
+      }
+      this.mockWallet = {
+        ...this.mockWallet,
+        remainingCredits: this.mockWallet.remainingCredits - creditCost,
+        votesByPlan: { ...this.mockWallet.votesByPlan, [planId]: votes },
+      };
+      this.mockSupportAdditions.set(
+        planId,
+        (this.mockSupportAdditions.get(planId) ?? 0) + votes,
+      );
+      return this.getEndorsementWallet();
+    }
+    return this.request<EndorsementWallet>(`/api/plans/${planId}/endorse`, {
+      method: "POST",
+      body: JSON.stringify({ votes }),
+    });
+  }
+
+  async listPlanComments(planId: string): Promise<PlanComment[]> {
+    if (this.config.mode === "mock") {
+      return this.mockComments.filter((c) => c.planId === planId);
+    }
+    return this.request<PlanComment[]>(`/api/plans/${planId}/comments`);
+  }
+
+  async postPlanComment(
+    planId: string,
+    language: "en" | "ta",
+    body: string,
+  ): Promise<PlanComment> {
+    if (!body.trim()) {
+      throw new ApiClientError(422, {
+        code: "EMPTY_COMMENT",
+        message: "Comment text cannot be empty.",
+      });
+    }
+    if (this.config.mode === "mock") {
+      const comment: PlanComment = {
+        id: `cmt-${Date.now()}`,
+        planId,
+        authorName: DEMO_USERS.resident.name,
+        language,
+        body: body.trim(),
+        createdAt: new Date().toISOString(),
+      };
+      this.mockComments = [comment, ...this.mockComments];
+      return comment;
+    }
+    return this.request<PlanComment>(`/api/plans/${planId}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ language, body: body.trim() }),
+    });
+  }
+
+  async listSmsLog(): Promise<SmsSimulationRecord[]> {
+    if (this.config.mode === "mock") {
+      return [...this.mockSmsLog];
+    }
+    return this.request<SmsSimulationRecord[]>("/api/sms/log");
+  }
+
+  async simulateSmsCommand(phone: string, command: string): Promise<SmsSimulationRecord> {
+    if (!command.trim()) {
+      throw new ApiClientError(422, {
+        code: "EMPTY_SMS",
+        message: "SMS command cannot be empty.",
+      });
+    }
+    if (this.config.mode === "mock") {
+      const clean = command.trim();
+      const upper = clean.toUpperCase();
+      let reply = "SIMULATED: Reply ENDORSE <PLAN> <VOTES>, REPORT <WARD> <ISSUE>, or STATUS.";
+      if (upper.startsWith("ENDORSE")) {
+        reply = `SIMULATED: Recorded quadratic endorsement via SMS (${clean}).`;
+      } else if (upper.startsWith("REPORT")) {
+        reply = `SIMULATED: Logged ward issue report (${clean}) for triage.`;
+      } else if (upper.startsWith("STATUS")) {
+        reply = "SIMULATED: Ward 01 top plan 'Drainage First + Bio-Swale' is under review.";
+      }
+      const masked = phone.length >= 4 ? `******${phone.slice(-4)}` : "******0000";
+      const record: SmsSimulationRecord = {
+        id: `sms-${Date.now()}`,
+        phoneMasked: masked,
+        command: clean,
+        reply,
+        isSimulated: true,
+        createdAt: new Date().toISOString(),
+      };
+      this.mockSmsLog = [record, ...this.mockSmsLog];
+      return record;
+    }
+    return this.request<SmsSimulationRecord>("/api/sms/simulate", {
+      method: "POST",
+      body: JSON.stringify({ phone, command: command.trim() }),
+    });
   }
 }
 

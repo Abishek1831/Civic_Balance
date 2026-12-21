@@ -257,6 +257,31 @@ export interface FairnessAuditResponse {
   wards: FairnessWardMetric[];
 }
 
+export interface EndorsementWallet {
+  totalCredits: number;
+  remainingCredits: number;
+  perPlanVoteCap: number;
+  votesByPlan: Record<string, number>;
+}
+
+export interface PlanComment {
+  id: string;
+  planId: string;
+  authorName: string;
+  language: "en" | "ta";
+  body: string;
+  createdAt: string;
+}
+
+export interface SmsSimulationRecord {
+  id: string;
+  phoneMasked: string;
+  command: string;
+  reply: string;
+  isSimulated: true;
+  createdAt: string;
+}
+
 export interface ApiErrorPayload {
   code: string;
   message: string;

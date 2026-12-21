@@ -23,6 +23,7 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   resident: [
     { href: "/resident", label: "Ward Home" },
     { href: "/leaderboard", label: "Leaderboard" },
+    { href: "/sms-simulator", label: "SMS Simulator" },
     { href: "/decisions", label: "Decision Log" },
   ],
   municipal: [
