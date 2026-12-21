@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -174,7 +175,7 @@ export default function MunicipalHomePage() {
             {entries.map((entry, idx) => (
               <article
                 key={entry.planId}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--civic-slate-200)] bg-white p-4 shadow-2xs"
+                className="civic-card flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--civic-slate-200)] bg-white p-4 shadow-2xs"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -313,10 +314,21 @@ export default function MunicipalHomePage() {
             aria-label="Record Municipal Decision"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           >
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-              <h2 className="text-lg font-bold capitalize text-[var(--foreground)]">
-                {pendingDecision.action} Plan
-              </h2>
+            <div className="civic-dialog-enter w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="text-lg font-bold capitalize text-[var(--foreground)]">
+                  {pendingDecision.action} Plan
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Cancel"
+                  title="Cancel"
+                  onClick={() => setPendingDecision(null)}
+                  className="civic-press rounded-lg border border-[var(--civic-slate-200)] p-1.5 text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-50)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
               <p className="mt-1 text-sm text-[var(--civic-slate-600)]">
                 {pendingDecision.entry.title} (Score {pendingDecision.entry.scoreCard.totalScore})
               </p>
@@ -345,16 +357,9 @@ export default function MunicipalHomePage() {
               <div className="mt-5 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setPendingDecision(null)}
-                  className="rounded-lg border border-[var(--civic-slate-200)] px-3 py-1.5 text-xs font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
                   disabled={submittingDecision}
                   onClick={handleConfirmDecision}
-                  className="rounded-lg bg-[var(--civic-green-600)] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)] disabled:opacity-50"
+                  className="civic-press rounded-lg bg-[var(--civic-green-600)] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)] disabled:opacity-50"
                 >
                   {submittingDecision ? "Recording..." : "Confirm Decision"}
                 </button>

@@ -66,7 +66,7 @@ export default function ResidentHomePage() {
                       type="button"
                       onClick={() => setSelectedWardId(ward.id)}
                       aria-pressed={selected}
-                      className={`rounded-xl border p-4 text-left transition-colors ${
+                      className={`civic-card civic-press rounded-xl border p-4 text-left ${
                         selected
                           ? "border-[var(--civic-green-600)] bg-[var(--civic-green-50)]"
                           : "border-[var(--civic-slate-200)] bg-white hover:bg-[var(--civic-green-50)]/50"
@@ -119,7 +119,7 @@ export default function ResidentHomePage() {
 
                 <Link
                   href={`/builder?wardId=${selectedWard.id}`}
-                  className="mt-5 block w-full rounded-lg bg-[var(--civic-green-600)] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[var(--civic-green-700)]"
+                  className="civic-press mt-5 block w-full rounded-lg bg-[var(--civic-green-600)] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[var(--civic-green-700)]"
                 >
                   {t("openBuilder")}
                 </Link>

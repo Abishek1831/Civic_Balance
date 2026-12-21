@@ -5,11 +5,18 @@ import {
   Check,
   Droplets,
   Lightbulb,
+  Move,
   Recycle,
+  Redo2,
+  RotateCcw,
   Route,
+  Trash2,
   Trees,
+  Undo2,
   Waves,
   X,
+  ZoomIn,
+  ZoomOut,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -500,26 +507,31 @@ export function CommunityBuilderWorkspace() {
             <div className="mt-2.5 flex gap-2">
               <button
                 type="button"
+                aria-label={movingPlacementIndex === selectedPlacementIndex ? "Cancel Move" : "Move"}
+                title={movingPlacementIndex === selectedPlacementIndex ? "Cancel Move" : "Move"}
                 onClick={() =>
                   setMovingPlacementIndex(
                     movingPlacementIndex === selectedPlacementIndex ? null : selectedPlacementIndex,
                   )
                 }
-                className="flex-1 rounded-lg border border-[var(--civic-slate-200)] bg-[var(--civic-green-50)] px-2.5 py-1 text-xs font-semibold text-[var(--civic-green-800)] hover:bg-[var(--civic-green-100)]"
+                className="civic-press flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--civic-slate-200)] bg-[var(--civic-green-50)] px-2.5 py-1.5 text-xs font-semibold text-[var(--civic-green-800)] hover:bg-[var(--civic-green-100)]"
               >
-                {movingPlacementIndex === selectedPlacementIndex ? "Cancel Move" : "Move"}
+                <Move className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{movingPlacementIndex === selectedPlacementIndex ? "Cancel" : "Move"}</span>
               </button>
               <button
                 type="button"
+                aria-label="Remove"
+                title="Remove"
                 onClick={() => {
                   const next = placements.filter((_, i) => i !== selectedPlacementIndex);
                   commitPlacements(next);
                   setSelectedPlacementIndex(null);
                   setMovingPlacementIndex(null);
                 }}
-                className="flex-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-red-700"
+                className="civic-press inline-flex items-center justify-center rounded-lg bg-red-600 px-3 py-1.5 text-white hover:bg-red-700"
               >
-                Remove
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -529,7 +541,7 @@ export function CommunityBuilderWorkspace() {
         {hoverValidation && activeTool && (
           <div
             data-testid="placement-validity"
-            className={`absolute bottom-6 left-1/2 z-[500] -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-semibold tracking-wide shadow-lg backdrop-blur-md ${
+            className={`civic-dialog-enter absolute bottom-6 left-1/2 z-[500] -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-semibold tracking-wide shadow-lg backdrop-blur-md transition-colors duration-150 ${
               hoverValidation.valid
                 ? "border-emerald-400 bg-white/95 text-emerald-900"
                 : "border-red-400 bg-white/95 text-red-800"
@@ -591,28 +603,32 @@ export function CommunityBuilderWorkspace() {
           <button
             type="button"
             aria-label="Zoom out"
+            title="Zoom out"
             onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
-            className="rounded-full px-2 py-0.5 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
+            className="civic-press rounded-full p-1.5 text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
           >
-            -
+            <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             aria-label="Zoom in"
+            title="Zoom in"
             onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.15).toFixed(2))))}
-            className="rounded-full px-2 py-0.5 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
+            className="civic-press rounded-full p-1.5 text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
           >
-            +
+            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
+            aria-label="Reset"
+            title="Reset view"
             onClick={() => {
               setZoom(1);
               setResetSignal((s) => s + 1);
             }}
-            className="rounded-full px-2 py-0.5 text-[11px] font-medium text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-50)]"
+            className="civic-press rounded-full p-1.5 text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-50)]"
           >
-            Reset
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </main>
@@ -669,19 +685,23 @@ export function CommunityBuilderWorkspace() {
           <div className="flex items-center gap-1">
             <button
               type="button"
+              aria-label="Undo"
+              title="Undo"
               disabled={!canUndo}
               onClick={() => setHistoryIndex((i) => Math.max(0, i - 1))}
-              className="rounded border border-[var(--civic-slate-200)] px-2 py-0.5 text-[11px] font-medium disabled:opacity-40"
+              className="civic-press rounded border border-[var(--civic-slate-200)] p-1 text-[var(--foreground)] hover:bg-[var(--civic-green-50)] disabled:opacity-40"
             >
-              Undo
+              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"
+              aria-label="Redo"
+              title="Redo"
               disabled={!canRedo}
               onClick={() => setHistoryIndex((i) => Math.min(history.length - 1, i + 1))}
-              className="rounded border border-[var(--civic-slate-200)] px-2 py-0.5 text-[11px] font-medium disabled:opacity-40"
+              className="civic-press rounded border border-[var(--civic-slate-200)] p-1 text-[var(--foreground)] hover:bg-[var(--civic-green-50)] disabled:opacity-40"
             >
-              Redo
+              <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -712,7 +732,7 @@ export function CommunityBuilderWorkspace() {
                     setMovingPlacementIndex(null);
                     setSelectedToolId(item.id);
                   }}
-                  className={`w-full rounded-xl border px-3 py-2 text-left transition-all ${
+                  className={`civic-press w-full rounded-xl border px-3 py-2 text-left ${
                     selected
                       ? "border-[var(--civic-green-600)] bg-[var(--civic-green-50)] ring-2 ring-[var(--civic-green-600)]/20"
                       : "border-[var(--civic-slate-200)] bg-white hover:bg-[var(--civic-green-50)]/60"
@@ -812,7 +832,7 @@ export function CommunityBuilderWorkspace() {
             type="button"
             disabled={busyAction !== null}
             onClick={handleSubmitPlan}
-            className="w-full rounded-xl bg-[var(--civic-green-600)] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[var(--civic-green-700)] disabled:opacity-50"
+            className="civic-press w-full rounded-xl bg-[var(--civic-green-600)] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-[var(--civic-green-700)] disabled:opacity-50"
           >
             {busyAction === "submit" ? "Submitting..." : t("submitPlan")}
           </button>

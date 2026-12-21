@@ -2,7 +2,7 @@
 
 import { Blobatar } from "@blobatar/react";
 import "blobatar/motion.css";
-import { Bell } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -103,7 +103,7 @@ export function AppShell({
                 <div
                   role="region"
                   aria-label="Notifications"
-                  className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-[var(--civic-slate-200)] bg-white p-3 shadow-xl"
+                  className="civic-dialog-enter absolute right-0 top-11 z-50 w-80 rounded-xl border border-[var(--civic-slate-200)] bg-white p-3 shadow-xl"
                 >
                   <div className="flex items-center justify-between border-b border-[var(--civic-slate-200)] pb-2">
                     <span className="text-xs font-bold text-[var(--foreground)]">
@@ -144,49 +144,53 @@ export function AppShell({
               </div>
               <button
                 type="button"
+                aria-label={t("signOut")}
+                title={t("signOut")}
                 onClick={() => {
                   logout();
                   router.push("/login");
                 }}
-                className="rounded-lg border border-[var(--civic-slate-200)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
+                className="civic-press inline-flex items-center justify-center rounded-lg border border-[var(--civic-slate-200)] p-2 text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-50)] hover:text-[var(--foreground)]"
               >
-                {t("signOut")}
+                <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           )}
         </div>
 
         {user && (
-          <div className="border-t border-[var(--civic-slate-200)]/70 bg-[var(--civic-green-50)]/40">
-            <nav
-              aria-label="Primary"
-              className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2 sm:px-6"
-            >
-              {navItems.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`rounded-md px-3 py-1 text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-[var(--civic-green-600)] text-white"
-                        : "text-[var(--civic-slate-600)] hover:bg-[var(--civic-green-100)] hover:text-[var(--civic-green-800)]"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
+          <nav
+            aria-label="Primary"
+            className="mx-auto flex max-w-6xl items-center gap-6 overflow-x-auto px-4 sm:px-6"
+          >
+            {navItems.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`shrink-0 border-b-2 py-2.5 text-sm transition-colors ${
+                    active
+                      ? "border-[var(--civic-green-600)] font-semibold text-[var(--civic-green-800)]"
+                      : "border-transparent font-medium text-[var(--civic-slate-600)] hover:border-[var(--civic-slate-200)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         )}
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-[var(--foreground)]">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-[var(--civic-slate-600)]">{subtitle}</p>}
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">{title}</h1>
+          {subtitle && (
+            <p className="mt-1 max-w-[65ch] text-sm leading-relaxed text-[var(--civic-slate-600)]">
+              {subtitle}
+            </p>
+          )}
         </div>
         {children}
       </main>

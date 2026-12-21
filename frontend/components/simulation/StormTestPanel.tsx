@@ -1,5 +1,6 @@
 "use client";
 
+import { Pause, Play, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ScoreCard, SimResult, WardTwinGrid } from "@/lib/api/types";
 
@@ -61,7 +62,7 @@ export function StormTestPanel({
       aria-label="Storm Test Replay and ScoreCard"
       className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
     >
-      <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-[#3a7046] bg-[#132a1a] p-6 text-white shadow-2xl">
+      <div className="civic-dialog-enter max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-[#3a7046] bg-[#132a1a] p-6 text-white shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2d5a36] pb-4">
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold">Storm Test &amp; Plan ScoreCard</h2>
@@ -71,10 +72,12 @@ export function StormTestPanel({
           </div>
           <button
             type="button"
+            aria-label="Close"
+            title="Close"
             onClick={onClose}
-            className="rounded-lg border border-[#3a7046] bg-[#20452b] px-3 py-1.5 text-xs font-semibold hover:bg-[#2a5938]"
+            className="civic-press inline-flex items-center justify-center rounded-lg border border-[#3a7046] bg-[#20452b] p-1.5 text-emerald-100 hover:bg-[#2a5938]"
           >
-            Close
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -123,7 +126,7 @@ export function StormTestPanel({
                           <span
                             key={`b-${x}-${y}`}
                             title={`Baseline (${x},${y}): ${depth}m`}
-                            className="aspect-square block rounded-[1px]"
+                            className="aspect-square block rounded-[1px] transition-colors duration-300 ease-out"
                             style={{ backgroundColor: depthToColor(depth) }}
                           />
                         )),
@@ -146,7 +149,7 @@ export function StormTestPanel({
                           <span
                             key={`a-${x}-${y}`}
                             title={`After (${x},${y}): ${depth}m`}
-                            className="aspect-square block rounded-[1px]"
+                            className="aspect-square block rounded-[1px] transition-colors duration-300 ease-out"
                             style={{ backgroundColor: depthToColor(depth) }}
                           />
                         )),
@@ -158,10 +161,16 @@ export function StormTestPanel({
                 <div className="mt-3 flex items-center gap-3">
                   <button
                     type="button"
+                    aria-label={playing ? "Pause" : "Play"}
+                    title={playing ? "Pause" : "Play"}
                     onClick={() => setPlaying((p) => !p)}
-                    className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+                    className="civic-press inline-flex items-center justify-center rounded-lg bg-emerald-600 p-1.5 text-white hover:bg-emerald-500"
                   >
-                    {playing ? "Pause" : "Play"}
+                    {playing ? (
+                      <Pause className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Play className="h-4 w-4" aria-hidden="true" />
+                    )}
                   </button>
                   <input
                     aria-label="Replay frame"
@@ -256,7 +265,7 @@ export function StormTestPanel({
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#244a30]">
                       <div
-                        className="h-full bg-emerald-400"
+                        className="h-full bg-emerald-400 transition-[width] duration-500 ease-out"
                         style={{ width: `${Math.min(100, comp.score)}%` }}
                       />
                     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Download, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { RoleGuard } from "@/components/RoleGuard";
@@ -57,16 +58,20 @@ export default function ProjectTrackingPage() {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="rounded-lg bg-[var(--civic-green-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)]"
+              className="civic-press inline-flex items-center gap-1.5 rounded-lg bg-[var(--civic-green-600)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--civic-green-700)]"
             >
-              Export CSV Report
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Export CSV Report</span>
             </button>
             <button
               type="button"
+              aria-label="Print or export PDF"
+              title="Print / PDF"
               onClick={() => window.print()}
-              className="rounded-lg border border-[var(--civic-slate-200)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--civic-green-50)]"
+              className="civic-press inline-flex items-center gap-1.5 rounded-lg border border-[var(--civic-slate-200)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--civic-green-50)]"
             >
-              Print / PDF
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>PDF</span>
             </button>
           </div>
         </div>
