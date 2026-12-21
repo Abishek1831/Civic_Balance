@@ -1,5 +1,6 @@
 import { buildSyntheticWardGrid, INTERVENTION_CATALOGUE } from "./builderFixtures";
 import { buildMockSession, DEMO_USERS, SYNTHETIC_WARDS } from "./fixtures";
+import { buildMockScoreCard, buildMockSimResult } from "./simFixtures";
 import { validatePlanLocally } from "@/lib/builder/validation";
 import type {
   ApiErrorPayload,
@@ -10,6 +11,8 @@ import type {
   PlanRecord,
   PlanValidationResult,
   RegisterRequest,
+  ScoreCard,
+  SimResult,
   User,
   UserRole,
   WardSummary,
@@ -240,6 +243,27 @@ export class CivicApiClient {
 
     return this.request<PlanRecord>(`/api/plans/${planId}/submit`, {
       method: "POST",
+    });
+  }
+
+  async simulatePlan(planId: string, plan: PlanInput): Promise<SimResult> {
+    if (this.config.mode === "mock") {
+      return buildMockSimResult(planId, plan);
+    }
+    return this.request<SimResult>(`/api/plans/${planId}/simulate`, {
+      method: "POST",
+      body: JSON.stringify(plan),
+    });
+  }
+
+  async scorePlan(planId: string, plan: PlanInput): Promise<ScoreCard> {
+    if (this.config.mode === "mock") {
+      const sim = buildMockSimResult(planId, plan);
+      return buildMockScoreCard(planId, plan, sim);
+    }
+    return this.request<ScoreCard>(`/api/plans/${planId}/score`, {
+      method: "POST",
+      body: JSON.stringify(plan),
     });
   }
 }
