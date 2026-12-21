@@ -121,6 +121,12 @@ export default function ResidentHomePage() {
                 >
                   Open Community Builder
                 </Link>
+                <Link
+                  href="/leaderboard"
+                  className="mt-2 block w-full rounded-lg border border-[var(--civic-slate-200)] px-4 py-2 text-center text-sm font-medium text-[var(--foreground)] hover:bg-[var(--civic-green-50)]"
+                >
+                  View Ward Leaderboard
+                </Link>
               </aside>
             )}
           </div>

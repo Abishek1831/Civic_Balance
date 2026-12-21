@@ -1,11 +1,14 @@
 import { buildSyntheticWardGrid, INTERVENTION_CATALOGUE } from "./builderFixtures";
 import { buildMockSession, DEMO_USERS, SYNTHETIC_WARDS } from "./fixtures";
+import { SYNTHETIC_LEADERBOARD } from "./leaderboardFixtures";
 import { buildMockScoreCard, buildMockSimResult } from "./simFixtures";
 import { validatePlanLocally } from "@/lib/builder/validation";
 import type {
   ApiErrorPayload,
   AuthSession,
   InterventionCatalogueItem,
+  LeaderboardEntry,
+  LeaderboardSortKey,
   LoginRequest,
   PlanInput,
   PlanRecord,
@@ -265,6 +268,40 @@ export class CivicApiClient {
       method: "POST",
       body: JSON.stringify(plan),
     });
+  }
+
+  async listLeaderboard(
+    wardId?: string,
+    sortBy: LeaderboardSortKey = "score",
+  ): Promise<LeaderboardEntry[]> {
+    if (this.config.mode === "mock") {
+      const filtered = wardId
+        ? SYNTHETIC_LEADERBOARD.filter((e) => e.wardId === wardId)
+        : [...SYNTHETIC_LEADERBOARD];
+      return [...filtered].sort((a, b) => {
+        if (sortBy === "cost") return a.totalCostInr - b.totalCostInr;
+        if (sortBy === "support") return b.supportVotes - a.supportVotes;
+        return b.scoreCard.totalScore - a.scoreCard.totalScore;
+      });
+    }
+    const params = new URLSearchParams();
+    if (wardId) params.set("ward_id", wardId);
+    params.set("sort_by", sortBy);
+    return this.request<LeaderboardEntry[]>(`/api/leaderboard?${params.toString()}`);
+  }
+
+  async getPlanForFork(planId: string): Promise<PlanInput | null> {
+    if (this.config.mode === "mock") {
+      const entry = SYNTHETIC_LEADERBOARD.find((e) => e.planId === planId);
+      if (!entry) return null;
+      return {
+        wardId: entry.wardId,
+        title: `Fork of ${entry.title}`,
+        budgetPool: entry.budgetPool,
+        placements: entry.placements.map((p) => ({ ...p })),
+      };
+    }
+    return this.request<PlanInput>(`/api/plans/${planId}`);
   }
 }
 

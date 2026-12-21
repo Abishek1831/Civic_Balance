@@ -167,6 +167,22 @@ export interface ScoreCard {
   components: ScoreComponent[];
 }
 
+export type LeaderboardSortKey = "score" | "cost" | "support";
+
+export interface LeaderboardEntry {
+  planId: string;
+  wardId: string;
+  title: string;
+  authorName: string;
+  budgetPool: "municipal" | "csr";
+  totalCostInr: number;
+  supportVotes: number;
+  status: PlanStatus;
+  placements: PlanPlacement[];
+  scoreCard: ScoreCard;
+  indicators: SimResult["indicators"];
+}
+
 export interface ApiErrorPayload {
   code: string;
   message: string;

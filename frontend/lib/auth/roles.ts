@@ -22,16 +22,19 @@ export interface NavItem {
 export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   resident: [
     { href: "/resident", label: "Ward Home" },
+    { href: "/leaderboard", label: "Leaderboard" },
     { href: "/decisions", label: "Decision Log" },
   ],
   municipal: [
     { href: "/municipal", label: "Approval Console" },
+    { href: "/leaderboard", label: "Leaderboard" },
     { href: "/optimizer", label: "WARDWISE Optimizer" },
     { href: "/fairness", label: "Fairness Audit" },
     { href: "/decisions", label: "Decision Log" },
   ],
   analyst: [
     { href: "/analyst", label: "Analyst Home" },
+    { href: "/leaderboard", label: "Leaderboard" },
     { href: "/optimizer", label: "WARDWISE Optimizer" },
     { href: "/fairness", label: "Fairness Audit" },
     { href: "/decisions", label: "Decision Log" },
@@ -39,6 +42,7 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   youth_council: [
     { href: "/youth-council", label: "Council Review" },
     { href: "/resident", label: "Ward Home" },
+    { href: "/leaderboard", label: "Leaderboard" },
     { href: "/decisions", label: "Decision Log" },
   ],
 };

@@ -37,6 +37,7 @@ function formatLakhs(inr: number): string {
 export function CommunityBuilderWorkspace() {
   const searchParams = useSearchParams();
   const requestedWardId = searchParams.get("wardId") ?? "ward-01";
+  const forkPlanId = searchParams.get("forkPlanId");
 
   const [wards, setWards] = useState<WardSummary[]>([]);
   const [grid, setGrid] = useState<WardTwinGrid | null>(null);
@@ -84,14 +85,26 @@ export function CommunityBuilderWorkspace() {
   useEffect(() => {
     let active = true;
     const api = getApiClient();
-    Promise.all([api.listWards(), api.getWardTwin(requestedWardId), api.getCatalogue()])
-      .then(([wardList, twin, cat]) => {
+    Promise.all([
+      api.listWards(),
+      api.getWardTwin(requestedWardId),
+      api.getCatalogue(),
+      forkPlanId ? api.getPlanForFork(forkPlanId) : Promise.resolve(null),
+    ])
+      .then(([wardList, twin, cat, forked]) => {
         if (!active) return;
         setWards(wardList);
         setGrid(twin);
         setCatalogue(cat);
         if (cat.length > 0) {
           setSelectedToolId(cat[0].id);
+        }
+        if (forked) {
+          setPlanTitle(forked.title);
+          setBudgetPool(forked.budgetPool);
+          setHistory([forked.placements]);
+          setHistoryIndex(0);
+          setStatusMessage(`Forked "${forked.title}" into editable draft.`);
         }
       })
       .finally(() => {
@@ -100,7 +113,7 @@ export function CommunityBuilderWorkspace() {
     return () => {
       active = false;
     };
-  }, [requestedWardId]);
+  }, [requestedWardId, forkPlanId]);
 
   const ward = useMemo(
     () => wards.find((w) => w.id === requestedWardId) ?? wards[0] ?? null,
