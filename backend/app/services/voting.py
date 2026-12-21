@@ -112,8 +112,9 @@ def cast_quadratic_endorsement(
                 {"requestedVotes": votes, "perPlanVoteCap": int(vround.per_plan_vote_cap)},
             )
 
-        # Lock User row FIRST, then Plan row (deterministic order prevents deadlocks & serializes first votes)
-        db.scalar(select(User).where(User.id == user.id).with_for_update())
+        # Lock User row FIRST, then Plan row (deterministic order prevents deadlocks & serializes first votes).
+        # Select User.id (not User entity) to avoid PostgreSQL error on lazy="joined" outer join with FOR UPDATE.
+        db.scalar(select(User.id).where(User.id == user.id).with_for_update())
         plan = db.scalar(select(Plan).where(Plan.id == plan_id).with_for_update())
         if plan is None:
             raise AppError(status.HTTP_404_NOT_FOUND, "PLAN_NOT_FOUND", f"Plan '{plan_id}' was not found.")
