@@ -9,7 +9,7 @@ export default function BuilderPage() {
     <RoleGuard allowedRoles={["resident", "municipal", "youth_council"]}>
       <Suspense
         fallback={
-          <main className="min-h-screen flex items-center justify-center bg-[#132a1a] text-white">
+          <main className="min-h-screen flex items-center justify-center bg-[#f6faf7] text-[var(--foreground)]">
             <p className="text-sm">Loading Community Builder...</p>
           </main>
         }
