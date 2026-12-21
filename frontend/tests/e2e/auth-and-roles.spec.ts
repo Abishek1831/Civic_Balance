@@ -1,10 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Auth, role routing, and ward selector", () => {
-  test("redirects unauthenticated root visit to /login", async ({ page }) => {
+  test("renders landing page at / and navigates to /login for unauthenticated protected routes", async ({
+    page,
+  }) => {
     await page.goto("/");
+    await expect(page.getByRole("heading", { name: /Plan Together/i })).toBeVisible();
+    await page.getByRole("link", { name: "Try Live Demo" }).first().click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole("heading", { name: /sign in to your ward/i })).toBeVisible();
+
+    await page.goto("/resident");
+    await expect(page).toHaveURL(/\/login$/);
   });
 
   test("resident signs in, selects a ward, and is blocked from municipal/analyst routes", async ({
