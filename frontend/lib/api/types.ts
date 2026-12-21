@@ -231,6 +231,32 @@ export interface OptimizationComparisonResponse {
   scenarios: OptimizationScenarioResult[];
 }
 
+export interface FairnessWardMetric {
+  wardId: string;
+  code: string;
+  name: string;
+  needIndex: number;
+  fundedSpendInr: number;
+  needCoverageRatio: number;
+  totalPlansCount: number;
+  selectedPlansCount: number;
+  bounds: {
+    south: number;
+    north: number;
+    west: number;
+    east: number;
+  };
+}
+
+export interface FairnessAuditResponse {
+  budgetInr: number;
+  giniCoverage: number;
+  top2SpendSharePercent: number;
+  unfundedHighNeedWards: string[];
+  warnings: string[];
+  wards: FairnessWardMetric[];
+}
+
 export interface ApiErrorPayload {
   code: string;
   message: string;

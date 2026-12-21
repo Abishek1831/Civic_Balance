@@ -1,5 +1,6 @@
 import { buildSyntheticWardGrid, INTERVENTION_CATALOGUE } from "./builderFixtures";
 import { buildMockSession, DEMO_USERS, SYNTHETIC_WARDS } from "./fixtures";
+import { buildMockFairnessAudit } from "./fairnessFixtures";
 import { SYNTHETIC_LEADERBOARD } from "./leaderboardFixtures";
 import { buildMockOptimization } from "./optimizerFixtures";
 import { buildMockScoreCard, buildMockSimResult } from "./simFixtures";
@@ -9,6 +10,7 @@ import type {
   AuthSession,
   DecisionAction,
   DecisionLogEntry,
+  FairnessAuditResponse,
   InterventionCatalogueItem,
   LeaderboardEntry,
   LeaderboardSortKey,
@@ -387,6 +389,15 @@ export class CivicApiClient {
       method: "POST",
       body: JSON.stringify(request),
     });
+  }
+
+  async getFairnessAudit(budgetInr: number): Promise<FairnessAuditResponse> {
+    if (this.config.mode === "mock") {
+      return buildMockFairnessAudit(budgetInr);
+    }
+    return this.request<FairnessAuditResponse>(
+      `/api/analytics/fairness?budget_inr=${encodeURIComponent(budgetInr)}`,
+    );
   }
 }
 
