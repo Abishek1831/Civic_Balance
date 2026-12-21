@@ -1,6 +1,7 @@
 import { buildSyntheticWardGrid, INTERVENTION_CATALOGUE } from "./builderFixtures";
 import { buildMockSession, DEMO_USERS, SYNTHETIC_WARDS } from "./fixtures";
 import { SYNTHETIC_LEADERBOARD } from "./leaderboardFixtures";
+import { buildMockOptimization } from "./optimizerFixtures";
 import { buildMockScoreCard, buildMockSimResult } from "./simFixtures";
 import { validatePlanLocally } from "@/lib/builder/validation";
 import type {
@@ -12,6 +13,8 @@ import type {
   LeaderboardEntry,
   LeaderboardSortKey,
   LoginRequest,
+  OptimizationComparisonResponse,
+  OptimizationRunRequest,
   PlanInput,
   PlanRecord,
   PlanValidationResult,
@@ -372,6 +375,18 @@ export class CivicApiClient {
       return [...this.mockDecisionLog];
     }
     return this.request<DecisionLogEntry[]>("/api/decision-log");
+  }
+
+  async runOptimization(
+    request: OptimizationRunRequest,
+  ): Promise<OptimizationComparisonResponse> {
+    if (this.config.mode === "mock") {
+      return buildMockOptimization(request);
+    }
+    return this.request<OptimizationComparisonResponse>("/api/optimization/run", {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
   }
 }
 

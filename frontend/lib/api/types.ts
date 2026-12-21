@@ -197,6 +197,40 @@ export interface DecisionLogEntry {
   createdAt: string;
 }
 
+export type OptimizationScenarioKey = "A_popularity" | "B_need" | "C_balanced";
+
+export interface OptimizationRunRequest {
+  budgetInr: number;
+  minHighNeedWards: number;
+}
+
+export interface OptimizationScenarioResult {
+  key: OptimizationScenarioKey;
+  label: string;
+  objectiveSummary: string;
+  totalCostInr: number;
+  wardsCovered: number;
+  householdsHelped: number;
+  averagePlanScore: number;
+  selectedPlans: {
+    planId: string;
+    wardId: string;
+    title: string;
+    costInr: number;
+    planScore: number;
+    supportVotes: number;
+  }[];
+}
+
+export interface OptimizationComparisonResponse {
+  feasible: boolean;
+  budgetInr: number;
+  minHighNeedWards: number;
+  infeasibilityReason?: string;
+  tradeoffExplanation: string;
+  scenarios: OptimizationScenarioResult[];
+}
+
 export interface ApiErrorPayload {
   code: string;
   message: string;
