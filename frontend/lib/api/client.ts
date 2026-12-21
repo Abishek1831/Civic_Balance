@@ -6,6 +6,8 @@ import { validatePlanLocally } from "@/lib/builder/validation";
 import type {
   ApiErrorPayload,
   AuthSession,
+  DecisionAction,
+  DecisionLogEntry,
   InterventionCatalogueItem,
   LeaderboardEntry,
   LeaderboardSortKey,
@@ -57,6 +59,20 @@ function inferRoleFromEmail(email: string): UserRole {
 export class CivicApiClient {
   private readonly config: ApiClientConfig;
   private token: string | null = null;
+  private mockPlanStatuses = new Map<string, LeaderboardEntry["status"]>();
+  private mockDecisionLog: DecisionLogEntry[] = [
+    {
+      id: "dec-seed-01",
+      planId: "plan-w03-water",
+      planTitle: "Rainwater Storage & Recharge",
+      wardId: "ward-03",
+      action: "approved",
+      reason: "Addresses dry-season water shortage in Ward 03 with strong equity reach.",
+      planScore: 73.2,
+      officerName: "Commissioner R. Selvam",
+      createdAt: "2026-12-20T09:30:00.000Z",
+    },
+  ];
 
   constructor(config: ApiClientConfig = resolveApiConfig()) {
     this.config = config;
@@ -278,11 +294,16 @@ export class CivicApiClient {
       const filtered = wardId
         ? SYNTHETIC_LEADERBOARD.filter((e) => e.wardId === wardId)
         : [...SYNTHETIC_LEADERBOARD];
-      return [...filtered].sort((a, b) => {
-        if (sortBy === "cost") return a.totalCostInr - b.totalCostInr;
-        if (sortBy === "support") return b.supportVotes - a.supportVotes;
-        return b.scoreCard.totalScore - a.scoreCard.totalScore;
-      });
+      return filtered
+        .map((e) => ({
+          ...e,
+          status: this.mockPlanStatuses.get(e.planId) ?? e.status,
+        }))
+        .sort((a, b) => {
+          if (sortBy === "cost") return a.totalCostInr - b.totalCostInr;
+          if (sortBy === "support") return b.supportVotes - a.supportVotes;
+          return b.scoreCard.totalScore - a.scoreCard.totalScore;
+        });
     }
     const params = new URLSearchParams();
     if (wardId) params.set("ward_id", wardId);
@@ -302,6 +323,55 @@ export class CivicApiClient {
       };
     }
     return this.request<PlanInput>(`/api/plans/${planId}`);
+  }
+
+  async submitDecision(
+    planId: string,
+    action: DecisionAction,
+    reason: string,
+  ): Promise<DecisionLogEntry> {
+    if (!reason.trim()) {
+      throw new ApiClientError(422, {
+        code: "REASON_REQUIRED",
+        message: "A written reason is mandatory for every municipal decision.",
+      });
+    }
+
+    if (this.config.mode === "mock") {
+      if (this.token !== "mock-jwt-municipal") {
+        throw new ApiClientError(403, {
+          code: "FORBIDDEN",
+          message: "Only municipal officers can record funding decisions.",
+        });
+      }
+      const plan = SYNTHETIC_LEADERBOARD.find((e) => e.planId === planId);
+      const entry: DecisionLogEntry = {
+        id: `dec-${Date.now()}`,
+        planId,
+        planTitle: plan?.title ?? planId,
+        wardId: plan?.wardId ?? "ward-01",
+        action,
+        reason: reason.trim(),
+        planScore: plan?.scoreCard.totalScore ?? 0,
+        officerName: DEMO_USERS.municipal.name,
+        createdAt: new Date().toISOString(),
+      };
+      this.mockPlanStatuses.set(planId, action);
+      this.mockDecisionLog = [entry, ...this.mockDecisionLog];
+      return entry;
+    }
+
+    return this.request<DecisionLogEntry>("/api/decisions", {
+      method: "POST",
+      body: JSON.stringify({ planId, action, reason: reason.trim() }),
+    });
+  }
+
+  async listDecisionLog(): Promise<DecisionLogEntry[]> {
+    if (this.config.mode === "mock") {
+      return [...this.mockDecisionLog];
+    }
+    return this.request<DecisionLogEntry[]>("/api/decision-log");
   }
 }
 

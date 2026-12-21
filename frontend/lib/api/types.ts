@@ -183,6 +183,20 @@ export interface LeaderboardEntry {
   indicators: SimResult["indicators"];
 }
 
+export type DecisionAction = "approved" | "rejected" | "deferred";
+
+export interface DecisionLogEntry {
+  id: string;
+  planId: string;
+  planTitle: string;
+  wardId: string;
+  action: DecisionAction;
+  reason: string;
+  planScore: number;
+  officerName: string;
+  createdAt: string;
+}
+
 export interface ApiErrorPayload {
   code: string;
   message: string;
