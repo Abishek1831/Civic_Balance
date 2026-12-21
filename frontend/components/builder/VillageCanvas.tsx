@@ -353,7 +353,7 @@ export function VillageCanvas({
     <div
       ref={hostRef}
       data-testid="village-canvas"
-      className="relative h-full w-full select-none overflow-hidden rounded-2xl border border-[var(--civic-slate-200)] bg-[#eef8f1] shadow-inner"
+      className="relative h-full w-full select-none overflow-hidden bg-[#eef8f1]"
     />
   );
 }

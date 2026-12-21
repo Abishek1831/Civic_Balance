@@ -248,7 +248,7 @@ export function RealWardLeafletMap({
     <div
       ref={hostRef}
       data-testid="real-ward-map"
-      className="relative h-full w-full overflow-hidden rounded-2xl border-2 border-[#2d5a36] bg-slate-900"
+      className="relative h-full w-full overflow-hidden bg-slate-100"
     />
   );
 }
