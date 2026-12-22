@@ -1,0 +1,232 @@
+# CIVIC-BALANCE · WARDWISE Intervention Catalogue (Synthetic / Policy Reference)
+# Every cost is in INR (integer rupees). All demo data is labelled synthetic.
+version: "1.0.0"
+currency: "INR"
+synthetic: true
+
+interventions:
+  - id: storm_drain
+    name: "Storm Drain Segment"
+    name_ta: "மழைநீர் வடிகால்"
+    category: "flood"
+    cost_inr: 350000
+    build_time_days: 28
+    builders_required: 2
+    effect_radius_m: 60
+    capacity_value: 45.0 # mm/hr drainage capacity per segment
+    capacity_unit: "mm_hr"
+    maintenance_annual_inr: 18000
+    eligible_pools: ["municipal", "csr"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 12.0
+      forbidden_land_use: ["building", "water_body"]
+      min_distance_m:
+        waste_point: 10
+      requires_dependency: null
+    description: "Concrete roadside stormwater channel removing runoff from flood-prone tiles."
+
+  - id: rainwater_tank
+    name: "Rainwater Harvesting Tank"
+    name_ta: "மழைநீர் சேகரிப்பு தொட்டி"
+    category: "water"
+    cost_inr: 220000
+    build_time_days: 18
+    builders_required: 1
+    effect_radius_m: 50
+    capacity_value: 25000.0 # liters storage
+    capacity_unit: "liters"
+    maintenance_annual_inr: 10000
+    eligible_pools: ["municipal", "csr"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 8.0
+      forbidden_land_use: ["road", "building", "water_body"]
+      min_distance_m: {}
+      requires_dependency: null
+    description: "Community tank storing roof and surface runoff for dry-spell resilience."
+
+  - id: percolation_pit
+    name: "Groundwater Percolation Pit"
+    name_ta: "நிலத்தடி நீர் உறிஞ்சு குழி"
+    category: "water"
+    cost_inr: 90000
+    build_time_days: 10
+    builders_required: 1
+    effect_radius_m: 40
+    capacity_value: 8000.0 # liters/day recharge
+    capacity_unit: "liters_day"
+    maintenance_annual_inr: 5000
+    eligible_pools: ["municipal", "csr"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 10.0
+      forbidden_land_use: ["road", "building", "water_body"]
+      min_distance_m:
+        toilet_block: 15
+      requires_dependency: null
+    description: "Recharge pit reducing surface ponding and replenishing local groundwater."
+
+  - id: bio_swale
+    name: "Bio-Swale Channel"
+    name_ta: "இயற்கை மழைநீர் கால்வாய்"
+    category: "flood"
+    cost_inr: 180000
+    build_time_days: 16
+    builders_required: 1
+    effect_radius_m: 45
+    capacity_value: 25.0 # mm/hr infiltration + attenuation
+    capacity_unit: "mm_hr"
+    maintenance_annual_inr: 12000
+    eligible_pools: ["municipal", "csr"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 10.0
+      forbidden_land_use: ["road", "building", "water_body"]
+      min_distance_m: {}
+      requires_dependency: null
+    description: "Vegetated shallow channel that slows, filters, and absorbs stormwater."
+
+  - id: tree_cluster
+    name: "Native Tree Cluster / Pocket Park"
+    name_ta: "மரக்கூட்டம் / சிறிய பூங்கா"
+    category: "green_heat"
+    cost_inr: 150000
+    build_time_days: 14
+    builders_required: 1
+    effect_radius_m: 55
+    capacity_value: 18.0 # % canopy addition inside radius
+    capacity_unit: "canopy_pct"
+    maintenance_annual_inr: 14000
+    eligible_pools: ["municipal", "csr"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 15.0
+      forbidden_land_use: ["road", "building", "water_body"]
+      min_distance_m: {}
+      requires_dependency: null
+    description: "Shade canopy cluster lowering urban heat exposure and boosting infiltration."
+
+  - id: waste_point
+    name: "Waste Collection Point"
+    name_ta: "குப்பை சேகரிப்பு மையம்"
+    category: "waste"
+    cost_inr: 120000
+    build_time_days: 12
+    builders_required: 1
+    effect_radius_m: 80
+    capacity_value: 120.0 # households served
+    capacity_unit: "households"
+    maintenance_annual_inr: 16000
+    eligible_pools: ["municipal"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 8.0
+      forbidden_land_use: ["building", "water_body"]
+      min_distance_m:
+        water_body: 20
+      requires_dependency: null
+    description: "Covered segregated waste drop-off point within walking distance."
+
+  - id: composting_unit
+    name: "Micro Composting Unit"
+    name_ta: "உரம் தயாரிப்பு மையம்"
+    category: "waste"
+    cost_inr: 200000
+    build_time_days: 20
+    builders_required: 1
+    effect_radius_m: 100
+    capacity_value: 1.5 # tonnes/week diverted
+    capacity_unit: "tonnes_week"
+    maintenance_annual_inr: 22000
+    eligible_pools: ["municipal", "csr"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 6.0
+      forbidden_land_use: ["road", "building", "water_body"]
+      min_distance_m:
+        water_body: 25
+      requires_dependency: "waste_point"
+    description: "Organic waste composting bay turning household wet waste into soil amendment."
+
+  - id: streetlight
+    name: "LED Solar Streetlight"
+    name_ta: "சூரிய மின்சக்தி தெருவிளக்கு"
+    category: "lighting"
+    cost_inr: 45000
+    build_time_days: 4
+    builders_required: 1
+    effect_radius_m: 35
+    capacity_value: 35.0 # lamp coverage radius in meters
+    capacity_unit: "meters"
+    maintenance_annual_inr: 3000
+    eligible_pools: ["municipal", "csr"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 20.0
+      forbidden_land_use: ["building", "water_body"]
+      min_distance_m: {}
+      requires_dependency: null
+    description: "Energy-efficient LED lamp improving evening safety along dark roads."
+
+  - id: footpath
+    name: "Accessible Footpath Segment"
+    name_ta: "நடைபாதை"
+    category: "access"
+    cost_inr: 160000
+    build_time_days: 15
+    builders_required: 1
+    effect_radius_m: 50
+    capacity_value: 100.0 # meters accessible walkway
+    capacity_unit: "meters"
+    maintenance_annual_inr: 8000
+    eligible_pools: ["municipal"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 10.0
+      forbidden_land_use: ["building", "water_body"]
+      min_distance_m: {}
+      requires_dependency: null
+    description: "Level pedestrian walkway connecting households to transit, water, and services."
+
+  - id: road_repair
+    name: "Road Resurfacing / Repair"
+    name_ta: "சாலை சீரமைப்பு"
+    category: "access"
+    cost_inr: 450000
+    build_time_days: 30
+    builders_required: 2
+    effect_radius_m: 60
+    capacity_value: 80.0 # road quality index boost
+    capacity_unit: "index"
+    maintenance_annual_inr: 25000
+    eligible_pools: ["municipal"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 12.0
+      forbidden_land_use: ["building", "water_body"]
+      min_distance_m: {}
+      requires_dependency: null
+    description: "Pothole patching and surfacing for better mobility and emergency access."
+
+  - id: toilet_block
+    name: "Public Toilet Block"
+    name_ta: "பொது கழிப்பிட வளாகம்"
+    category: "access"
+    cost_inr: 380000
+    build_time_days: 35
+    builders_required: 2
+    effect_radius_m: 90
+    capacity_value: 200.0 # households served
+    capacity_unit: "households"
+    maintenance_annual_inr: 36000
+    eligible_pools: ["municipal"]
+    placement_rules:
+      public_land_only: true
+      max_slope_pct: 6.0
+      forbidden_land_use: ["road", "building", "water_body"]
+      min_distance_m:
+        percolation_pit: 15
+        water_body: 20
+      requires_dependency: null
+    description: "Clean, well-lit public sanitation facility for underserved clusters."

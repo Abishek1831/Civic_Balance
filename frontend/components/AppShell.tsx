@@ -27,6 +27,9 @@ export function AppShell({
   const router = useRouter();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [bellOpen, setBellOpen] = useState(false);
+useEffect(() => {
+  document.documentElement.lang = lang === "ta" ? "ta" : "en";
+}, [lang]);
 
   useEffect(() => {
     if (!user) return;
