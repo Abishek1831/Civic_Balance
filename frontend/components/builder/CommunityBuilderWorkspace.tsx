@@ -541,6 +541,37 @@ export function CommunityBuilderWorkspace() {
           </div>
         )}
 
+        {/* Bottom-Left Ward Stats Strip */}
+        <div
+          data-testid="ward-stats-bar"
+          className="hidden sm:flex absolute bottom-4 left-5 z-[500] flex-wrap items-center gap-3 rounded-2xl border border-[var(--civic-slate-200)] bg-white/90 px-3.5 py-2 text-[11px] shadow-md backdrop-blur-md"
+        >
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              grid.isSynthetic
+                ? "bg-slate-100 text-slate-600"
+                : "bg-emerald-100 text-emerald-800"
+            }`}
+          >
+            {grid.isSynthetic ? "Synthetic" : "Real GIS"}
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            Pop <strong className="text-[var(--foreground)]">{ward.population.toLocaleString()}</strong>
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            HH <strong className="text-[var(--foreground)]">{ward.households.toLocaleString()}</strong>
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            Budget <strong className="text-[var(--civic-green-700)]">{formatLakhs(ward.municipalBudgetInr)}</strong>
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            CSR <strong className="text-[var(--foreground)]">{formatLakhs(ward.csrPoolInr)}</strong>
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            Need <strong className="text-rose-700">{Math.round(ward.needIndex * 100)}%</strong>
+          </span>
+        </div>
+
         {/* Bottom-Center Floating Action / Validity Pill (Neal.fun style) */}
         {hoverValidation && activeTool && (
           <div

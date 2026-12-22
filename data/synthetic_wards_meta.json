@@ -121,14 +121,14 @@
       "primary_issue": "underserved",
       "is_high_need": true,
       "need_index": 0.94,
-      "population": 4500,
-      "households": 1125,
-      "baseline_flooded_hh": 150,
-      "baseline_water_shortage_days": 12,
-      "baseline_waste_coverage_pct": 41.0,
-      "baseline_canopy_pct": 8.0,
-      "baseline_lighting_pct": 38.0,
-      "baseline_access_pct": 44.0,
+      "population": 38400,
+      "households": 9600,
+      "baseline_flooded_hh": 420,
+      "baseline_water_shortage_days": 9,
+      "baseline_waste_coverage_pct": 68.0,
+      "baseline_canopy_pct": 18.5,
+      "baseline_lighting_pct": 74.0,
+      "baseline_access_pct": 72.0,
       "ward_budget_inr": 900000,
       "csr_pool_inr": 250000,
       "design_rainfall_mm_hr": 70.0,
@@ -139,7 +139,7 @@
         80.243823,
         13.012229
       ],
-      "source": "OpenStreetMap Nominatim (Relation 7879911 · GCC Zone 13 Adyar, Ward 174)"
+      "source": "OpenStreetMap Relation 7879911 + Open-Meteo Copernicus DEM + GCC Zone 13 (Adyar) Census estimate"
     }
   ]
 }
