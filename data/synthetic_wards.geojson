@@ -1,0 +1,282 @@
+{
+  "type": "FeatureCollection",
+  "name": "civic_balance_synthetic_wards",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "ward-01",
+      "properties": {
+        "id": "ward-01",
+        "code": "W01",
+        "name": "Ward 01 \u00b7 Lowland Basin",
+        "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 01 \u00b7 \u0ba4\u0bbe\u0bb4\u0bcd\u0bb5\u0bbe\u0ba9 \u0baa\u0b95\u0bc1\u0ba4\u0bbf",
+        "primary_issue": "flooding",
+        "is_high_need": true,
+        "need_index": 0.9,
+        "population": 4200,
+        "households": 1050,
+        "baseline_flooded_hh": 195,
+        "baseline_water_shortage_days": 9,
+        "baseline_waste_coverage_pct": 62.0,
+        "baseline_canopy_pct": 11.0,
+        "baseline_lighting_pct": 54.0,
+        "baseline_access_pct": 68.0,
+        "ward_budget_inr": 1200000,
+        "csr_pool_inr": 350000,
+        "design_rainfall_mm_hr": 75.0,
+        "synthetic": true
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                80.22,
+                13.04
+              ],
+              [
+                80.228,
+                13.04
+              ],
+              [
+                80.228,
+                13.046
+              ],
+              [
+                80.22,
+                13.046
+              ],
+              [
+                80.22,
+                13.04
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ward-02",
+      "properties": {
+        "id": "ward-02",
+        "code": "W02",
+        "name": "Ward 02 \u00b7 Heat Corridor",
+        "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 02 \u00b7 \u0bb5\u0bc6\u0baa\u0bcd\u0baa \u0baa\u0b95\u0bc1\u0ba4\u0bbf",
+        "primary_issue": "low_green_cover",
+        "is_high_need": false,
+        "need_index": 0.58,
+        "population": 3600,
+        "households": 900,
+        "baseline_flooded_hh": 42,
+        "baseline_water_shortage_days": 7,
+        "baseline_waste_coverage_pct": 74.0,
+        "baseline_canopy_pct": 6.5,
+        "baseline_lighting_pct": 71.0,
+        "baseline_access_pct": 76.0,
+        "ward_budget_inr": 1000000,
+        "csr_pool_inr": 300000,
+        "design_rainfall_mm_hr": 55.0,
+        "synthetic": true
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                80.228,
+                13.04
+              ],
+              [
+                80.23599999999999,
+                13.04
+              ],
+              [
+                80.23599999999999,
+                13.046
+              ],
+              [
+                80.228,
+                13.046
+              ],
+              [
+                80.228,
+                13.04
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ward-03",
+      "properties": {
+        "id": "ward-03",
+        "code": "W03",
+        "name": "Ward 03 \u00b7 Dry Terrace",
+        "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 03 \u00b7 \u0bb5\u0bb1\u0ba3\u0bcd\u0b9f \u0baa\u0b95\u0bc1\u0ba4\u0bbf",
+        "primary_issue": "water_scarcity",
+        "is_high_need": true,
+        "need_index": 0.84,
+        "population": 3900,
+        "households": 975,
+        "baseline_flooded_hh": 28,
+        "baseline_water_shortage_days": 14,
+        "baseline_waste_coverage_pct": 66.0,
+        "baseline_canopy_pct": 12.5,
+        "baseline_lighting_pct": 60.0,
+        "baseline_access_pct": 64.0,
+        "ward_budget_inr": 1000000,
+        "csr_pool_inr": 350000,
+        "design_rainfall_mm_hr": 50.0,
+        "synthetic": true
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                80.236,
+                13.04
+              ],
+              [
+                80.244,
+                13.04
+              ],
+              [
+                80.244,
+                13.046
+              ],
+              [
+                80.236,
+                13.046
+              ],
+              [
+                80.236,
+                13.04
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ward-04",
+      "properties": {
+        "id": "ward-04",
+        "code": "W04",
+        "name": "Ward 04 \u00b7 Market Spine",
+        "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 04 \u00b7 \u0b9a\u0ba8\u0bcd\u0ba4\u0bc8 \u0bb5\u0bc0\u0ba4\u0bbf",
+        "primary_issue": "road_preference",
+        "is_high_need": false,
+        "need_index": 0.38,
+        "population": 5100,
+        "households": 1275,
+        "baseline_flooded_hh": 30,
+        "baseline_water_shortage_days": 4,
+        "baseline_waste_coverage_pct": 85.0,
+        "baseline_canopy_pct": 19.0,
+        "baseline_lighting_pct": 82.0,
+        "baseline_access_pct": 88.0,
+        "ward_budget_inr": 900000,
+        "csr_pool_inr": 250000,
+        "design_rainfall_mm_hr": 55.0,
+        "synthetic": true
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                80.22,
+                13.046
+              ],
+              [
+                80.228,
+                13.046
+              ],
+              [
+                80.228,
+                13.052
+              ],
+              [
+                80.22,
+                13.052
+              ],
+              [
+                80.22,
+                13.046
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ward-05",
+      "properties": {
+        "id": "ward-05",
+        "code": "W05",
+        "name": "Ward 05 \u00b7 East Settlement",
+        "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 05 \u00b7 \u0b95\u0bbf\u0bb4\u0b95\u0bcd\u0b95\u0bc1 \u0b95\u0bc1\u0b9f\u0bbf\u0baf\u0bbf\u0bb0\u0bc1\u0baa\u0bcd\u0baa\u0bc1",
+        "primary_issue": "underserved",
+        "is_high_need": true,
+        "need_index": 0.94,
+        "population": 4500,
+        "households": 1125,
+        "baseline_flooded_hh": 150,
+        "baseline_water_shortage_days": 12,
+        "baseline_waste_coverage_pct": 41.0,
+        "baseline_canopy_pct": 8.0,
+        "baseline_lighting_pct": 38.0,
+        "baseline_access_pct": 44.0,
+        "ward_budget_inr": 900000,
+        "csr_pool_inr": 250000,
+        "design_rainfall_mm_hr": 70.0,
+        "synthetic": true
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                80.228,
+                13.046
+              ],
+              [
+                80.23599999999999,
+                13.046
+              ],
+              [
+                80.23599999999999,
+                13.052
+              ],
+              [
+                80.228,
+                13.052
+              ],
+              [
+                80.228,
+                13.046
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
