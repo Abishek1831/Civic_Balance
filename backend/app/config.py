@@ -14,7 +14,7 @@ STORAGE_MODE = os.getenv("STORAGE_MODE", "memory")
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://civic:civic_dev_password@localhost:5432/civic_balance")
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-only-replace-with-strong-random-secret")
 JWT_EXPIRE_SECONDS = int(os.getenv("JWT_EXPIRE_MINUTES", "720")) * 60
-CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
+CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
 
 
 def load_catalogue() -> Dict[str, Any]:

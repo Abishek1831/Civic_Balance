@@ -1,15 +1,15 @@
-version: "3.9"
-
 services:
   db:
     image: postgis/postgis:16-3.4
     container_name: civic_balance_db
+    env_file:
+      - .env
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-civic}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-civic_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-civic_balance}
-    ports:
-      - "5432:5432"
+    # ports:
+    #   - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./backend/app/gis/schema_postgis.sql:/docker-entrypoint-initdb.d/01_schema_postgis.sql:ro
@@ -25,19 +25,18 @@ services:
       dockerfile: backend/Dockerfile
     container_name: civic_balance_api
     env_file:
-      - .env.example
+      - .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-civic}:${POSTGRES_PASSWORD:-civic_dev_password}@db:5432/${POSTGRES_DB:-civic_balance}
-      STORAGE_MODE: postgres
-      CORS_ORIGINS: http://localhost:3000
+      STORAGE_MODE: ${STORAGE_MODE:-postgres}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
     command: >
-      sh -c "alembic -c backend/alembic.ini upgrade head &&
-             python -m backend.app.seed &&
+      sh -c "python -m backend.app.seed &&
              uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload"
 
   frontend:
@@ -46,9 +45,11 @@ services:
     working_dir: /app
     volumes:
       - ./frontend:/app
+    env_file:
+      - .env
     environment:
-      NEXT_PUBLIC_API_MODE: live
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_API_MODE: ${NEXT_PUBLIC_API_MODE:-live}
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
     ports:
       - "3000:3000"
     depends_on:

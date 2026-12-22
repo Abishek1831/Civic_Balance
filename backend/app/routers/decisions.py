@@ -31,3 +31,10 @@ def get_decision_log() -> Dict[str, Any]:
 @router.get("/notifications")
 def get_notifications() -> Dict[str, Any]:
     return {"count": len(store.notifications), "notifications": list(reversed(store.notifications))}
+
+
+@router.post("/notifications/read-all")
+def mark_all_notifications_read() -> Dict[str, Any]:
+    for n in store.notifications:
+        n["read"] = True
+    return {"count": len(store.notifications), "notifications": list(reversed(store.notifications))}

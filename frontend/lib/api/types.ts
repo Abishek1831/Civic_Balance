@@ -37,7 +37,7 @@ export interface WardSummary {
   municipalBudgetInr: number;
   csrPoolInr: number;
   needIndex: number;
-  isSynthetic: true;
+  isSynthetic: boolean;
 }
 
 export interface WardTwinGrid {
@@ -65,7 +65,7 @@ export interface InterventionCatalogueItem {
   id: string;
   name: string;
   nameTa: string;
-  category: "flood" | "water" | "waste" | "green" | "lighting" | "access";
+  category: "flood" | "water" | "waste" | "green" | "green_heat" | "lighting" | "access";
   costInr: number;
   buildTimeDays: number;
   effectRadiusMeters: number;

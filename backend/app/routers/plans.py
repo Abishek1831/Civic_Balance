@@ -87,6 +87,28 @@ def create_plan(req: PlanCreateRequest, user: Dict[str, Any] = Depends(get_curre
     return record
 
 
+@router.post("/plans/validate")
+def validate_draft_plan(req: PlanCreateRequest) -> Dict[str, Any]:
+    if req.ward_id not in store.grids:
+        raise HTTPException(status_code=404, detail=f"Ward '{req.ward_id}' not found.")
+    grid = store.grids[req.ward_id]
+    placements = [p.model_dump() for p in req.placements]
+    validation = validate_plan_placements(grid, placements, store.catalogue_map)
+    costs = compute_plan_cost(placements, store.catalogue_map)
+    ward = store.ward_map[req.ward_id]
+    budget_limit = int(ward["csr_pool_inr"] if req.budget_pool == "csr" else ward["ward_budget_inr"])
+    gate_failures = list(validation["errors"])
+    if costs["total_cost_inr"] > budget_limit:
+        gate_failures.append(f"Cost Rs {costs['total_cost_inr']:,} exceeds Rs {budget_limit:,} budget.")
+    return {
+        "valid": validation["valid"] and costs["total_cost_inr"] <= budget_limit,
+        "total_cost_inr": costs["total_cost_inr"],
+        "budget_limit_inr": budget_limit,
+        "gate_failures": gate_failures,
+        "placement_results": validation["placement_results"],
+    }
+
+
 @router.get("/plans/{plan_id}")
 def get_plan(plan_id: str) -> Dict[str, Any]:
     if plan_id not in store.plans:
@@ -189,6 +211,21 @@ def submit_plan(plan_id: str, user: Dict[str, Any] = Depends(get_current_user)) 
     plan["status"] = "submitted"
     plan["updated_at"] = _now_iso()
     return {"id": plan_id, "status": plan["status"]}
+
+
+@router.get("/endorsements/wallet")
+def get_endorsement_wallet(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
+    anti = store.rubric["anti_gaming"]
+    total_credits = int(anti["credits_per_resident_per_round"])
+    per_plan_cap = int(anti["max_votes_per_plan"])
+    votes_by_plan = dict(store.endorsements.get(user["sub"], {}))
+    used = sum(v * v for v in votes_by_plan.values())
+    return {
+        "total_credits": total_credits,
+        "remaining_credits": max(0, total_credits - used),
+        "per_plan_vote_cap": per_plan_cap,
+        "votes_by_plan": votes_by_plan,
+    }
 
 
 @router.post("/plans/{plan_id}/endorse")

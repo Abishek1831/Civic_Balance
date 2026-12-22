@@ -72,18 +72,49 @@ export default function ResidentHomePage() {
                           : "border-[var(--civic-slate-200)] bg-white hover:bg-[var(--civic-green-50)]/50"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-[var(--civic-green-700)]">
                           {ward.code}
                         </span>
-                        <span className="rounded bg-white px-2 py-0.5 text-xs text-[var(--civic-slate-600)] border border-[var(--civic-slate-200)]">
-                          Need {Math.round(ward.needIndex * 100)}%
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                              ward.isSynthetic
+                                ? "bg-slate-100 text-slate-600"
+                                : "bg-emerald-100 text-emerald-800"
+                            }`}
+                          >
+                            {ward.isSynthetic ? "Synthetic" : "Real GIS"}
+                          </span>
+                          <span className="rounded bg-white px-2 py-0.5 text-xs text-[var(--civic-slate-600)] border border-[var(--civic-slate-200)]">
+                            Need {Math.round(ward.needIndex * 100)}%
+                          </span>
+                        </div>
                       </div>
                       <p className="mt-1 font-semibold text-[var(--foreground)]">{ward.name}</p>
                       <p className="mt-1 text-xs text-[var(--civic-slate-600)]">
                         {ward.primaryIssue}
                       </p>
+                      <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[var(--civic-slate-200)]/70 pt-2.5 text-[11px]">
+                        <div>
+                          <span className="block text-[var(--civic-slate-500)]">Population</span>
+                          <span className="font-semibold text-[var(--foreground)]">
+                            {ward.population.toLocaleString()}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[var(--civic-slate-500)]">Households</span>
+                          <span className="font-semibold text-[var(--foreground)]">
+                            {ward.households.toLocaleString()}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[var(--civic-slate-500)]">Budget</span>
+                          <span className="font-semibold text-[var(--foreground)]">
+                            {formatLakhs(ward.municipalBudgetInr)}
+                          </span>
+                        </div>
+                      </div>
                     </button>
                   );
                 })}
@@ -92,8 +123,16 @@ export default function ResidentHomePage() {
 
             {selectedWard && (
               <aside className="rounded-xl border border-[var(--civic-slate-200)] bg-white p-5 h-fit">
-                <span className="rounded-full bg-[var(--civic-green-100)] px-2.5 py-0.5 text-xs font-medium text-[var(--civic-green-800)]">
-                  Selected Ward · Synthetic
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                    selectedWard.isSynthetic
+                      ? "bg-[var(--civic-green-100)] text-[var(--civic-green-800)]"
+                      : "bg-emerald-100 text-emerald-800"
+                  }`}
+                >
+                  {selectedWard.isSynthetic
+                    ? "Selected Ward · Synthetic"
+                    : "Selected Ward · Real GIS (GCC)"}
                 </span>
                 <h2 className="mt-3 text-lg font-bold text-[var(--foreground)]">
                   {selectedWard.name}
@@ -104,8 +143,16 @@ export default function ResidentHomePage() {
 
                 <dl className="mt-4 space-y-2 border-t border-[var(--civic-slate-200)] pt-4 text-sm">
                   <div className="flex justify-between">
+                    <dt className="text-[var(--civic-slate-600)]">Population</dt>
+                    <dd className="font-medium">{selectedWard.population.toLocaleString()}</dd>
+                  </div>
+                  <div className="flex justify-between">
                     <dt className="text-[var(--civic-slate-600)]">Households</dt>
                     <dd className="font-medium">{selectedWard.households.toLocaleString()}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-[var(--civic-slate-600)]">Need Index</dt>
+                    <dd className="font-medium">{Math.round(selectedWard.needIndex * 100)}%</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-[var(--civic-slate-600)]">Municipal Budget</dt>

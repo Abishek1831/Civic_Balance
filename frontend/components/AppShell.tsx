@@ -59,7 +59,7 @@ useEffect(() => {
             >
               CIVIC-BALANCE
             </Link>
-            <span className="rounded-full bg-[var(--civic-green-100)] px-2.5 py-0.5 text-xs font-medium text-[var(--civic-green-800)]">
+            <span className="hidden sm:inline-block rounded-full bg-[var(--civic-green-100)] px-2.5 py-0.5 text-xs font-medium text-[var(--civic-green-800)]">
               WARDWISE · Synthetic Demo
             </span>
           </div>
@@ -106,7 +106,7 @@ useEffect(() => {
                 <div
                   role="region"
                   aria-label="Notifications"
-                  className="civic-dialog-enter absolute right-0 top-11 z-50 w-80 rounded-xl border border-[var(--civic-slate-200)] bg-white p-3 shadow-xl"
+                  className="civic-dialog-enter absolute right-0 top-11 z-50 w-[calc(100vw-2rem)] max-w-xs rounded-xl border border-[var(--civic-slate-200)] bg-white p-3 shadow-xl sm:w-80"
                 >
                   <div className="flex items-center justify-between border-b border-[var(--civic-slate-200)] pb-2">
                     <span className="text-xs font-bold text-[var(--foreground)]">
@@ -138,9 +138,9 @@ useEffect(() => {
                 </div>
               )}
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <Blobatar name={user.email || user.name} animate="hover" size={32} />
-                <div className="text-right">
+                <div className="hidden text-right sm:block">
                   <p className="text-sm font-medium text-[var(--foreground)]">{user.name}</p>
                   <p className="text-xs text-[var(--civic-slate-600)]">{ROLE_LABELS[user.role]}</p>
                 </div>

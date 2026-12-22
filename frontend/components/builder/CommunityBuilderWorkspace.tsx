@@ -39,11 +39,12 @@ import type {
 import { validatePlanLocally, validateTilePlacement } from "@/lib/builder/validation";
 import { useI18n } from "@/lib/i18n/I18nContext";
 
-const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], LucideIcon> = {
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
   flood: Waves,
   water: Droplets,
   waste: Recycle,
   green: Trees,
+  green_heat: Trees,
   lighting: Lightbulb,
   access: Route,
 };
@@ -51,8 +52,11 @@ const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], LucideIcon> 
 const MAX_BUILDERS = 3;
 const SIMPLE_MODE_IDS = new Set([
   "storm-drain",
+  "storm_drain",
   "rainwater-tank",
+  "rainwater_tank",
   "tree-cluster",
+  "tree_cluster",
   "streetlight",
 ]);
 
@@ -410,7 +414,7 @@ export function CommunityBuilderWorkspace() {
         )}
 
         {/* Top-left Floating Brand & Ward Pill */}
-        <div className="absolute left-5 top-5 z-[500] flex items-center gap-2.5 rounded-full border border-[var(--civic-slate-200)] bg-white/90 px-4 py-2 shadow-md backdrop-blur-md">
+        <div className="absolute left-3 top-3 z-[500] flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full border border-[var(--civic-slate-200)] bg-white/90 px-3 py-1.5 shadow-md backdrop-blur-md sm:left-5 sm:top-5 sm:gap-2.5 sm:px-4 sm:py-2">
           <Link
             href="/resident"
             className="inline-flex items-center gap-1 text-xs font-bold text-[var(--civic-green-700)] hover:underline"
@@ -426,12 +430,12 @@ export function CommunityBuilderWorkspace() {
             aria-label="Plan title"
             value={planTitle}
             onChange={(e) => setPlanTitle(e.target.value)}
-            className="w-40 bg-transparent text-xs font-semibold text-[var(--foreground)] focus:outline-none"
+            className="w-28 bg-transparent text-xs font-semibold text-[var(--foreground)] focus:outline-none sm:w-40"
           />
         </div>
 
         {/* Floating Map View & Layer Controls (Top-left below brand pill) */}
-        <aside className="absolute left-5 top-18 z-[500] flex flex-col gap-2 rounded-2xl border border-[var(--civic-slate-200)] bg-white/90 p-3 shadow-md backdrop-blur-md">
+        <aside className="absolute left-3 top-16 z-[500] flex flex-col gap-1.5 rounded-2xl border border-[var(--civic-slate-200)] bg-white/90 p-2.5 shadow-md backdrop-blur-md sm:left-5 sm:top-18 sm:gap-2 sm:p-3">
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--civic-green-50)] p-1">
             <button
               type="button"
@@ -489,13 +493,13 @@ export function CommunityBuilderWorkspace() {
 
         {/* Selected Placement Inspector (Floating Top-Right of Map) */}
         {selectedPlacement && selectedPlacementItem && (
-          <div className="absolute right-5 top-5 z-[500] w-60 rounded-2xl border border-[var(--civic-green-600)] bg-white/95 p-3.5 shadow-lg backdrop-blur-md">
+          <div className="absolute right-3 top-16 z-[500] w-52 rounded-2xl border border-[var(--civic-green-600)] bg-white/95 p-3 shadow-lg backdrop-blur-md sm:right-5 sm:top-5 sm:w-60 sm:p-3.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--civic-green-700)]">
               Selected Structure
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[var(--foreground)]">
               {(() => {
-                const Icon = CATEGORY_ICONS[selectedPlacementItem.category];
+                const Icon = CATEGORY_ICONS[selectedPlacementItem.category] ?? Route;
                 return <Icon className="h-4 w-4 text-[var(--civic-green-700)]" aria-hidden="true" />;
               })()}
               <span>{selectedPlacementItem.name}</span>
@@ -537,11 +541,42 @@ export function CommunityBuilderWorkspace() {
           </div>
         )}
 
+        {/* Bottom-Left Ward Stats Strip */}
+        <div
+          data-testid="ward-stats-bar"
+          className="hidden sm:flex absolute bottom-4 left-5 z-[500] flex-wrap items-center gap-3 rounded-2xl border border-[var(--civic-slate-200)] bg-white/90 px-3.5 py-2 text-[11px] shadow-md backdrop-blur-md"
+        >
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              grid.isSynthetic
+                ? "bg-slate-100 text-slate-600"
+                : "bg-emerald-100 text-emerald-800"
+            }`}
+          >
+            {grid.isSynthetic ? "Synthetic" : "Real GIS"}
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            Pop <strong className="text-[var(--foreground)]">{ward.population.toLocaleString()}</strong>
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            HH <strong className="text-[var(--foreground)]">{ward.households.toLocaleString()}</strong>
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            Budget <strong className="text-[var(--civic-green-700)]">{formatLakhs(ward.municipalBudgetInr)}</strong>
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            CSR <strong className="text-[var(--foreground)]">{formatLakhs(ward.csrPoolInr)}</strong>
+          </span>
+          <span className="text-[var(--civic-slate-600)]">
+            Need <strong className="text-rose-700">{Math.round(ward.needIndex * 100)}%</strong>
+          </span>
+        </div>
+
         {/* Bottom-Center Floating Action / Validity Pill (Neal.fun style) */}
         {hoverValidation && activeTool && (
           <div
             data-testid="placement-validity"
-            className={`civic-dialog-enter absolute bottom-6 left-1/2 z-[500] -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-semibold tracking-wide shadow-lg backdrop-blur-md transition-colors duration-150 ${
+            className={`civic-dialog-enter absolute bottom-14 left-1/2 z-[500] -translate-x-1/2 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold tracking-wide shadow-lg backdrop-blur-md transition-colors duration-150 sm:bottom-6 sm:px-5 sm:py-2 sm:text-xs ${
               hoverValidation.valid
                 ? "border-emerald-400 bg-white/95 text-emerald-900"
                 : "border-red-400 bg-white/95 text-red-800"
@@ -715,7 +750,7 @@ export function CommunityBuilderWorkspace() {
           className="mt-2 w-full rounded-lg border border-[var(--civic-slate-200)] bg-[var(--civic-green-50)]/40 px-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--civic-slate-600)] focus:border-[var(--civic-green-600)] focus:outline-none"
         />
 
-        <div className="mt-2.5 flex-1 space-y-1.5 overflow-y-auto pr-1">
+        <div className="mt-2.5 flex-1 min-h-0 space-y-1.5 overflow-y-auto pr-1">
           {filteredCatalogue.length === 0 ? (
             <p className="text-xs text-[var(--civic-slate-600)]">
               No facilities match &ldquo;{facilityQuery}&rdquo;.
@@ -741,7 +776,7 @@ export function CommunityBuilderWorkspace() {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       {(() => {
-                        const Icon = CATEGORY_ICONS[item.category];
+                        const Icon = CATEGORY_ICONS[item.category] ?? Route;
                         return (
                           <Icon
                             className="h-4 w-4 shrink-0 text-[var(--civic-green-700)]"
