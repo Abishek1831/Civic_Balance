@@ -229,11 +229,11 @@ export function buildSyntheticWardGrid(wardId: string): WardTwinGrid {
   }
 
   const wardOffsets: Record<string, [number, number]> = {
-    "ward-01": [13.0827, 80.2707],
-    "ward-02": [13.0765, 80.2615],
-    "ward-03": [13.089, 80.258],
-    "ward-04": [13.079, 80.279],
-    "ward-05": [13.071, 80.274],
+    "ward-01": [13.043, 80.224],
+    "ward-02": [13.043, 80.232],
+    "ward-03": [13.043, 80.24],
+    "ward-04": [13.049, 80.224],
+    "ward-05": [12.9974, 80.2254],
   };
   const [baseLat, baseLng] = wardOffsets[wardId] ?? [13.0827, 80.2707];
   const latSpan = height * 0.00018;

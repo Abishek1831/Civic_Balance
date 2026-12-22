@@ -835,7 +835,11 @@ export class CivicApiClient {
       giniCoverage: Number(raw.gini_coverage ?? 0),
       top2SpendSharePercent: Number(raw.top2_spend_share ?? 0),
       unfundedHighNeedWards: Array.isArray(raw.unfunded_high_need_wards) ? raw.unfunded_high_need_wards : [],
-      warnings: Array.isArray(raw.warnings) ? raw.warnings : [],
+      warnings: Array.isArray(raw.warnings)
+        ? raw.warnings.map((w) =>
+            typeof w === "string" ? w : String((w as AnyRecord)?.message ?? ""),
+          )
+        : [],
       wards: ((raw.wards ?? []) as AnyRecord[]).map((w) => {
         const wid = String(w.ward_id);
         const b = wardBounds.get(wid) ?? [80.22, 13.04, 80.25, 13.07];

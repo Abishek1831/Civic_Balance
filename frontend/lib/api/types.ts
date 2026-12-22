@@ -37,7 +37,7 @@ export interface WardSummary {
   municipalBudgetInr: number;
   csrPoolInr: number;
   needIndex: number;
-  isSynthetic: true;
+  isSynthetic: boolean;
 }
 
 export interface WardTwinGrid {

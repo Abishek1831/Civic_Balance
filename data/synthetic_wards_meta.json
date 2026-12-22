@@ -1,6 +1,6 @@
 {
   "synthetic": true,
-  "label": "SYNTHETIC DEMO MUNICIPALITY \u2014 NOT REAL CENSUS OR GIS DATA",
+  "label": "SYNTHETIC DEMO MUNICIPALITY — NOT REAL CENSUS OR GIS DATA",
   "city_total_budget_inr": 5000000,
   "city_csr_climate_pool_inr": 1500000,
   "crs": "EPSG:4326",
@@ -8,8 +8,8 @@
     {
       "id": "ward-01",
       "code": "W01",
-      "name": "Ward 01 \u00b7 Lowland Basin",
-      "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 01 \u00b7 \u0ba4\u0bbe\u0bb4\u0bcd\u0bb5\u0bbe\u0ba9 \u0baa\u0b95\u0bc1\u0ba4\u0bbf",
+      "name": "Ward 01 · Lowland Basin",
+      "name_ta": "வார்டு 01 · தாழ்வான பகுதி",
       "primary_issue": "flooding",
       "is_high_need": true,
       "need_index": 0.9,
@@ -35,8 +35,8 @@
     {
       "id": "ward-02",
       "code": "W02",
-      "name": "Ward 02 \u00b7 Heat Corridor",
-      "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 02 \u00b7 \u0bb5\u0bc6\u0baa\u0bcd\u0baa \u0baa\u0b95\u0bc1\u0ba4\u0bbf",
+      "name": "Ward 02 · Heat Corridor",
+      "name_ta": "வார்டு 02 · வெப்ப பகுதி",
       "primary_issue": "low_green_cover",
       "is_high_need": false,
       "need_index": 0.58,
@@ -62,8 +62,8 @@
     {
       "id": "ward-03",
       "code": "W03",
-      "name": "Ward 03 \u00b7 Dry Terrace",
-      "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 03 \u00b7 \u0bb5\u0bb1\u0ba3\u0bcd\u0b9f \u0baa\u0b95\u0bc1\u0ba4\u0bbf",
+      "name": "Ward 03 · Dry Terrace",
+      "name_ta": "வார்டு 03 · வறண்ட பகுதி",
       "primary_issue": "water_scarcity",
       "is_high_need": true,
       "need_index": 0.84,
@@ -89,8 +89,8 @@
     {
       "id": "ward-04",
       "code": "W04",
-      "name": "Ward 04 \u00b7 Market Spine",
-      "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 04 \u00b7 \u0b9a\u0ba8\u0bcd\u0ba4\u0bc8 \u0bb5\u0bc0\u0ba4\u0bbf",
+      "name": "Ward 04 · Market Spine",
+      "name_ta": "வார்டு 04 · சந்தை வீதி",
       "primary_issue": "road_preference",
       "is_high_need": false,
       "need_index": 0.38,
@@ -115,9 +115,9 @@
     },
     {
       "id": "ward-05",
-      "code": "W05",
-      "name": "Ward 05 \u00b7 East Settlement",
-      "name_ta": "\u0bb5\u0bbe\u0bb0\u0bcd\u0b9f\u0bc1 05 \u00b7 \u0b95\u0bbf\u0bb4\u0b95\u0bcd\u0b95\u0bc1 \u0b95\u0bc1\u0b9f\u0bbf\u0baf\u0bbf\u0bb0\u0bc1\u0baa\u0bcd\u0baa\u0bc1",
+      "code": "W174",
+      "name": "Ward 174 · Adyar–Guindy (Chennai)",
+      "name_ta": "வார்டு 174 · அடையாறு–கிண்டி (சென்னை)",
       "primary_issue": "underserved",
       "is_high_need": true,
       "need_index": 0.94,
@@ -132,13 +132,14 @@
       "ward_budget_inr": 900000,
       "csr_pool_inr": 250000,
       "design_rainfall_mm_hr": 70.0,
-      "synthetic": true,
+      "synthetic": false,
       "bounds": [
-        80.228,
-        13.046,
-        80.23599999999999,
-        13.052
-      ]
+        80.20708,
+        12.98265,
+        80.243823,
+        13.012229
+      ],
+      "source": "OpenStreetMap Nominatim (Relation 7879911 · GCC Zone 13 Adyar, Ward 174)"
     }
   ]
 }

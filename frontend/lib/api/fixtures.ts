@@ -51,15 +51,15 @@ export const SYNTHETIC_WARDS: WardSummary[] = [
   },
   {
     id: "ward-05",
-    code: "W05",
-    name: "Ward 05 · Outer Settlement",
+    code: "W174",
+    name: "Ward 174 · Adyar–Guindy (Chennai)",
     primaryIssue: "Underserved waste, lighting, and access",
-    households: 1540,
-    population: 6160,
+    households: 1125,
+    population: 4500,
     municipalBudgetInr: 900000,
-    csrPoolInr: 300000,
+    csrPoolInr: 250000,
     needIndex: 0.94,
-    isSynthetic: true,
+    isSynthetic: false,
   },
 ];
 

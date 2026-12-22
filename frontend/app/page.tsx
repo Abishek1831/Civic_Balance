@@ -178,7 +178,7 @@ export default function LandingPage() {
                   Ward 04 · Market Corridor
                 </option>
                 <option value="ward-05" className="text-slate-900">
-                  Ward 05 · Outer Settlement (Underserved)
+                  Ward 174 · Adyar–Guindy (Chennai)
                 </option>
               </select>
               <button

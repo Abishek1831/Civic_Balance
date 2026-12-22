@@ -108,10 +108,52 @@ export function RealWardLeafletMap({
         })
         .addTo(map);
 
+      const wmsUrl = process.env.NEXT_PUBLIC_GEOSERVER_WMS_URL;
+      if (wmsUrl) {
+        leaflet.tileLayer
+          .wms(wmsUrl, {
+            layers: process.env.NEXT_PUBLIC_GEOSERVER_WMS_LAYER ?? "civic_balance:wards",
+            format: "image/png",
+            transparent: true,
+            attribution: "GeoServer WMS",
+          })
+          .addTo(map);
+      }
+
       map.fitBounds([
         [bounds.south, bounds.west],
         [bounds.north, bounds.east],
       ]);
+
+      const boundaryGroup = leaflet.layerGroup().addTo(map);
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+      if (apiBase) {
+        fetch(`${apiBase}/api/wards/geojson`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((fc) => {
+            if (cancelled || !fc?.features) return;
+            const feat = fc.features.find(
+              (f: { id?: string; properties?: { id?: string } }) =>
+                f.id === grid.wardId || f.properties?.id === grid.wardId,
+            );
+            if (feat) {
+              leaflet
+                .geoJSON(feat, {
+                  style: {
+                    color: "#059669",
+                    weight: 2.5,
+                    dashArray: "6 4",
+                    fillColor: "#10b981",
+                    fillOpacity: 0.06,
+                  },
+                })
+                .addTo(boundaryGroup);
+            }
+          })
+          .catch(() => {
+            // Offline / fixture mode: bounds rectangle still renders tiles cleanly
+          });
+      }
 
       const group = leaflet.layerGroup().addTo(map);
       mapRef.current = map;
