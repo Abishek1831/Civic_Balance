@@ -18,12 +18,14 @@ export default function LandingPage() {
   useEffect(() => {
     const el = workflowRef.current;
     if (!el) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+ if (
+  typeof window === "undefined" ||
+  !("IntersectionObserver" in window) ||
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  setWorkflowVisible(true);
+  return;
+}
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

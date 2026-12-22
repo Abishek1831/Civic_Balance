@@ -1,0 +1,52 @@
+# CIVIC-BALANCE · WARDWISE Simulation Parameters
+# Sources are published Indian municipal design norms (CPHEEO, IRC, NBC) or explicitly stated demo assumptions.
+version: "1.0.0"
+synthetic_demo_parameters: true
+
+grid:
+  tile_size_m: 10.0
+  width: 24
+  height: 16
+  crs: "EPSG:4326"
+
+flood:
+  design_rainfall_mm_hr: 65.0
+  source_rainfall: "IMD short-duration heavy rainfall benchmark (demo synthetic storm event)"
+  time_steps: 8
+  dt_minutes: 7.5
+  d8_flow_fraction: 0.45 # fraction of ponded excess routed downhill per time step
+  runoff_coefficients:
+    road: 0.85        # IRC:SP:42 asphalt surface range (0.75-0.95)
+    building: 0.90    # CPHEEO stormwater manual roof runoff (0.80-0.95)
+    open_public: 0.35 # Compacted urban open ground
+    park: 0.20        # Vegetated park / green tile
+    private: 0.55     # Mixed residential plot
+    water_body: 1.00  # Direct precipitation surface
+  source_runoff: "CPHEEO Manual on Storm Water Drainage & IRC:SP:42 (midpoint assumptions)"
+  flood_depth_threshold_mm: 50.0 # Depth above which a tile is counted as flooded
+  drain_efficiency_factor: 1.0
+
+water:
+  demand_lpcd: 135.0
+  source_demand: "CPHEEO Manual on Water Supply & Treatment urban norm (135 LPCD)"
+  dry_spell_days: 14
+  baseline_supply_fraction: 0.72 # Synthetic municipal supply vs demand ratio in dry spell
+  recharge_capture_efficiency: 0.65
+
+waste:
+  waste_kg_per_household_day: 1.8
+  source_waste: "MoHUA Swachh Bharat Urban estimate (~0.45 kg/person/day x 4 persons/household)"
+  walking_distance_m: 150.0
+
+green_heat:
+  cooling_deg_c_per_10pct_canopy: 0.6
+  source_cooling: "Stated demo assumption inspired by urban shade literature (simulated estimate)"
+  heat_exposure_threshold_canopy_pct: 15.0
+
+lighting:
+  default_lamp_radius_m: 35.0
+  source_lighting: "IS 1944 street lighting spacing midpoint assumption"
+
+access:
+  walking_distance_m: 200.0
+  source_access: "Demo urban neighborhood accessibility threshold"

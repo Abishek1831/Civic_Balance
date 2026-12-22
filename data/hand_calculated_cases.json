@@ -1,0 +1,98 @@
+[
+  {
+    "case_id": "HC-01",
+    "topic": "Worked example Plan A score",
+    "components": {
+      "impact": 82,
+      "feasibility": 74,
+      "equity": 88,
+      "environment": 55,
+      "support": 60
+    },
+    "expected_total": 76.3
+  },
+  {
+    "case_id": "HC-02",
+    "topic": "Worked example Plan B score",
+    "components": {
+      "impact": 60,
+      "feasibility": 90,
+      "equity": 50,
+      "environment": 85,
+      "support": 95
+    },
+    "expected_total": 71.5
+  },
+  {
+    "case_id": "HC-03",
+    "topic": "Zero score boundary",
+    "components": {
+      "impact": 0,
+      "feasibility": 0,
+      "equity": 0,
+      "environment": 0,
+      "support": 0
+    },
+    "expected_total": 0.0
+  },
+  {
+    "case_id": "HC-04",
+    "topic": "Perfect score boundary",
+    "components": {
+      "impact": 100,
+      "feasibility": 100,
+      "equity": 100,
+      "environment": 100,
+      "support": 100
+    },
+    "expected_total": 100.0
+  },
+  {
+    "case_id": "HC-05",
+    "topic": "Quadratic voting cost n=1",
+    "votes": 1,
+    "expected_credits": 1
+  },
+  {
+    "case_id": "HC-06",
+    "topic": "Quadratic voting cost n=3",
+    "votes": 3,
+    "expected_credits": 9
+  },
+  {
+    "case_id": "HC-07",
+    "topic": "Quadratic voting cost n=5 (max per plan)",
+    "votes": 5,
+    "expected_credits": 25
+  },
+  {
+    "case_id": "HC-08",
+    "topic": "Runoff excess road tile (65mm/hr * 0.85)",
+    "rainfall_mm_hr": 65.0,
+    "runoff_coeff": 0.85,
+    "expected_excess_mm_hr": 55.25
+  },
+  {
+    "case_id": "HC-09",
+    "topic": "Gini equal distribution",
+    "values": [
+      10.0,
+      10.0,
+      10.0,
+      10.0
+    ],
+    "expected_gini": 0.0
+  },
+  {
+    "case_id": "HC-10",
+    "topic": "Top-2 spend share",
+    "spends": [
+      500,
+      300,
+      100,
+      100,
+      0
+    ],
+    "expected_top2_share": 0.8
+  }
+]

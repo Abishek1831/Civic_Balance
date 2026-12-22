@@ -1,0 +1,44 @@
+# CIVIC-BALANCE · WARDWISE Scoring Rubric
+# Plan Score = sum(weight_i * component_score_i), each component normalised to 0..100, weights sum to 1.0.
+version: "1.0.0"
+
+weights:
+  impact:
+    weight: 0.35
+    reason: "Primary purpose is measurable reduction in flood, water shortage, waste, heat, dark roads, and access gaps weighted by baseline need per rupee spent."
+  feasibility:
+    weight: 0.25
+    reason: "Ensures plans can actually be built within ward budget, builder capacity, maintenance load, and dependency rules."
+  equity:
+    weight: 0.20
+    reason: "Measures share of benefit reaching the least-served households (service & infrastructure access only — never caste, religion, or similar)."
+  environment:
+    weight: 0.10
+    reason: "Rewards long-term climate co-benefits: water conserved, canopy added, waste diverted, and reduced future flood risk."
+  support:
+    weight: 0.10
+    reason: "Quadratic resident endorsements are deliberately capped at 10% so popularity cannot overrule urgent documented need."
+
+feasibility_subfactors:
+  budget_headroom: 0.35
+  build_time_vs_capacity: 0.25
+  maintenance_burden: 0.20
+  dependency_readiness: 0.20
+
+builder_capacity:
+  max_concurrent_builders: 4
+  target_completion_days: 90
+
+hard_gates:
+  - id: budget_limit
+    description: "Total plan cost must not exceed the ward budget for the selected funding pool."
+  - id: legal_placement
+    description: "Every placed intervention must pass public-land, slope, land-use, and minimum-distance rules."
+  - id: dependencies_met
+    description: "Interventions with a required dependency (e.g., composting unit requires waste point) must include it."
+
+anti_gaming:
+  credits_per_resident_per_round: 100
+  max_votes_per_plan: 5 # 5^2 = 25 credits max per plan
+  one_ballot_per_round: true
+  duplicate_similarity_threshold: 0.90
