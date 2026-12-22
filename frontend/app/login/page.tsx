@@ -47,12 +47,18 @@ export default function LoginPage() {
     }
   }
 
-  async function handleDemoSignIn(demoRole: UserRole, demoEmail: string) {
+  async function handleDemoSignIn(_demoRole: UserRole, demoEmail: string) {
     setError(null);
     setSubmitting(true);
     try {
-      const session = await login({ email: demoEmail, password: "demo-password" });
+      const session = await login({ email: demoEmail, password: "demo1234" });
       router.push(getHomeRouteForRole(session.user.role));
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setError(err.message);
+      } else {
+        setError("Unable to sign in. Please try again.");
+      }
     } finally {
       setSubmitting(false);
     }

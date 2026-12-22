@@ -30,9 +30,12 @@ app = FastAPI(
     ),
 )
 
+_allow_all_origins = not CORS_ORIGINS or "*" in CORS_ORIGINS
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS or ["http://localhost:3000"],
+    allow_origins=[] if _allow_all_origins else CORS_ORIGINS,
+    allow_origin_regex=".*" if _allow_all_origins else None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
