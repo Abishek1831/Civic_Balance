@@ -410,7 +410,7 @@ export function CommunityBuilderWorkspace() {
         )}
 
         {/* Top-left Floating Brand & Ward Pill */}
-        <div className="absolute left-5 top-5 z-[500] flex items-center gap-2.5 rounded-full border border-[var(--civic-slate-200)] bg-white/90 px-4 py-2 shadow-md backdrop-blur-md">
+        <div className="absolute left-3 top-3 z-[500] flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full border border-[var(--civic-slate-200)] bg-white/90 px-3 py-1.5 shadow-md backdrop-blur-md sm:left-5 sm:top-5 sm:gap-2.5 sm:px-4 sm:py-2">
           <Link
             href="/resident"
             className="inline-flex items-center gap-1 text-xs font-bold text-[var(--civic-green-700)] hover:underline"
@@ -426,12 +426,12 @@ export function CommunityBuilderWorkspace() {
             aria-label="Plan title"
             value={planTitle}
             onChange={(e) => setPlanTitle(e.target.value)}
-            className="w-40 bg-transparent text-xs font-semibold text-[var(--foreground)] focus:outline-none"
+            className="w-28 bg-transparent text-xs font-semibold text-[var(--foreground)] focus:outline-none sm:w-40"
           />
         </div>
 
         {/* Floating Map View & Layer Controls (Top-left below brand pill) */}
-        <aside className="absolute left-5 top-18 z-[500] flex flex-col gap-2 rounded-2xl border border-[var(--civic-slate-200)] bg-white/90 p-3 shadow-md backdrop-blur-md">
+        <aside className="absolute left-3 top-16 z-[500] flex flex-col gap-1.5 rounded-2xl border border-[var(--civic-slate-200)] bg-white/90 p-2.5 shadow-md backdrop-blur-md sm:left-5 sm:top-18 sm:gap-2 sm:p-3">
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--civic-green-50)] p-1">
             <button
               type="button"
@@ -489,7 +489,7 @@ export function CommunityBuilderWorkspace() {
 
         {/* Selected Placement Inspector (Floating Top-Right of Map) */}
         {selectedPlacement && selectedPlacementItem && (
-          <div className="absolute right-5 top-5 z-[500] w-60 rounded-2xl border border-[var(--civic-green-600)] bg-white/95 p-3.5 shadow-lg backdrop-blur-md">
+          <div className="absolute right-3 top-16 z-[500] w-52 rounded-2xl border border-[var(--civic-green-600)] bg-white/95 p-3 shadow-lg backdrop-blur-md sm:right-5 sm:top-5 sm:w-60 sm:p-3.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--civic-green-700)]">
               Selected Structure
             </p>
@@ -541,7 +541,7 @@ export function CommunityBuilderWorkspace() {
         {hoverValidation && activeTool && (
           <div
             data-testid="placement-validity"
-            className={`civic-dialog-enter absolute bottom-6 left-1/2 z-[500] -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-semibold tracking-wide shadow-lg backdrop-blur-md transition-colors duration-150 ${
+            className={`civic-dialog-enter absolute bottom-14 left-1/2 z-[500] -translate-x-1/2 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold tracking-wide shadow-lg backdrop-blur-md transition-colors duration-150 sm:bottom-6 sm:px-5 sm:py-2 sm:text-xs ${
               hoverValidation.valid
                 ? "border-emerald-400 bg-white/95 text-emerald-900"
                 : "border-red-400 bg-white/95 text-red-800"
@@ -715,7 +715,7 @@ export function CommunityBuilderWorkspace() {
           className="mt-2 w-full rounded-lg border border-[var(--civic-slate-200)] bg-[var(--civic-green-50)]/40 px-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--civic-slate-600)] focus:border-[var(--civic-green-600)] focus:outline-none"
         />
 
-        <div className="mt-2.5 flex-1 space-y-1.5 overflow-y-auto pr-1">
+        <div className="mt-2.5 flex-1 min-h-0 space-y-1.5 overflow-y-auto pr-1">
           {filteredCatalogue.length === 0 ? (
             <p className="text-xs text-[var(--civic-slate-600)]">
               No facilities match &ldquo;{facilityQuery}&rdquo;.
