@@ -5,11 +5,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     "localhost",
     "127.0.0.1",
-    "0.0.0.0",
-    "*.local",
-    "192.168.*.*",
-    "10.*.*.*",
-    "172.*.*.*",
+    "localhost:3000",
+    "127.0.0.1:3000",
   ],
   experimental: {
     agentFeedback: true,

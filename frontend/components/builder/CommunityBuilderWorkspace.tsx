@@ -39,11 +39,12 @@ import type {
 import { validatePlanLocally, validateTilePlacement } from "@/lib/builder/validation";
 import { useI18n } from "@/lib/i18n/I18nContext";
 
-const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], LucideIcon> = {
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
   flood: Waves,
   water: Droplets,
   waste: Recycle,
   green: Trees,
+  green_heat: Trees,
   lighting: Lightbulb,
   access: Route,
 };
@@ -51,8 +52,11 @@ const CATEGORY_ICONS: Record<InterventionCatalogueItem["category"], LucideIcon> 
 const MAX_BUILDERS = 3;
 const SIMPLE_MODE_IDS = new Set([
   "storm-drain",
+  "storm_drain",
   "rainwater-tank",
+  "rainwater_tank",
   "tree-cluster",
+  "tree_cluster",
   "streetlight",
 ]);
 
@@ -495,7 +499,7 @@ export function CommunityBuilderWorkspace() {
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[var(--foreground)]">
               {(() => {
-                const Icon = CATEGORY_ICONS[selectedPlacementItem.category];
+                const Icon = CATEGORY_ICONS[selectedPlacementItem.category] ?? Route;
                 return <Icon className="h-4 w-4 text-[var(--civic-green-700)]" aria-hidden="true" />;
               })()}
               <span>{selectedPlacementItem.name}</span>
@@ -741,7 +745,7 @@ export function CommunityBuilderWorkspace() {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       {(() => {
-                        const Icon = CATEGORY_ICONS[item.category];
+                        const Icon = CATEGORY_ICONS[item.category] ?? Route;
                         return (
                           <Icon
                             className="h-4 w-4 shrink-0 text-[var(--civic-green-700)]"

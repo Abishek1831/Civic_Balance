@@ -23,8 +23,8 @@ export default function LandingPage() {
   !("IntersectionObserver" in window) ||
   window.matchMedia("(prefers-reduced-motion: reduce)").matches
 ) {
-  setWorkflowVisible(true);
-  return;
+  const id = window.requestAnimationFrame(() => setWorkflowVisible(true));
+  return () => window.cancelAnimationFrame(id);
 }
     const observer = new IntersectionObserver(
       ([entry]) => {
