@@ -42,19 +42,34 @@ def build_ward_grid(ward_id: str, width: int = 24, height: int = 16, tile_size_m
     rng = np.random.default_rng(seed=100 + int(ward_id.split("-")[-1]))
 
     # Terrain elevation (meters): gently sloping toward a central low corridor around y=8..10
-    xs = np.linspace(0.0, 1.0, width)
-    ys = np.linspace(0.0, 1.0, height)
-    xx, yy = np.meshgrid(xs, ys)
+    real_grid_path = DATA_DIR / "ward_174_real_grid.json"
+    is_real_ward = not bool(ward.get("synthetic", True)) and real_grid_path.exists()
 
-    # Lowland basin wards have deeper central depression
-    basin_depth = 2.6 if ward["primary_issue"] in ("flooding", "underserved") else 1.2
-    elevation = (
-        10.0
-        + 3.0 * np.abs(yy - 0.56) * basin_depth
-        + 1.4 * (1.0 - xx)
-        + 0.35 * np.sin(xx * np.pi * 2.0) * np.cos(yy * np.pi)
-    )
-    elevation = np.round(elevation, 2)
+    if is_real_ward:
+        real_data = json.loads(real_grid_path.read_text(encoding="utf-8"))
+        elevation = np.array(real_data["elevation"], dtype=float)
+        fc = load_wards_geojson()
+        ward_feat = next((f for f in fc["features"] if f["id"] == ward_id), None)
+        ward_geom = shape(ward_feat["geometry"]) if ward_feat else None
+        west, south, east, north = ward["bounds"]
+        lat_step = (north - south) / height
+        lng_step = (east - west) / width
+    else:
+        xs = np.linspace(0.0, 1.0, width)
+        ys = np.linspace(0.0, 1.0, height)
+        xx, yy = np.meshgrid(xs, ys)
+
+        # Lowland basin wards have deeper central depression
+        basin_depth = 2.6 if ward["primary_issue"] in ("flooding", "underserved") else 1.2
+        elevation = (
+            10.0
+            + 3.0 * np.abs(yy - 0.56) * basin_depth
+            + 1.4 * (1.0 - xx)
+            + 0.35 * np.sin(xx * np.pi * 2.0) * np.cos(yy * np.pi)
+        )
+        elevation = np.round(elevation, 2)
+        ward_geom = None
+        west = south = east = north = lat_step = lng_step = 0.0
 
     # Compute slope % between adjacent tiles
     dy, dx = np.gradient(elevation, tile_size_m)
@@ -71,8 +86,25 @@ def build_ward_grid(ward_id: str, width: int = 24, height: int = 16, tile_size_m
     for y in range(height):
         lu_row, own_row, pop_row, us_row, can_row = [], [], [], [], []
         for x in range(width):
+            if is_real_ward and ward_geom is not None:
+                tile_lat = north - (y + 0.5) * lat_step
+                tile_lng = west + (x + 0.5) * lng_step
+                inside_ward = ward_geom.contains(Point(tile_lng, tile_lat))
+                elev_m = float(elevation[y, x])
+                if y == 7 or (x == 11 and 2 <= y <= 13):
+                    lu, own = "road", "public"
+                elif not inside_ward:
+                    lu, own = "private", "private"
+                elif elev_m <= 6.0 and not (x in (5, 14, 16) and y == 11):
+                    lu, own = "water_body", "public"
+                elif elev_m >= 16.0:
+                    lu, own = "park", "public"
+                elif (2 <= x <= 4 and 4 <= y <= 5) or (16 <= x <= 19 and 3 <= y <= 5):
+                    lu, own = "building", "private"
+                else:
+                    lu, own = "open_public", "public"
             # Main road spine along y=7, secondary road along x=11
-            if y == 7 or (x == 11 and 2 <= y <= 13):
+            elif y == 7 or (x == 11 and 2 <= y <= 13):
                 lu = "road"
                 own = "public"
             # Small park pocket
@@ -137,7 +169,7 @@ def build_ward_grid(ward_id: str, width: int = 24, height: int = 16, tile_size_m
         "primary_issue": ward["primary_issue"],
         "is_high_need": ward["is_high_need"],
         "need_index": ward["need_index"],
-        "synthetic": True,
+        "synthetic": bool(ward.get("synthetic", True)),
         "tile_size_m": tile_size_m,
         "width": width,
         "height": height,
