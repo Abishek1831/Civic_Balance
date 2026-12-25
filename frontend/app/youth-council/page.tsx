@@ -9,7 +9,7 @@ import type { CouncilRecommendation, LeaderboardEntry } from "@/lib/api/types";
 export default function YouthCouncilHomePage() {
   const [plans, setPlans] = useState<LeaderboardEntry[]>([]);
   const [recommendations, setRecommendations] = useState<CouncilRecommendation[]>([]);
-  const [selectedPlanId, setSelectedPlanId] = useState("plan-w01-drainage");
+  const [selectedPlanId, setSelectedPlanId] = useState("");
   const [recommendation, setRecommendation] = useState("");
   const [climateLensNotes, setClimateLensNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
