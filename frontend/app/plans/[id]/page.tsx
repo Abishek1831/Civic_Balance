@@ -106,7 +106,7 @@ function PlanDetailContent() {
 
             <p className="text-xs text-[var(--civic-slate-600)]">
               n votes cost n² voice credits. Maximum{" "}
-              <strong>{wallet?.perPlanVoteCap ?? 4} votes</strong> per plan, one ballot per round.
+              <strong>{wallet?.perPlanVoteCap ?? 5} votes</strong> per plan, one ballot per round.
             </p>
 
             {plan && (
@@ -118,7 +118,7 @@ function PlanDetailContent() {
 
             <div className="rounded-lg bg-[var(--civic-green-50)] p-4">
               <label className="block text-xs font-semibold text-[var(--foreground)]">
-                Votes to cast (1 – {wallet?.perPlanVoteCap ?? 4})
+                Votes to cast (1 – {wallet?.perPlanVoteCap ?? 5})
                 <input
                   aria-label="Votes to cast"
                   type="number"
@@ -138,7 +138,7 @@ function PlanDetailContent() {
               {(exceedsCap || exceedsBalance) && !alreadyVoted && (
                 <p role="alert" className="mt-2 text-xs font-medium text-red-700">
                   {exceedsCap
-                    ? `Exceeds per-plan cap of ${wallet?.perPlanVoteCap ?? 4} votes.`
+                    ? `Exceeds per-plan cap of ${wallet?.perPlanVoteCap ?? 5} votes.`
                     : `Insufficient voice credits (need ${creditCost}, have ${wallet?.remainingCredits ?? 0}).`}
                 </p>
               )}
