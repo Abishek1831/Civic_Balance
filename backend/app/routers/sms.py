@@ -26,13 +26,22 @@ def simulate_sms(req: SmsSimulateRequest) -> Dict[str, Any]:
             f"[SIMULATED] {pid}: status={plan['status']}, score={plan['score_card']['total_score']}/100."
             if plan else f"[SIMULATED] Plan '{pid}' not found."
         )
-    elif cmd == "VOTE" and len(parts) >= 2:
+    elif cmd in ("VOTE", "ENDORSE") and len(parts) >= 2:
         pid = parts[1]
-        plan = store.plans.get(pid)
-        reply = (
-            f"[SIMULATED] Recorded 1 offline endorsement for '{plan['title']}'."
-            if plan else f"[SIMULATED] Plan '{pid}' not found."
-        )
+        try:
+            outcome = store.record_sms_vote(req.phone_masked, pid)
+            if outcome["duplicate"]:
+                reply = (
+                    f"[SIMULATED] Duplicate vote ignored for '{outcome['plan_title']}' "
+                    f"(1 offline vote per phone per plan). Total={outcome['support_votes']}."
+                )
+            else:
+                reply = (
+                    f"[SIMULATED] Recorded 1 offline endorsement for '{outcome['plan_title']}'. "
+                    f"Total={outcome['support_votes']}, score={outcome['total_score']}/100."
+                )
+        except KeyError:
+            reply = f"[SIMULATED] Plan '{pid}' not found."
     elif cmd == "REPORT":
         reply = "[SIMULATED] Issue logged for ward review. Ref: " + uuid.uuid4().hex[:6].upper()
     else:

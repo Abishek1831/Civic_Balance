@@ -31,9 +31,11 @@ def update_milestone(
     if req.verified_outcome is not None:
         proj["outcome_labels"]["verified"] = req.verified_outcome
     if req.status == "completed":
+        proj["status"] = "completed"
         store.plans[plan_id]["status"] = "completed"
         for m in proj["milestones"]:
             m["status"] = "completed"
     elif req.status == "in_progress":
+        proj["status"] = "in_progress"
         store.plans[plan_id]["status"] = "in_progress"
     return proj

@@ -34,9 +34,12 @@ def submit_recommendation(
 ) -> Dict[str, Any]:
     if req.plan_id not in store.plans:
         raise HTTPException(status_code=404, detail="Plan not found.")
+    plan = store.plans[req.plan_id]
     rec = {
         "id": f"cr-{uuid.uuid4().hex[:8]}",
         "plan_id": req.plan_id,
+        "plan_title": plan["title"],
+        "ward_id": plan["ward_id"],
         "submitted_by": user["name"],
         "stance": req.stance,
         "climate_rationale": req.climate_rationale.strip(),
@@ -46,6 +49,14 @@ def submit_recommendation(
         "responded_at": None,
     }
     store.council_recommendations.append(rec)
+    store.notifications.append({
+        "id": f"notif-{uuid.uuid4().hex[:8]}",
+        "plan_id": req.plan_id,
+        "title": "New Youth Council Recommendation",
+        "message": f"{plan['title']}: [{req.stance}] {req.climate_rationale.strip()}",
+        "read": False,
+        "created_at": _now_iso(),
+    })
     return rec
 
 
@@ -62,4 +73,14 @@ def respond_to_recommendation(
     rec["municipal_response_text"] = req.response_text.strip()
     rec["responded_by"] = user["name"]
     rec["responded_at"] = _now_iso()
+    plan = store.plans.get(rec["plan_id"])
+    title = plan["title"] if plan else rec["plan_id"]
+    store.notifications.append({
+        "id": f"notif-{uuid.uuid4().hex[:8]}",
+        "plan_id": rec["plan_id"],
+        "title": "Municipal Response Recorded",
+        "message": f"Responded to Youth Council on '{title}': {req.response_text.strip()}",
+        "read": False,
+        "created_at": _now_iso(),
+    })
     return rec

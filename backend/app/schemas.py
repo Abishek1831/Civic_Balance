@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -25,6 +25,18 @@ class PlanCreateRequest(BaseModel):
     description: str = ""
     budget_pool: BudgetPool = "municipal"
     placements: List[PlacementInput] = Field(default_factory=list)
+
+
+class PlanValidateRequest(BaseModel):
+    ward_id: str
+    title: str = "Draft Plan"
+    budget_pool: BudgetPool = "municipal"
+    placements: List[PlacementInput] = Field(default_factory=list)
+
+
+class PlanInlineEvaluateRequest(BaseModel):
+    placements: Optional[List[PlacementInput]] = None
+    event: Optional[str] = None
 
 
 class PlanUpdateRequest(BaseModel):
