@@ -38,7 +38,6 @@ def build_ward_grid(ward_id: str, width: int = 24, height: int = 16, tile_size_m
     if ward is None:
         raise KeyError(f"Unknown ward_id: {ward_id}")
 
-    seed = abs(hash(ward_id)) % 10000
     rng = np.random.default_rng(seed=100 + int(ward_id.split("-")[-1]))
 
     # Terrain elevation (meters): gently sloping toward a central low corridor around y=8..10

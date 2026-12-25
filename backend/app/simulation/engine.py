@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+from collections import OrderedDict
+from threading import Lock
 from typing import Any, Dict, List
 
 from backend.app.gis.coverage import compute_spatial_coverage
@@ -9,18 +12,44 @@ from backend.app.simulation.flood import simulate_flood
 from backend.app.simulation.water import simulate_water_balance
 
 
-# Deterministic in-process cache keyed by plan hash so repeat Storm Tests return instantly
-_SIM_CACHE: Dict[str, Dict[str, Any]] = {}
+# Thread-safe bounded LRU cache keyed by plan + parameters + rainfall hash
+_MAX_CACHE_ENTRIES = 512
+_SIM_CACHE: OrderedDict[str, Dict[str, Any]] = OrderedDict()
+_CACHE_LOCK = Lock()
 
 
-def _plan_hash(ward_id: str, placements: List[Dict[str, Any]], event: str) -> str:
+def clear_simulation_cache() -> None:
+    with _CACHE_LOCK:
+        _SIM_CACHE.clear()
+
+
+def _plan_hash(
+    ward_id: str,
+    placements: List[Dict[str, Any]],
+    event: str,
+    rainfall_mm_hr: float,
+    params: Dict[str, Any],
+    catalogue_map: Dict[str, Dict[str, Any]],
+) -> str:
     canonical = json.dumps(
         {
             "ward_id": ward_id,
             "event": event,
+            "rainfall_mm_hr": round(rainfall_mm_hr, 4),
             "placements": sorted(
                 [(p["type"], int(p["x"]), int(p["y"])) for p in placements]
             ),
+            "params_sig": {
+                "flood": params.get("flood", {}),
+                "water": params.get("water", {}),
+            },
+            "cat_sig": {
+                k: {
+                    "cap": v.get("capacity_value"),
+                    "rad": v.get("effect_radius_m"),
+                }
+                for k, v in sorted(catalogue_map.items())
+            },
         },
         sort_keys=True,
     )
@@ -36,15 +65,21 @@ def simulate_plan(
     use_cache: bool = True,
 ) -> Dict[str, Any]:
     """Run unified deterministic community simulation and return SimResult with before/after indicators."""
-    key = _plan_hash(grid["ward_id"], placements, event)
-    if use_cache and key in _SIM_CACHE:
-        return {**_SIM_CACHE[key], "cache_hit": True}
-
     rainfall = float(grid["design_rainfall_mm_hr"])
     if event == "extreme_storm":
         rainfall *= 1.25
     elif event == "mild_rain":
         rainfall *= 0.65
+
+    key = _plan_hash(grid["ward_id"], placements, event, rainfall, params, catalogue_map)
+    if use_cache:
+        with _CACHE_LOCK:
+            cached = _SIM_CACHE.get(key)
+            if cached is not None:
+                _SIM_CACHE.move_to_end(key)
+                hit = copy.deepcopy(cached)
+                hit["cache_hit"] = True
+                return hit
 
     base_flood = simulate_flood(grid, [], params, catalogue_map, rainfall_mm_hr=rainfall)
     after_flood = simulate_flood(grid, placements, params, catalogue_map, rainfall_mm_hr=rainfall)
@@ -105,5 +140,11 @@ def simulate_plan(
             f"Dry-spell water demand: {params['water']['demand_lpcd']} LPCD over {params['water']['dry_spell_days']} days.",
         ],
     }
-    _SIM_CACHE[key] = result
+
+    with _CACHE_LOCK:
+        _SIM_CACHE[key] = copy.deepcopy(result)
+        _SIM_CACHE.move_to_end(key)
+        while len(_SIM_CACHE) > _MAX_CACHE_ENTRIES:
+            _SIM_CACHE.popitem(last=False)
+
     return result
