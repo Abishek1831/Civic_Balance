@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import Dict, Any
+from typing import Any, Dict
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from backend.app.config import CORS_ORIGINS
+from backend.app.config import CORS_ORIGINS, STORAGE_MODE
 from backend.app.routers import (
     analytics,
     auth as auth_router,
@@ -18,11 +18,12 @@ from backend.app.routers import (
     sms,
     wards,
 )
+from backend.app.store import store
 
 
 app = FastAPI(
     title="CIVIC-BALANCE · WARDWISE API",
-    version="1.0.0",
+    version="1.1.0",
     description=(
         "Participatory civic budgeting API with deterministic D8 flood/water simulation, "
         "transparent 5-component scoring, Google OR-Tools CP-SAT optimization, quadratic voting, "
@@ -32,7 +33,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS or ["http://localhost:3000"],
+    allow_origins=CORS_ORIGINS or ["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -54,7 +55,15 @@ def health() -> Dict[str, Any]:
     return {
         "status": "ok",
         "service": "civic-balance-api",
+        "version": "1.1.0",
+        "storage_mode": STORAGE_MODE,
+        "runtime_store": "in_memory_seeded",
         "synthetic_demo_data": True,
+        "counts": {
+            "wards": len(store.wards),
+            "plans": len(store.plans),
+            "decisions": len(store.decision_log),
+        },
     }
 
 

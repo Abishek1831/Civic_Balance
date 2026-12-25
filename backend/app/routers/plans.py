@@ -1,24 +1,77 @@
 from __future__ import annotations
 
+import copy
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 
 from backend.app.auth import get_current_user
 from backend.app.explain.explainer import classify_comment_theme, explain_ranking_tradeoff, summarize_comments
 from backend.app.gis.validity import validate_plan_placements
-from backend.app.schemas import CommentCreateRequest, EndorseRequest, PlanCreateRequest, PlanUpdateRequest
+from backend.app.schemas import (
+    CommentCreateRequest,
+    EndorseRequest,
+    PlanCreateRequest,
+    PlanInlineEvaluateRequest,
+    PlanUpdateRequest,
+    PlanValidateRequest,
+)
 from backend.app.scoring.scorer import compute_plan_cost, score_plan
 from backend.app.simulation.engine import simulate_plan
-from backend.app.store import store
+from backend.app.store import LOCKED_PLAN_STATUSES, store
 
 router = APIRouter(prefix="/api", tags=["Plans, Simulation & Voting"])
 
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _check_can_modify_plan(plan: Dict[str, Any], user: Dict[str, Any]) -> None:
+    if plan["status"] in LOCKED_PLAN_STATUSES:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Plan is '{plan['status']}' and can no longer be modified.",
+        )
+    is_owner = plan.get("author_id") == user["sub"]
+    is_admin = user.get("role") == "municipal"
+    if not is_owner and not is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the plan author or a municipal officer can modify this plan.",
+        )
+
+
+def _validate_with_budget(
+    ward_id: str,
+    placements: list[dict[str, Any]],
+    budget_pool: str,
+) -> Dict[str, Any]:
+    if ward_id not in store.grids:
+        raise HTTPException(status_code=404, detail=f"Ward '{ward_id}' not found.")
+    grid = store.grids[ward_id]
+    val = validate_plan_placements(grid, placements, store.catalogue_map)
+    costs = compute_plan_cost(placements, store.catalogue_map)
+    budget_limit = int(grid["ward_budget_inr"] if budget_pool == "municipal" else grid["csr_pool_inr"])
+    gate_failures = list(val["errors"]) + list(val["missing_dependencies"])
+    if costs["total_cost_inr"] > budget_limit:
+        gate_failures.append(
+            f"Cost Rs {costs['total_cost_inr']:,} exceeds Rs {budget_limit:,} {budget_pool} budget."
+        )
+    for p in placements:
+        spec = store.catalogue_map.get(p.get("type", ""), {})
+        eligible = spec.get("eligible_pools", ["municipal"])
+        if budget_pool not in eligible:
+            gate_failures.append(f"{spec.get('name', p.get('type'))} is not eligible for '{budget_pool}' pool.")
+    return {
+        **val,
+        "valid": len(gate_failures) == 0,
+        "total_cost_inr": costs["total_cost_inr"],
+        "budget_limit_inr": budget_limit,
+        "gate_failures": gate_failures,
+    }
 
 
 @router.get("/plans")
@@ -52,6 +105,18 @@ def leaderboard(
     }
 
 
+@router.post("/plans/validate")
+def validate_draft_plan(req: PlanValidateRequest) -> Dict[str, Any]:
+    """Stateless validation for unsaved builder drafts."""
+    placements = [p.model_dump() for p in req.placements]
+    return _validate_with_budget(req.ward_id, placements, req.budget_pool)
+
+
+@router.get("/endorsements/wallet")
+def get_endorsement_wallet(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
+    return store.get_wallet(user["sub"])
+
+
 @router.post("/plans", status_code=status.HTTP_201_CREATED)
 def create_plan(req: PlanCreateRequest, user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
     if req.ward_id not in store.grids:
@@ -69,6 +134,7 @@ def create_plan(req: PlanCreateRequest, user: Dict[str, Any] = Depends(get_curre
         "ward_id": req.ward_id,
         "title": req.title,
         "description": req.description,
+        "author_id": user["sub"],
         "author_name": user["name"],
         "budget_pool": req.budget_pool,
         "status": "draft",
@@ -84,6 +150,7 @@ def create_plan(req: PlanCreateRequest, user: Dict[str, Any] = Depends(get_curre
         "updated_at": _now_iso(),
     }
     store.plans[pid] = record
+    store.invalidate_optimization()
     return record
 
 
@@ -99,6 +166,7 @@ def update_plan(plan_id: str, req: PlanUpdateRequest, user: Dict[str, Any] = Dep
     if plan_id not in store.plans:
         raise HTTPException(status_code=404, detail="Plan not found.")
     plan = store.plans[plan_id]
+    _check_can_modify_plan(plan, user)
     if req.title is not None:
         plan["title"] = req.title
     if req.description is not None:
@@ -115,8 +183,10 @@ def update_plan(plan_id: str, req: PlanUpdateRequest, user: Dict[str, Any] = Dep
         costs = compute_plan_cost(placements, store.catalogue_map)
         plan["total_cost_inr"] = costs["total_cost_inr"]
         plan["annual_maintenance_inr"] = costs["annual_maintenance_inr"]
+        plan["duplicate_of"] = store.check_duplicates(plan["ward_id"], placements, exclude_plan_id=plan_id)
     plan["version"] = int(plan.get("version", 1)) + 1
     plan["updated_at"] = _now_iso()
+    store.invalidate_optimization()
     return plan
 
 
@@ -126,10 +196,11 @@ def fork_plan(plan_id: str, user: Dict[str, Any] = Depends(get_current_user)) ->
         raise HTTPException(status_code=404, detail="Plan not found.")
     src = store.plans[plan_id]
     new_id = f"plan-{uuid.uuid4().hex[:8]}"
-    forked = {
-        **src,
+    forked = copy.deepcopy(src)
+    forked.update({
         "id": new_id,
         "title": f"{src['title']} (Fork)",
+        "author_id": user["sub"],
         "author_name": user["name"],
         "forked_from": plan_id,
         "status": "draft",
@@ -137,8 +208,14 @@ def fork_plan(plan_id: str, user: Dict[str, Any] = Depends(get_current_user)) ->
         "support_votes": 0,
         "created_at": _now_iso(),
         "updated_at": _now_iso(),
-    }
+    })
+    grid = store.grids[forked["ward_id"]]
+    forked["score_card"] = score_plan(
+        grid, forked["placements"], forked["simulation"], store.catalogue_map, store.rubric,
+        support_votes=0, budget_pool=forked["budget_pool"],
+    )
     store.plans[new_id] = forked
+    store.invalidate_optimization()
     return forked
 
 
@@ -147,32 +224,54 @@ def validate_plan(plan_id: str) -> Dict[str, Any]:
     if plan_id not in store.plans:
         raise HTTPException(status_code=404, detail="Plan not found.")
     plan = store.plans[plan_id]
-    grid = store.grids[plan["ward_id"]]
-    return validate_plan_placements(grid, plan["placements"], store.catalogue_map)
+    return _validate_with_budget(plan["ward_id"], plan["placements"], plan["budget_pool"])
 
 
 @router.post("/plans/{plan_id}/simulate")
-def simulate_endpoint(plan_id: str, event: str = Query("design_storm")) -> Dict[str, Any]:
+def simulate_endpoint(
+    plan_id: str,
+    event: str = Query("design_storm"),
+    body: Optional[PlanInlineEvaluateRequest] = Body(default=None),
+) -> Dict[str, Any]:
     if plan_id not in store.plans:
         raise HTTPException(status_code=404, detail="Plan not found.")
     plan = store.plans[plan_id]
     grid = store.grids[plan["ward_id"]]
-    sim = simulate_plan(grid, plan["placements"], store.params, store.catalogue_map, event=event)
-    plan["simulation"] = sim
+    selected_event = (body.event if body and body.event else event)
+    placements = [p.model_dump() for p in body.placements] if (body and body.placements is not None) else plan["placements"]
+    sim = simulate_plan(grid, placements, store.params, store.catalogue_map, event=selected_event)
+    if not (body and body.placements is not None):
+        plan["simulation"] = sim
+        plan["score_card"] = score_plan(
+            grid, plan["placements"], sim, store.catalogue_map, store.rubric,
+            support_votes=plan["support_votes"], budget_pool=plan["budget_pool"],
+        )
+        store.invalidate_optimization()
     return sim
 
 
 @router.post("/plans/{plan_id}/score")
-def score_endpoint(plan_id: str) -> Dict[str, Any]:
+def score_endpoint(
+    plan_id: str,
+    body: Optional[PlanInlineEvaluateRequest] = Body(default=None),
+) -> Dict[str, Any]:
     if plan_id not in store.plans:
         raise HTTPException(status_code=404, detail="Plan not found.")
     plan = store.plans[plan_id]
     grid = store.grids[plan["ward_id"]]
+    if body and body.placements is not None:
+        placements = [p.model_dump() for p in body.placements]
+        sim = simulate_plan(grid, placements, store.params, store.catalogue_map, event=body.event or "design_storm")
+        return score_plan(
+            grid, placements, sim, store.catalogue_map, store.rubric,
+            support_votes=plan["support_votes"], budget_pool=plan["budget_pool"],
+        )
     sc = score_plan(
         grid, plan["placements"], plan["simulation"], store.catalogue_map, store.rubric,
         support_votes=plan["support_votes"], budget_pool=plan["budget_pool"],
     )
     plan["score_card"] = sc
+    store.invalidate_optimization()
     return sc
 
 
@@ -181,6 +280,7 @@ def submit_plan(plan_id: str, user: Dict[str, Any] = Depends(get_current_user)) 
     if plan_id not in store.plans:
         raise HTTPException(status_code=404, detail="Plan not found.")
     plan = store.plans[plan_id]
+    _check_can_modify_plan(plan, user)
     if not plan["score_card"]["submittable"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -188,7 +288,8 @@ def submit_plan(plan_id: str, user: Dict[str, Any] = Depends(get_current_user)) 
         )
     plan["status"] = "submitted"
     plan["updated_at"] = _now_iso()
-    return {"id": plan_id, "status": plan["status"]}
+    store.invalidate_optimization()
+    return plan
 
 
 @router.post("/plans/{plan_id}/endorse")

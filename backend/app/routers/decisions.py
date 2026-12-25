@@ -20,7 +20,10 @@ def record_decision(
         raise HTTPException(status_code=404, detail="Plan not found.")
     if not req.reason or len(req.reason.strip()) < 5:
         raise HTTPException(status_code=400, detail="A written reason (min 5 chars) is mandatory.")
-    return store.append_decision(req.plan_id, req.action, req.reason, user["name"], req.scenario)
+    try:
+        return store.append_decision(req.plan_id, req.action, req.reason, user["name"], req.scenario)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/decision-log")
@@ -31,3 +34,9 @@ def get_decision_log() -> Dict[str, Any]:
 @router.get("/notifications")
 def get_notifications() -> Dict[str, Any]:
     return {"count": len(store.notifications), "notifications": list(reversed(store.notifications))}
+
+
+@router.post("/notifications/read-all")
+def mark_all_notifications_read() -> Dict[str, Any]:
+    items = store.mark_all_notifications_read()
+    return {"count": len(items), "notifications": items}
