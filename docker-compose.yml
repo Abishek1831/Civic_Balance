@@ -1,60 +1,57 @@
 services:
   db:
     image: postgis/postgis:16-3.4
-    container_name: civic_balance_db
-    env_file:
-      - .env
+    container_name: wardwise-postgis
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-civic}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-civic_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-civic_balance}
-    # ports:
-    #   - "5432:5432"
+      POSTGRES_DB: ${POSTGRES_DB:-wardwise}
+      POSTGRES_USER: ${POSTGRES_USER:-wardwise}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wardwise_local_dev_only}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./backend/app/gis/schema_postgis.sql:/docker-entrypoint-initdb.d/01_schema_postgis.sql:ro
+      - wardwise_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-civic} -d ${POSTGRES_DB:-civic_balance}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-wardwise} -d ${POSTGRES_DB:-wardwise}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 15
 
-  backend:
+  api:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: civic_balance_api
-    env_file:
-      - .env
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-civic}:${POSTGRES_PASSWORD:-civic_dev_password}@db:5432/${POSTGRES_DB:-civic_balance}
-      STORAGE_MODE: ${STORAGE_MODE:-postgres}
-      CORS_ORIGINS: ${CORS_ORIGINS:-*}
-    ports:
-      - "8000:8000"
+    container_name: wardwise-api
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-    command: >
-      sh -c "python -m backend.app.seed &&
-             uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload"
-
-  frontend:
-    image: node:22-alpine
-    container_name: civic_balance_web
-    working_dir: /app
-    volumes:
-      - ./frontend:/app
-    env_file:
-      - .env
     environment:
-      NEXT_PUBLIC_API_MODE: ${NEXT_PUBLIC_API_MODE:-live}
-      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEBUG: ${DEBUG:-false}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-wardwise}:${POSTGRES_PASSWORD:-wardwise_local_dev_only}@db:5432/${POSTGRES_DB:-wardwise}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-replace-with-32-plus-char-random-secret-for-local-dev}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      ALLOW_DEMO_SEED: ${ALLOW_DEMO_SEED:-true}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-WardwiseDemo!2026}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
     ports:
-      - "3000:3000"
-    depends_on:
-      - backend
-    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm dev"
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./config:/workspace/config:ro
+      - ./data:/workspace/data:ro
+    command: >
+      sh -c "alembic upgrade head &&
+             python scripts/seed.py &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
 
 volumes:
-  pgdata:
+  wardwise_pgdata:

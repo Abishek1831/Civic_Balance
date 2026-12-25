@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ResidentCrowdIllustration } from "@/components/landing/ResidentCrowdIllustration";
+import { getApiClient, resolveApiConfig } from "@/lib/api/client";
+import type { WardSummary } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { getHomeRouteForRole } from "@/lib/auth/roles";
 
@@ -12,6 +14,23 @@ export default function LandingPage() {
   const { user } = useAuth();
   const router = useRouter();
   const [wardCode, setWardCode] = useState("ward-01");
+  const [wards, setWards] = useState<WardSummary[]>([]);
+  const [wardError, setWardError] = useState(false);
+  const live = resolveApiConfig().mode === "live";
+
+  useEffect(() => {
+    if (!live) return;
+    let active = true;
+    getApiClient().listWards().then((items) => {
+      if (!active) return;
+      setWards(items);
+      if (items.length) setWardCode(items[0].id);
+    }).catch(() => {
+      if (active) setWardError(true);
+    });
+    return () => { active = false; };
+  }, [live]);
+
   const workflowRef = useRef<HTMLElement | null>(null);
   const [workflowVisible, setWorkflowVisible] = useState(false);
 
@@ -165,24 +184,35 @@ export default function LandingPage() {
                 onChange={(e) => setWardCode(e.target.value)}
                 className="flex-1 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
               >
-                <option value="ward-01" className="text-slate-900">
-                  Ward 01 · Lowland Basin (Flooding)
-                </option>
-                <option value="ward-02" className="text-slate-900">
-                  Ward 02 · Heat Island Core
-                </option>
-                <option value="ward-03" className="text-slate-900">
-                  Ward 03 · Dry Ridge (Water Scarcity)
-                </option>
-                <option value="ward-04" className="text-slate-900">
-                  Ward 04 · Market Corridor
-                </option>
-                <option value="ward-05" className="text-slate-900">
-                  Ward 174 · Adyar–Guindy (Chennai)
-                </option>
+                {live ? (
+                  wards.length ? wards.map((ward) => (
+                    <option key={ward.id} value={ward.id} className="text-slate-900">
+                      {ward.name}
+                    </option>
+                  )) : <option>{wardError ? "Wards unavailable" : "Loading wards…"}</option>
+                ) : (
+                  <>
+                    <option value="ward-01" className="text-slate-900">
+                      Ward 01 · Lowland Basin (Flooding)
+                    </option>
+                    <option value="ward-02" className="text-slate-900">
+                      Ward 02 · Heat Island Core
+                    </option>
+                    <option value="ward-03" className="text-slate-900">
+                      Ward 03 · Dry Ridge (Water Scarcity)
+                    </option>
+                    <option value="ward-04" className="text-slate-900">
+                      Ward 04 · Market Corridor
+                    </option>
+                    <option value="ward-05" className="text-slate-900">
+                      Ward 174 · Adyar–Guindy (Chennai)
+                    </option>
+                  </>
+                )}
               </select>
               <button
                 type="submit"
+                disabled={live && !wards.length}
                 className="civic-press rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#0c130f] hover:bg-emerald-50"
               >
                 Launch

@@ -1,52 +1,58 @@
-# CIVIC-BALANCE · WARDWISE Simulation Parameters
-# Sources are published Indian municipal design norms (CPHEEO, IRC, NBC) or explicitly stated demo assumptions.
-version: "1.0.0"
-synthetic_demo_parameters: true
+# Bootstrap Simulation Parameters (Owner: Member 3 — Policy, Environment & Data)
+# Status: SYNTHETIC BOOTSTRAP ASSUMPTIONS for physics-lite deterministic modeling.
+version: "0.1.0-bootstrap"
+is_synthetic: true
 
-grid:
-  tile_size_m: 10.0
-  width: 24
-  height: 16
-  crs: "EPSG:4326"
+design_events:
+  monsoon-50yr:
+    version: "1.0"
+    label: "Synthetic Monsoon Design Storm"
+    rainfall_mm: 120.0
+    duration_hours: 3.0
+    time_steps: 5
+    dry_spell_days: 30
+  heatwave-summer:
+    version: "1.0"
+    label: "Synthetic Peak Summer Dry Spell"
+    rainfall_mm: 20.0
+    duration_hours: 1.0
+    time_steps: 5
+    dry_spell_days: 45
 
-flood:
-  design_rainfall_mm_hr: 65.0
-  source_rainfall: "IMD short-duration heavy rainfall benchmark (demo synthetic storm event)"
-  time_steps: 8
-  dt_minutes: 7.5
-  d8_flow_fraction: 0.45 # fraction of ponded excess routed downhill per time step
-  runoff_coefficients:
-    road: 0.85        # IRC:SP:42 asphalt surface range (0.75-0.95)
-    building: 0.90    # CPHEEO stormwater manual roof runoff (0.80-0.95)
-    open_public: 0.35 # Compacted urban open ground
-    park: 0.20        # Vegetated park / green tile
-    private: 0.55     # Mixed residential plot
-    water_body: 1.00  # Direct precipitation surface
-  source_runoff: "CPHEEO Manual on Storm Water Drainage & IRC:SP:42 (midpoint assumptions)"
-  flood_depth_threshold_mm: 50.0 # Depth above which a tile is counted as flooded
-  drain_efficiency_factor: 1.0
+runoff_coefficients:
+  road: 0.85
+  building: 0.90
+  grass: 0.30
+  park: 0.22
+  flood_basin: 0.45
+  default: 0.40
 
-water:
-  demand_lpcd: 135.0
-  source_demand: "CPHEEO Manual on Water Supply & Treatment urban norm (135 LPCD)"
-  dry_spell_days: 14
-  baseline_supply_fraction: 0.72 # Synthetic municipal supply vs demand ratio in dry spell
-  recharge_capture_efficiency: 0.65
+hydraulics:
+  drain_removal_mm_per_step: 18.0
+  bioswale_removal_mm_per_step: 11.0
+  existing_drain_removal_mm_per_step: 12.0
+  percolation_infiltration_mm_per_step: 6.0
+  flow_fraction_per_step: 0.35
+  flood_threshold_m: 0.15
+
+water_supply:
+  lpcd_demand: 135.0  # Illustrative CPHEEO urban norm reference (synthetic ward usage)
+  tank_storage_liters: 20000.0
+  percolation_recharge_liters_per_day: 1200.0
+  baseline_shortage_days: 28
 
 waste:
-  waste_kg_per_household_day: 1.8
-  source_waste: "MoHUA Swachh Bharat Urban estimate (~0.45 kg/person/day x 4 persons/household)"
-  walking_distance_m: 150.0
+  kg_per_household_per_day: 1.5
+  collection_walk_radius_tiles: 6
+  baseline_coverage_percent: 54.0
 
 green_heat:
-  cooling_deg_c_per_10pct_canopy: 0.6
-  source_cooling: "Stated demo assumption inspired by urban shade literature (simulated estimate)"
-  heat_exposure_threshold_canopy_pct: 15.0
+  canopy_gain_per_cluster_percent: 3.2
+  baseline_canopy_percent: 14.0
 
 lighting:
-  default_lamp_radius_m: 35.0
-  source_lighting: "IS 1944 street lighting spacing midpoint assumption"
+  lamp_radius_tiles: 2.5
+  baseline_road_lit_percent: 62.0
 
-access:
-  walking_distance_m: 200.0
-  source_access: "Demo urban neighborhood accessibility threshold"
+implementation_capacity:
+  max_concurrent_builders: 3

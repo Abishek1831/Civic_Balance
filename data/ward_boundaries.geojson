@@ -1,0 +1,54 @@
+{
+  "type": "FeatureCollection",
+  "name": "wardwise_synthetic_wards",
+  "crs": {
+    "type": "name",
+    "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" }
+  },
+  "metadata": {
+    "isSynthetic": true,
+    "owner": "Member 5 (bootstrap copy matching frontend/lib/api/builderFixtures.ts bounds)"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "wardId": "ward-01", "code": "W01", "name": "Ward 01 · Lowland Basin", "isSynthetic": true },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[80.26908, 13.08144], [80.27232, 13.08144], [80.27232, 13.08396], [80.26908, 13.08396], [80.26908, 13.08144]]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "wardId": "ward-02", "code": "W02", "name": "Ward 02 · Heat Island Core", "isSynthetic": true },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[80.25988, 13.07524], [80.26312, 13.07524], [80.26312, 13.07776], [80.25988, 13.07776], [80.25988, 13.07524]]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "wardId": "ward-03", "code": "W03", "name": "Ward 03 · Dry Ridge", "isSynthetic": true },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[80.25638, 13.08774], [80.25962, 13.08774], [80.25962, 13.09026], [80.25638, 13.09026], [80.25638, 13.08774]]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "wardId": "ward-04", "code": "W04", "name": "Ward 04 · Market Corridor", "isSynthetic": true },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[80.27738, 13.07774], [80.28062, 13.07774], [80.28062, 13.08026], [80.27738, 13.08026], [80.27738, 13.07774]]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "wardId": "ward-05", "code": "W05", "name": "Ward 05 · Outer Settlement", "isSynthetic": true },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[80.27238, 13.06974], [80.27562, 13.06974], [80.27562, 13.07226], [80.27238, 13.07226], [80.27238, 13.06974]]]]
+      }
+    }
+  ]
+}

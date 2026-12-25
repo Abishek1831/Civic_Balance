@@ -6,66 +6,20 @@ Residents design their own ward in a game-style interface. A deterministic commu
 
 > **Demo data note:** All ward geometries, populations, costs, and SMS/BHASHINI integrations are clearly labelled **synthetic/simulated**. Real in the prototype: simulation engine, scoring engine, OR-Tools optimizer, quadratic voting ledger, approval workflow, and append-only decision log.
 
-## Repository Structure
+## Running the full stack
 
-```text
-Civic_Balance/
-├── frontend/                     # Member 1: Next.js 16 + PixiJS + Leaflet + Playwright E2E
-├── backend/                      # Members 2, 4, 5: FastAPI, PostgreSQL/PostGIS, engines, tests
-│   ├── alembic/                  # 18-table database migration + PostGIS indexes
-│   └── app/
-│       ├── simulation/           # Member 4: D8 flood + daily water-balance engines
-│       ├── scoring/              # Member 4: 5-component rubric scorer + hard gates
-│       ├── optimizer/            # Member 4: OR-Tools CP-SAT Scenarios A/B/C + what-if
-│       ├── explain/              # Member 4: Explainability + rule-based Tamil/English AI fallback
-│       ├── gis/                  # Member 5: Tile-grid builder, validity, coverage, fairness
-│       └── routers/              # Member 2: Full REST API matching Blueprint Section 10
-├── config/                       # Member 3: catalogue.yaml, parameters.yaml, rubric.yaml
-├── data/                         # Members 3 & 5: Synthetic 5-ward GeoJSON, plans, hand-calc tests
-├── docs/                         # Governance, fairness, method note, demo script, UAT checklist
-├── frontend_patches/             # Ready-to-apply fixes for existing frontend/ files
-├── docker-compose.yml            # PostGIS + FastAPI + Next.js full stack
-└── .env.example                  # Safe environment template (no secrets)
-```
+The application uses Next.js and FastAPI with PostgreSQL and PostGIS. Live mode reads wards, plans and accounts from the database. The local frontend also supports a standalone mock mode.
 
-## Quickstart (Option A — Full Stack with Docker Compose)
+Use `docker compose up --build` for the local API and database. In a separate terminal, install the frontend with `pnpm --dir frontend install --frozen-lockfile`. Set `NEXT_PUBLIC_API_MODE=live` and `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` before running `pnpm --dir frontend dev`. Use the local seeded accounts described in [the testing guide](docs/testing.md).
 
-```bash
-cp .env.example .env
-docker compose up --build
-```
+## Deployment
 
-- **Frontend:** http://localhost:3000 (with `NEXT_PUBLIC_API_MODE=live`)
-- **Backend API & Swagger Docs:** http://localhost:8000/docs
-- **PostgreSQL + PostGIS:** `localhost:5432`
+Deploy `main` using the [Render guide](docs/render-deployment.md). For an existing service, switch the linked branch in its settings and retain its database and signing configuration. Verify `/ready` reports a connected database and PostGIS before routing frontend traffic. Keep production seeding disabled.
 
-## Quickstart (Option B — Zero-Docker Local Mode)
+Set the frontend project root to `frontend`, install with `pnpm install --frozen-lockfile` and build with `pnpm build`. Set `NEXT_PUBLIC_API_MODE=live` and `NEXT_PUBLIC_API_BASE_URL` to the HTTPS origin of the Render service at build time. Add the exact frontend origin to Render's `CORS_ORIGINS`. Keep the database connection string and signing key on the backend.
 
-```bash
-# Backend (uses built-in in-memory store seeded from data/ and config/)
-pip install -r backend/requirements.txt
-STORAGE_MODE=memory uvicorn backend.app.main:app --reload --port 8000
+The database-backed GIS adapter currently serves synthetic wards. The Ward 174 elevation dataset is available for future integration.
 
-# Frontend (in another terminal)
-cd frontend && pnpm install
-NEXT_PUBLIC_API_MODE=live NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 pnpm dev
-```
+## Verification
 
-## Running Tests
-
-```bash
-# Backend unit, GIS, optimizer, scoring, and API tests
-python3 -m unittest discover -s backend/tests -v
-
-# Frontend E2E tests (Playwright)
-cd frontend && pnpm test:e2e
-```
-
-## Demo Accounts (Seeded Synthetic Users)
-
-| Role | Email | Password |
-|---|---|---|
-| Resident | `resident@wardwise.local` | `demo1234` |
-| Municipal Officer | `municipal@wardwise.local` | `demo1234` |
-| Analyst | `analyst@wardwise.local` | `demo1234` |
-| Youth Council | `youth@wardwise.local` | `demo1234` |
+Run `python -m pytest` from `backend` with the development requirements installed. Use a local PostGIS instance for database-specific tests. Run `pnpm --dir frontend build` to check the production frontend. For the live browser test, use the local stack with `LIVE_STACK=1` and `DEMO_USER_PASSWORD` set to the local seed password.

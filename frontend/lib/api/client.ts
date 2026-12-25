@@ -24,13 +24,11 @@ import type {
   OptimizationScenarioResult,
   PlanComment,
   PlanInput,
-  PlanPlacement,
   PlanRecord,
   PlanStatus,
   PlanValidationResult,
   RegisterRequest,
   ScoreCard,
-  ScoreComponent,
   SimResult,
   SmsSimulationRecord,
   TrackedProject,
@@ -43,93 +41,6 @@ import type {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyRecord = Record<string, any>;
 
-const SCORE_META: { key: ScoreComponent["key"]; label: string; assumption: string }[] = [
-  { key: "impact", label: "Hydraulic & Service Impact", assumption: "Deterministic D8 runoff & service radius model." },
-  { key: "feasibility", label: "Cost & Delivery Feasibility", assumption: "Catalogue unit costs and crew capacity." },
-  { key: "equity", label: "Equity & Need Reach", assumption: "Infrastructure access need only (never demographic attributes)." },
-  { key: "environment", label: "Environmental Co-Benefits", assumption: "Canopy, cooling, and water conservation estimates." },
-  { key: "support", label: "Community Support (Capped)", assumption: "Quadratic voice credits capped at 10% weight." },
-];
-
-function mapPlacements(raw: AnyRecord[] = []): PlanPlacement[] {
-  return raw.map((p) => ({
-    interventionId: String(p.intervention_id ?? p.interventionId ?? p.type ?? ""),
-    x: Number(p.x ?? p.tile_x ?? 0),
-    y: Number(p.y ?? p.tile_y ?? 0),
-  }));
-}
-
-function toBackendPlacements(placements: PlanPlacement[]) {
-  return placements.map((p) => ({ type: p.interventionId, x: p.x, y: p.y }));
-}
-
-function mapIndicators(sim: AnyRecord): SimResult["indicators"] {
-  const b = sim?.baseline ?? {};
-  const a = sim?.after ?? {};
-  return {
-    householdsFloodedBefore: Number(b.flooded_households ?? 0),
-    householdsFloodedAfter: Number(a.flooded_households ?? 0),
-    waterShortageDaysBefore: Number(b.water_shortage_days ?? 0),
-    waterShortageDaysAfter: Number(a.water_shortage_days ?? 0),
-    wasteCoveragePercentBefore: Number(b.waste_coverage_pct ?? 0),
-    wasteCoveragePercentAfter: Number(a.waste_coverage_pct ?? 0),
-    canopyPercentBefore: Number(b.canopy_pct ?? 0),
-    canopyPercentAfter: Number(a.canopy_pct ?? 0),
-    roadLitPercentBefore: Number(b.lighting_pct ?? 0),
-    roadLitPercentAfter: Number(a.lighting_pct ?? 0),
-  };
-}
-
-function mapSimResult(planId: string, raw: AnyRecord): SimResult {
-  return {
-    planId: String(raw.plan_id ?? planId),
-    isSimulatedEstimate: true,
-    indicators: mapIndicators(raw),
-    waterDepthFrames: raw.replay?.after_frames ?? [],
-  };
-}
-
-function mapScoreCard(planId: string, raw: AnyRecord): ScoreCard {
-  const comps = raw.components ?? {};
-  const weights = raw.weights ?? {};
-  const explanations: string[] = Array.isArray(raw.explanations) ? raw.explanations : [];
-  const hardGates: AnyRecord[] = Array.isArray(raw.hard_gates) ? raw.hard_gates : [];
-  const gateFailures = hardGates.filter((g) => !g.passed).map((g) => String(g.reason ?? g.id));
-  return {
-    planId,
-    totalScore: Number(raw.total_score ?? 0),
-    gatesPassed: Boolean(raw.submittable ?? gateFailures.length === 0),
-    gateFailures,
-    components: SCORE_META.map((m, idx) => {
-      const score = Number(comps[m.key] ?? 0);
-      const weight = Number(weights[m.key] ?? 0);
-      return {
-        key: m.key,
-        label: m.label,
-        score,
-        weight,
-        weightedContribution: Number((score * weight).toFixed(2)),
-        explanation: explanations[idx] ?? `${m.label}: ${score}/100`,
-        assumption: m.assumption,
-      };
-    }),
-  };
-}
-
-function mapPlanRecord(raw: AnyRecord): PlanRecord {
-  return {
-    id: String(raw.id),
-    wardId: String(raw.ward_id),
-    title: String(raw.title),
-    budgetPool: (raw.budget_pool === "csr" ? "csr" : "municipal"),
-    placements: mapPlacements(raw.placements),
-    status: raw.status as PlanStatus,
-    totalCostInr: Number(raw.total_cost_inr ?? 0),
-    estimatedDays: Number(raw.score_card?.estimated_days ?? 0),
-    updatedAt: String(raw.updated_at ?? new Date().toISOString()),
-  };
-}
-
 function mapDecisionAction(action: string): DecisionAction {
   if (action === "approve" || action === "approved") return "approved";
   if (action === "reject" || action === "rejected") return "rejected";
@@ -139,16 +50,16 @@ function mapDecisionAction(action: string): DecisionAction {
 function mapCouncilRecommendation(raw: AnyRecord): CouncilRecommendation {
   return {
     id: String(raw.id),
-    planId: String(raw.plan_id),
-    planTitle: String(raw.plan_title ?? raw.plan_id),
-    wardId: String(raw.ward_id ?? "ward-01"),
-    recommendation: String(raw.stance ?? raw.recommendation ?? "review"),
-    climateLensNotes: String(raw.climate_rationale ?? raw.climateLensNotes ?? ""),
-    submittedBy: String(raw.submitted_by ?? "Youth Council"),
-    createdAt: String(raw.created_at ?? new Date().toISOString()),
-    municipalResponse: raw.municipal_response_text ?? undefined,
-    respondedBy: raw.responded_by ?? undefined,
-    respondedAt: raw.responded_at ?? undefined,
+    planId: String(raw.planId),
+    planTitle: String(raw.planTitle ?? raw.planId),
+    wardId: String(raw.wardId ?? "ward-01"),
+    recommendation: String(raw.recommendation ?? "review"),
+    climateLensNotes: String(raw.climateLens ?? ""),
+    submittedBy: String(raw.reviewerName ?? "Youth Council"),
+    createdAt: String(raw.createdAt ?? new Date().toISOString()),
+    municipalResponse: raw.response?.responseText ?? undefined,
+    respondedBy: raw.response?.responderName ?? undefined,
+    respondedAt: raw.response?.createdAt ?? undefined,
   };
 }
 
@@ -172,7 +83,10 @@ export interface ApiClientConfig {
 export function resolveApiConfig(): ApiClientConfig {
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
   const explicitMode = process.env.NEXT_PUBLIC_API_MODE;
-  const mode = explicitMode === "live" && baseUrl ? "live" : "mock";
+  if (explicitMode === "live" && !baseUrl) {
+    throw new Error("NEXT_PUBLIC_API_BASE_URL is required for live mode.");
+  }
+  const mode = explicitMode === "live" ? "live" : "mock";
   return { mode, baseUrl };
 }
 
@@ -378,7 +292,7 @@ export class CivicApiClient {
         name: input.name,
         email: input.email,
         password: input.password,
-        role: input.role,
+        wardId: input.wardId,
       }),
     });
     return {
@@ -419,7 +333,7 @@ export class CivicApiClient {
       municipalBudgetInr: Number(w.ward_budget_inr ?? w.municipalBudgetInr ?? 0),
       csrPoolInr: Number(w.csr_pool_inr ?? w.csrPoolInr ?? 0),
       needIndex: Number(w.need_index ?? w.needIndex ?? 0),
-      isSynthetic: true,
+      isSynthetic: Boolean(w.isSynthetic ?? true),
     }));
   }
 
@@ -427,67 +341,14 @@ export class CivicApiClient {
     if (this.config.mode === "mock") {
       return buildSyntheticWardGrid(wardId);
     }
-    const raw = await this.request<AnyRecord>(`/api/wards/${wardId}/twin`);
-    const width = Number(raw.width ?? 24);
-    const height = Number(raw.height ?? 16);
-    const existingAssets: string[][] = Array.from({ length: height }, () =>
-      Array.from({ length: width }, () => ""),
-    );
-    if (Array.isArray(raw.existing_assets)) {
-      for (const a of raw.existing_assets as AnyRecord[]) {
-        const ax = Number(a.x);
-        const ay = Number(a.y);
-        if (ay >= 0 && ay < height && ax >= 0 && ax < width) {
-          existingAssets[ay][ax] = String(a.type ?? "");
-        }
-      }
-    }
-    const b: number[] | undefined = Array.isArray(raw.bounds) ? raw.bounds : undefined;
-    return {
-      wardId: String(raw.ward_id ?? wardId),
-      tileSizeMeters: Number(raw.tile_size_m ?? 10),
-      width,
-      height,
-      isSynthetic: Boolean(raw.synthetic ?? true),
-      geoBounds: b && b.length === 4 ? { west: b[0], south: b[1], east: b[2], north: b[3] } : undefined,
-      layers: {
-        elevation: raw.layers?.elevation ?? [],
-        landUse: raw.layers?.land_use ?? [],
-        population: raw.layers?.population ?? [],
-        ownership: raw.layers?.ownership ?? [],
-        existingAssets,
-      },
-    };
+    return this.request<WardTwinGrid>(`/api/wards/${wardId}/twin`);
   }
 
   async getCatalogue(): Promise<InterventionCatalogueItem[]> {
     if (this.config.mode === "mock") {
       return INTERVENTION_CATALOGUE;
     }
-    const res = await this.request<AnyRecord>("/api/catalogue");
-    const items: AnyRecord[] = Array.isArray(res) ? res : (res.interventions ?? []);
-    return items.map((c) => {
-      const rules = c.placement_rules ?? {};
-      const minDistMap = rules.min_distance_m ?? {};
-      const minDistVals = Object.values(minDistMap).map(Number);
-      const forbidden: string[] = Array.isArray(rules.forbidden_land_use) ? rules.forbidden_land_use : [];
-      return {
-        id: String(c.id),
-        name: String(c.name),
-        nameTa: String(c.name_ta ?? c.name),
-        category: c.category,
-        costInr: Number(c.cost_inr ?? 0),
-        buildTimeDays: Number(c.build_time_days ?? 0),
-        effectRadiusMeters: Number(c.effect_radius_m ?? 0),
-        capacity: Number(c.capacity_value ?? 0),
-        placementRules: {
-          publicLandOnly: Boolean(rules.public_land_only ?? true),
-          maxSlopePercent: Number(rules.max_slope_pct ?? 15),
-          minDistanceMeters: minDistVals.length > 0 ? minDistVals[0] : 0,
-          disallowOnBuildingsOrRoads: forbidden.includes("building") || forbidden.includes("road"),
-        },
-      };
-    });
+    return this.request<InterventionCatalogueItem[]>("/api/catalogue");
   }
 
   async validatePlan(plan: PlanInput): Promise<PlanValidationResult> {
@@ -496,28 +357,10 @@ export class CivicApiClient {
       const grid = buildSyntheticWardGrid(ward.id);
       return validatePlanLocally(grid, ward, INTERVENTION_CATALOGUE, plan);
     }
-    const res = await this.request<AnyRecord>("/api/plans/validate", {
+    return this.request<PlanValidationResult>("/api/plans/validate", {
       method: "POST",
-      body: JSON.stringify({
-        ward_id: plan.wardId,
-        title: plan.title || "Draft Plan",
-        budget_pool: plan.budgetPool,
-        placements: toBackendPlacements(plan.placements),
-      }),
+      body: JSON.stringify({ ...plan, title: plan.title || "Draft Plan" }),
     });
-    return {
-      valid: Boolean(res.valid),
-      totalCostInr: Number(res.total_cost_inr ?? 0),
-      budgetLimitInr: Number(res.budget_limit_inr ?? 0),
-      gateFailures: Array.isArray(res.gate_failures) ? res.gate_failures.map(String) : [],
-      placementResults: (res.placement_results ?? []).map((pr: AnyRecord) => ({
-        x: Number(pr.x ?? 0),
-        y: Number(pr.y ?? 0),
-        interventionId: String(pr.type ?? pr.intervention_id ?? ""),
-        valid: Boolean(pr.valid),
-        reason: String(pr.reason ?? ""),
-      })),
-    };
   }
 
   async savePlanDraft(plan: PlanInput, existingPlanId?: string): Promise<PlanRecord> {
@@ -545,25 +388,24 @@ export class CivicApiClient {
     }
 
     if (existingPlanId) {
-      const raw = await this.request<AnyRecord>(`/api/plans/${existingPlanId}`, {
-        method: "PUT",
+      return this.request<PlanRecord>(`/api/plans/${existingPlanId}`, {
+        method: "PATCH",
         body: JSON.stringify({
           title: plan.title,
-          placements: toBackendPlacements(plan.placements),
+          budgetPool: plan.budgetPool,
+          placements: plan.placements,
         }),
       });
-      return mapPlanRecord(raw);
     }
-    const raw = await this.request<AnyRecord>("/api/plans", {
+    return this.request<PlanRecord>("/api/plans", {
       method: "POST",
       body: JSON.stringify({
         ward_id: plan.wardId,
         title: plan.title,
         budget_pool: plan.budgetPool,
-        placements: toBackendPlacements(plan.placements),
+        placements: plan.placements,
       }),
     });
-    return mapPlanRecord(raw);
   }
 
   async submitPlan(planId: string, plan: PlanInput): Promise<PlanRecord> {
@@ -580,31 +422,18 @@ export class CivicApiClient {
       return { ...saved, status: "submitted" };
     }
 
-    const res = await this.request<AnyRecord>(`/api/plans/${planId}/submit`, {
-      method: "POST",
-    });
-    return {
-      id: String(res.id ?? planId),
-      wardId: plan.wardId,
-      title: plan.title,
-      budgetPool: plan.budgetPool,
-      placements: plan.placements,
-      status: (res.status as PlanStatus) ?? "submitted",
-      totalCostInr: 0,
-      estimatedDays: 0,
-      updatedAt: new Date().toISOString(),
-    };
+    return this.request<PlanRecord>(`/api/plans/${planId}/submit`, { method: "POST" });
   }
 
   async simulatePlan(planId: string, plan: PlanInput): Promise<SimResult> {
     if (this.config.mode === "mock") {
       return buildMockSimResult(planId, plan);
     }
-    const saved = await this.savePlanDraft(plan, planId.startsWith("plan-") ? planId : undefined);
-    const raw = await this.request<AnyRecord>(`/api/plans/${saved.id}/simulate`, {
+    const previewId = planId.startsWith("draft-") ? planId : "draft-" + plan.wardId;
+    return this.request<SimResult>(`/api/plans/${previewId}/simulate`, {
       method: "POST",
+      body: JSON.stringify(plan),
     });
-    return mapSimResult(saved.id, raw);
   }
 
   async scorePlan(planId: string, plan: PlanInput): Promise<ScoreCard> {
@@ -612,11 +441,11 @@ export class CivicApiClient {
       const sim = buildMockSimResult(planId, plan);
       return buildMockScoreCard(planId, plan, sim);
     }
-    const saved = await this.savePlanDraft(plan, planId.startsWith("plan-") ? planId : undefined);
-    const raw = await this.request<AnyRecord>(`/api/plans/${saved.id}/score`, {
+    const previewId = planId.startsWith("draft-") ? planId : "draft-" + plan.wardId;
+    return this.request<ScoreCard>(`/api/plans/${previewId}/score`, {
       method: "POST",
+      body: JSON.stringify(plan),
     });
-    return mapScoreCard(saved.id, raw);
   }
 
   async listLeaderboard(
@@ -642,24 +471,7 @@ export class CivicApiClient {
     const params = new URLSearchParams();
     if (wardId) params.set("ward_id", wardId);
     params.set("sort_by", sortBy);
-    const res = await this.request<AnyRecord>(`/api/leaderboard?${params.toString()}`);
-    const items: AnyRecord[] = Array.isArray(res) ? res : (res.plans ?? []);
-    return items.map((p) => {
-      const pid = String(p.id);
-      return {
-        planId: pid,
-        wardId: String(p.ward_id),
-        title: String(p.title),
-        authorName: String(p.author_name ?? "Resident"),
-        budgetPool: p.budget_pool === "csr" ? "csr" : "municipal",
-        totalCostInr: Number(p.total_cost_inr ?? 0),
-        supportVotes: Number(p.support_votes ?? 0),
-        status: p.status as PlanStatus,
-        placements: mapPlacements(p.placements),
-        scoreCard: mapScoreCard(pid, p.score_card ?? {}),
-        indicators: mapIndicators(p.simulation ?? {}),
-      };
-    });
+    return this.request<LeaderboardEntry[]>(`/api/leaderboard?${params.toString()}`);
   }
 
   async getPlanForFork(planId: string): Promise<PlanInput | null> {
@@ -675,10 +487,10 @@ export class CivicApiClient {
     }
     const raw = await this.request<AnyRecord>(`/api/plans/${planId}`);
     return {
-      wardId: String(raw.ward_id),
+      wardId: String(raw.wardId),
       title: `Fork of ${String(raw.title)}`,
-      budgetPool: raw.budget_pool === "csr" ? "csr" : "municipal",
-      placements: mapPlacements(raw.placements),
+      budgetPool: raw.budgetPool === "csr" ? "csr" : "municipal",
+      placements: raw.placements,
     };
   }
 
@@ -718,22 +530,20 @@ export class CivicApiClient {
       return entry;
     }
 
-    const backendAction =
-      action === "approved" ? "approve" : action === "rejected" ? "reject" : "defer";
     const raw = await this.request<AnyRecord>("/api/decisions", {
       method: "POST",
-      body: JSON.stringify({ plan_id: planId, action: backendAction, reason: reason.trim() }),
+      body: JSON.stringify({ plan_id: planId, action, reason: reason.trim() }),
     });
     return {
       id: String(raw.id),
-      planId: String(raw.plan_id ?? planId),
-      planTitle: String(raw.plan_title ?? planId),
-      wardId: String(raw.ward_id ?? ""),
+      planId: String(raw.planId ?? planId),
+      planTitle: String(raw.planTitle ?? planId),
+      wardId: String(raw.wardId ?? ""),
       action: mapDecisionAction(String(raw.action ?? action)),
       reason: String(raw.reason ?? reason.trim()),
-      planScore: Number(raw.score_snapshot ?? 0),
-      officerName: String(raw.officer ?? "Municipal Officer"),
-      createdAt: String(raw.timestamp ?? new Date().toISOString()),
+      planScore: Number(raw.planScore ?? 0),
+      officerName: String(raw.officerName ?? "Municipal Officer"),
+      createdAt: String(raw.createdAt ?? new Date().toISOString()),
     };
   }
 
@@ -741,19 +551,7 @@ export class CivicApiClient {
     if (this.config.mode === "mock") {
       return [...this.mockDecisionLog];
     }
-    const res = await this.request<AnyRecord>("/api/decision-log");
-    const items: AnyRecord[] = Array.isArray(res) ? res : (res.entries ?? []);
-    return items.map((d) => ({
-      id: String(d.id),
-      planId: String(d.plan_id),
-      planTitle: String(d.plan_title ?? d.plan_id),
-      wardId: String(d.ward_id ?? ""),
-      action: mapDecisionAction(String(d.action)),
-      reason: String(d.reason),
-      planScore: Number(d.score_snapshot ?? 0),
-      officerName: String(d.officer ?? "Municipal Officer"),
-      createdAt: String(d.timestamp ?? d.created_at ?? new Date().toISOString()),
-    }));
+    return this.request<DecisionLogEntry[]>("/api/decision-log");
   }
 
   async runOptimization(
@@ -762,14 +560,18 @@ export class CivicApiClient {
     if (this.config.mode === "mock") {
       return buildMockOptimization(request);
     }
-    const raw = await this.request<AnyRecord>("/api/optimization/run", {
+    const raw = await this.request<AnyRecord>("/api/optimization/compare", {
       method: "POST",
       body: JSON.stringify({
-        budget_inr: request.budgetInr,
+        budgetLimitInr: request.budgetInr,
         min_high_need_wards: request.minHighNeedWards,
       }),
     });
-    const scenMap: AnyRecord = raw.scenarios ?? {};
+    const scenMap: AnyRecord = {
+      A_popularity: raw.scenarios.popularity,
+      B_need: raw.scenarios.need,
+      C_balanced: raw.scenarios.balanced,
+    };
     const order: OptimizationScenarioKey[] = ["A_popularity", "B_need", "C_balanced"];
     const labels: Record<OptimizationScenarioKey, { label: string; summary: string }> = {
       A_popularity: { label: "Scenario A · Popularity", summary: "Maximizes resident support votes" },
@@ -780,38 +582,38 @@ export class CivicApiClient {
       .filter((k) => k in scenMap)
       .map((k) => {
         const s = scenMap[k];
-        const plans: AnyRecord[] = Array.isArray(s.selected_plans) ? s.selected_plans : [];
+        const plans: AnyRecord[] = Array.isArray(s.selectedPlans) ? s.selectedPlans : [];
         const avgScore =
           plans.length > 0
-            ? Number((plans.reduce((acc, p) => acc + Number(p.total_score ?? 0), 0) / plans.length).toFixed(1))
+            ? Number((plans.reduce((acc, p) => acc + Number(p.planScore ?? 0), 0) / plans.length).toFixed(1))
             : 0;
-        const wardsCovered = new Set(plans.map((p) => p.ward_id)).size;
+        const wardsCovered = new Set(plans.map((p) => p.wardId)).size;
         return {
           key: k,
           label: labels[k].label,
           objectiveSummary: labels[k].summary,
-          totalCostInr: Number(s.total_cost_inr ?? 0),
+          totalCostInr: Number(s.totalCostInr ?? 0),
           wardsCovered,
-          householdsHelped: wardsCovered * 420,
+          householdsHelped: plans.reduce((sum, p) => sum + p.estimatedHouseholdsBenefited, 0),
           averagePlanScore: avgScore,
           selectedPlans: plans.map((p) => ({
-            planId: String(p.id),
-            wardId: String(p.ward_id),
+            planId: String(p.planId),
+            wardId: String(p.wardId),
             title: String(p.title),
-            costInr: Number(p.total_cost_inr ?? 0),
-            planScore: Number(p.total_score ?? 0),
-            supportVotes: Number(p.support_votes ?? 0),
+            costInr: Number(p.costInr ?? 0),
+            planScore: Number(p.planScore ?? 0),
+            supportVotes: Number(p.supportVotes ?? 0),
           })),
         };
       });
     const balanced = scenMap.C_balanced;
-    const feasible = balanced ? balanced.status !== "infeasible" : true;
+    const feasible = balanced ? balanced.feasible : true;
     return {
       feasible,
-      budgetInr: Number(raw.budget_inr ?? request.budgetInr),
+      budgetInr: Number(raw.budgetLimitInr ?? request.budgetInr),
       minHighNeedWards: Number(raw.min_high_need_wards ?? request.minHighNeedWards),
-      infeasibilityReason: balanced?.infeasibility_report ?? undefined,
-      tradeoffExplanation: String(raw.explanation ?? ""),
+      infeasibilityReason: balanced?.infeasibilityReason ?? undefined,
+      tradeoffExplanation: raw.differencesSummary.join(" "),
       scenarios,
     };
   }
@@ -821,37 +623,46 @@ export class CivicApiClient {
       return buildMockFairnessAudit(budgetInr);
     }
     const [raw, wards] = await Promise.all([
-      this.request<AnyRecord>("/api/analytics/fairness"),
+      this.request<AnyRecord>("/api/analytics/fairness?include_geojson=true"),
       this.request<AnyRecord>("/api/wards"),
     ]);
     const wardBounds = new Map<string, number[]>();
     const wardCodes = new Map<string, string>();
-    for (const w of (wards.wards ?? []) as AnyRecord[]) {
+    for (const feature of raw.geojson?.features ?? []) {
+      const points = feature.geometry?.coordinates?.[0];
+      if (!points?.length || !Array.isArray(points[0])) continue;
+      const xs = points.map((point: number[]) => point[0]);
+      const ys = points.map((point: number[]) => point[1]);
+      wardBounds.set(String(feature.id ?? feature.properties?.id), [
+        Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys),
+      ]);
+    }
+    for (const w of (Array.isArray(wards) ? wards : wards.wards ?? []) as AnyRecord[]) {
       if (Array.isArray(w.bounds)) wardBounds.set(String(w.id), w.bounds);
       wardCodes.set(String(w.id), String(w.code ?? ""));
     }
     return {
       budgetInr,
-      giniCoverage: Number(raw.gini_coverage ?? 0),
-      top2SpendSharePercent: Number(raw.top2_spend_share ?? 0),
-      unfundedHighNeedWards: Array.isArray(raw.unfunded_high_need_wards) ? raw.unfunded_high_need_wards : [],
+      giniCoverage: Number(raw.giniOfCoverage ?? 0),
+      top2SpendSharePercent: Number(raw.topTwoWardsSpendShare ?? 0) * 100,
+      unfundedHighNeedWards: Array.isArray(raw.highNeedWardsWithoutFundedPlans) ? raw.highNeedWardsWithoutFundedPlans : [],
       warnings: Array.isArray(raw.warnings)
         ? raw.warnings.map((w) =>
             typeof w === "string" ? w : String((w as AnyRecord)?.message ?? ""),
           )
         : [],
-      wards: ((raw.wards ?? []) as AnyRecord[]).map((w) => {
-        const wid = String(w.ward_id);
+      wards: ((raw.wardBreakdown ?? []) as AnyRecord[]).map((w) => {
+        const wid = String(w.wardId);
         const b = wardBounds.get(wid) ?? [80.22, 13.04, 80.25, 13.07];
         return {
           wardId: wid,
           code: wardCodes.get(wid) ?? wid.toUpperCase(),
-          name: String(w.ward_name ?? wid),
-          needIndex: Number(w.need_index ?? 0),
-          fundedSpendInr: Number(w.spend_inr ?? 0),
-          needCoverageRatio: Number(w.need_coverage_ratio ?? 0),
-          totalPlansCount: 3,
-          selectedPlansCount: w.funded ? 1 : 0,
+          name: String(w.wardName ?? wid),
+          needIndex: Number(w.needIndex ?? 0),
+          fundedSpendInr: Number(w.allocatedInr ?? 0),
+          needCoverageRatio: Number(w.needCoverageRatio ?? 0),
+          totalPlansCount: w.submittedPlansCount,
+          selectedPlansCount: w.fundedPlansCount,
           bounds: { west: b[0], south: b[1], east: b[2], north: b[3] },
         };
       }),
@@ -865,12 +676,12 @@ export class CivicApiClient {
         votesByPlan: { ...this.mockWallet.votesByPlan },
       };
     }
-    const raw = await this.request<AnyRecord>("/api/endorsements/wallet");
+    const raw = await this.request<AnyRecord>("/api/voting/credits");
     return {
-      totalCredits: Number(raw.total_credits ?? 25),
-      remainingCredits: Number(raw.remaining_credits ?? 25),
-      perPlanVoteCap: Number(raw.per_plan_vote_cap ?? 5),
-      votesByPlan: (raw.votes_by_plan ?? {}) as Record<string, number>,
+      totalCredits: Number(raw.creditsAllocated ?? 25),
+      remainingCredits: Number(raw.creditsRemaining ?? 25),
+      perPlanVoteCap: Number(raw.perPlanVoteCap ?? 5),
+      votesByPlan: Object.fromEntries(raw.endorsements.map((e: AnyRecord) => [e.planId, e.votes])),
     };
   }
 
@@ -914,7 +725,7 @@ export class CivicApiClient {
     }
     await this.request<AnyRecord>(`/api/plans/${planId}/endorse`, {
       method: "POST",
-      body: JSON.stringify({ votes }),
+      body: JSON.stringify({ votes, idempotencyKey: crypto.randomUUID() }),
     });
     return this.getEndorsementWallet();
   }
@@ -923,16 +734,7 @@ export class CivicApiClient {
     if (this.config.mode === "mock") {
       return this.mockComments.filter((c) => c.planId === planId);
     }
-    const res = await this.request<AnyRecord>(`/api/plans/${planId}/comments`);
-    const items: AnyRecord[] = Array.isArray(res) ? res : (res.comments ?? []);
-    return items.map((c) => ({
-      id: String(c.id),
-      planId: String(c.plan_id ?? planId),
-      authorName: String(c.author_name ?? "Resident"),
-      language: c.language === "ta" ? "ta" : "en",
-      body: String(c.text ?? c.body ?? ""),
-      createdAt: String(c.created_at ?? new Date().toISOString()),
-    }));
+    return this.request<PlanComment[]>(`/api/plans/${planId}/comments`);
   }
 
   async postPlanComment(
@@ -958,33 +760,25 @@ export class CivicApiClient {
       this.mockComments = [comment, ...this.mockComments];
       return comment;
     }
-    const c = await this.request<AnyRecord>(`/api/plans/${planId}/comments`, {
+    return this.request<PlanComment>(`/api/plans/${planId}/comments`, {
       method: "POST",
-      body: JSON.stringify({ language, text: body.trim() }),
+      body: JSON.stringify({ language, body: body.trim() }),
     });
-    return {
-      id: String(c.id),
-      planId: String(c.plan_id ?? planId),
-      authorName: String(c.author_name ?? "Resident"),
-      language: c.language === "ta" ? "ta" : "en",
-      body: String(c.text ?? body.trim()),
-      createdAt: String(c.created_at ?? new Date().toISOString()),
-    };
   }
 
   async listSmsLog(): Promise<SmsSimulationRecord[]> {
     if (this.config.mode === "mock") {
       return [...this.mockSmsLog];
     }
-    const res = await this.request<AnyRecord>("/api/sms/log");
+    const res = await this.request<AnyRecord>("/api/sms/logs");
     const items: AnyRecord[] = Array.isArray(res) ? res : (res.messages ?? []);
     return items.map((m) => ({
       id: String(m.id),
       phoneMasked: String(m.phone_masked ?? "******0000"),
-      command: String(m.incoming ?? m.command ?? ""),
-      reply: String(m.reply ?? ""),
+      command: String(m.rawMessage ?? m.command ?? ""),
+      reply: String(m.replyMessage ?? ""),
       isSimulated: true,
-      createdAt: String(m.timestamp ?? m.created_at ?? new Date().toISOString()),
+      createdAt: String(m.createdAt ?? m.created_at ?? new Date().toISOString()),
     }));
   }
 
@@ -1021,15 +815,15 @@ export class CivicApiClient {
     const masked = phone.length >= 4 ? `******${phone.slice(-4)}` : "******0000";
     const m = await this.request<AnyRecord>("/api/sms/simulate", {
       method: "POST",
-      body: JSON.stringify({ phone_masked: masked, message: command.trim() }),
+      body: JSON.stringify({ phoneNumber: phone, message: command.trim() }),
     });
     return {
-      id: String(m.id),
-      phoneMasked: String(m.phone_masked ?? masked),
+      id: String(m.logId),
+      phoneMasked: masked,
       command: String(m.incoming ?? command.trim()),
-      reply: String(m.reply ?? ""),
+      reply: String(m.replyMessage ?? ""),
       isSimulated: true,
-      createdAt: String(m.timestamp ?? new Date().toISOString()),
+      createdAt: String(m.createdAt ?? new Date().toISOString()),
     };
   }
 
@@ -1037,7 +831,7 @@ export class CivicApiClient {
     if (this.config.mode === "mock") {
       return [...this.mockCouncilRecommendations];
     }
-    const res = await this.request<AnyRecord>("/api/council/recommendations");
+    const res = await this.request<AnyRecord>("/api/council/reviews");
     const items: AnyRecord[] = Array.isArray(res) ? res : (res.recommendations ?? []);
     return items.map(mapCouncilRecommendation);
   }
@@ -1078,12 +872,12 @@ export class CivicApiClient {
       ];
       return entry;
     }
-    const raw = await this.request<AnyRecord>("/api/council/recommendations", {
+    const raw = await this.request<AnyRecord>("/api/council/reviews", {
       method: "POST",
       body: JSON.stringify({
         plan_id: planId,
-        stance: "modify",
-        climate_rationale: `${recommendation.trim()} — ${climateLensNotes.trim()}`,
+        recommendation: recommendation.trim(),
+        climateLens: climateLensNotes.trim(),
       }),
     });
     return mapCouncilRecommendation(raw);
@@ -1130,10 +924,10 @@ export class CivicApiClient {
       return updated;
     }
     const raw = await this.request<AnyRecord>(
-      `/api/council/recommendations/${recommendationId}/respond`,
+      `/api/council/reviews/${recommendationId}/respond`,
       {
         method: "POST",
-        body: JSON.stringify({ status: "accepted", response_text: responseText.trim() }),
+        body: JSON.stringify({ decisionAlignment: "accepted", responseText: responseText.trim() }),
       },
     );
     return mapCouncilRecommendation(raw);
@@ -1146,18 +940,18 @@ export class CivicApiClient {
     const res = await this.request<AnyRecord>("/api/projects");
     const items: AnyRecord[] = Array.isArray(res) ? res : (res.projects ?? []);
     return items.map((p) => ({
-      id: String(p.plan_id),
-      planId: String(p.plan_id),
-      title: String(p.title ?? p.plan_id),
-      wardId: String(p.ward_id),
-      status: Number(p.progress_pct ?? 0) >= 100 ? "completed" : "in_progress",
-      plannedSpendInr: Number(p.planned_budget_inr ?? 0),
-      actualSpendInr: Number(p.actual_spend_inr ?? 0),
+      id: String(p.id),
+      planId: String(p.planId),
+      title: String(p.planTitle ?? p.planId),
+      wardId: String(p.wardId),
+      status: Number(p.completionPercent ?? 0) >= 100 ? "completed" : "in_progress",
+      plannedSpendInr: Number(p.plannedExpenditureInr ?? 0),
+      actualSpendInr: Number(p.actualExpenditureInr ?? 0),
       milestones: ((p.milestones ?? []) as AnyRecord[]).map((m) => ({
         id: String(m.id),
         title: String(m.name ?? m.title ?? ""),
         status: m.status,
-        targetDate: String(m.target_date ?? "2027-01-15"),
+        targetDate: String(m.targetDate ?? ""),
       })),
       outcomes: {
         estimated: String(p.outcome_labels?.estimated ?? ""),
@@ -1177,7 +971,7 @@ export class CivicApiClient {
       id: String(n.id),
       title: String(n.title ?? "Civic Balance Update"),
       body: String(n.message ?? n.body ?? ""),
-      read: Boolean(n.read ?? false),
+      read: Boolean(n.isRead ?? false),
       createdAt: String(n.created_at ?? n.createdAt ?? new Date().toISOString()),
     }));
   }
@@ -1187,17 +981,8 @@ export class CivicApiClient {
       this.mockNotifications = this.mockNotifications.map((n) => ({ ...n, read: true }));
       return [...this.mockNotifications];
     }
-    const res = await this.request<AnyRecord>("/api/notifications/read-all", {
-      method: "POST",
-    });
-    const items: AnyRecord[] = Array.isArray(res) ? res : (res.notifications ?? []);
-    return items.map((n) => ({
-      id: String(n.id),
-      title: String(n.title ?? "Civic Balance Update"),
-      body: String(n.message ?? n.body ?? ""),
-      read: Boolean(n.read ?? true),
-      createdAt: String(n.created_at ?? n.createdAt ?? new Date().toISOString()),
-    }));
+    await this.request("/api/notifications/read-all", { method: "POST" });
+    return this.listNotifications();
   }
 }
 
