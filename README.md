@@ -14,9 +14,14 @@ Use `docker compose up --build` for the local API and database. In a separate te
 
 ## Deployment
 
-Deploy `main` using the [Render guide](docs/render-deployment.md). For an existing service, switch the linked branch in its settings and retain its database and signing configuration. Verify `/ready` reports a connected database and PostGIS before routing frontend traffic. Keep production seeding disabled.
+Deploy `main` using the [Render Blueprint](render.yaml) and [Render guide](docs/render-deployment.md). For an existing service, switch the linked branch in its settings and retain its database and signing configuration. Verify `/ready` reports a connected database and PostGIS before routing frontend traffic. Keep production seeding disabled (`ALLOW_DEMO_SEED=false`).
 
 Set the frontend project root to `frontend`, install with `pnpm install --frozen-lockfile` and build with `pnpm build`. Set `NEXT_PUBLIC_API_MODE=live` and `NEXT_PUBLIC_API_BASE_URL` to the HTTPS origin of the Render service at build time. Add the exact frontend origin to Render's `CORS_ORIGINS`. Keep the database connection string and signing key on the backend.
+
+### Pre-Demo Checklist
+- Confirm `GET https://<render-url>/health` and `GET https://<render-url>/ready` both return `200 OK`.
+- Open the Vercel URL once 1–2 minutes before presenting to avoid Render free-tier cold start delay.
+- Walk through the recommended flow in the [Judge Demo Guide](docs/judge-demo-guide.md).
 
 The database-backed GIS adapter currently serves synthetic wards. The Ward 174 elevation dataset is available for future integration.
 
