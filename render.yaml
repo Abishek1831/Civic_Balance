@@ -1,0 +1,36 @@
+# Render Blueprint for CIVIC-BALANCE · WARDWISE Backend (Free Tier)
+# Docs: docs/render-deployment.md
+# All credentials must be entered securely in the Render Dashboard (never commit secrets).
+
+services:
+  - type: web
+    name: wardwise-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /ready
+    autoDeploy: false
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: ALLOW_DEMO_SEED
+        value: "false"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "7"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

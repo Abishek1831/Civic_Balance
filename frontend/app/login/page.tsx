@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { ApiClientError } from "@/lib/api/client";
 import type { UserRole } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { resolveApiConfig } from "@/lib/api/client";
 import { getHomeRouteForRole, ROLE_LABELS } from "@/lib/auth/roles";
 
 const DEMO_ROLES: { role: UserRole; email: string }[] = [
@@ -16,6 +17,7 @@ const DEMO_ROLES: { role: UserRole; email: string }[] = [
 
 export default function LoginPage() {
   const { login, register } = useAuth();
+  const isMock = resolveApiConfig().mode === "mock";
   const router = useRouter();
 
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -162,7 +164,7 @@ export default function LoginPage() {
             />
           </div>
 
-          {mode === "register" && (
+          {isMock && mode === "register" && (
             <div>
               <label htmlFor="role" className="block text-sm font-medium text-[var(--foreground)]">
                 Role
@@ -197,7 +199,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 border-t border-[var(--civic-slate-200)] pt-4">
+        {isMock && <div className="mt-6 border-t border-[var(--civic-slate-200)] pt-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[var(--civic-slate-600)]">
             Quick demo sign-in (synthetic)
           </p>
@@ -214,7 +216,7 @@ export default function LoginPage() {
               </button>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </main>
   );

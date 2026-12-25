@@ -1,0 +1,114 @@
+{
+  "_warning": "MOCK FIXTURES ONLY — clearly separated from production API results. Use docs/openapi.json for exact schema contracts.",
+  "isMock": true,
+  "isSynthetic": true,
+  "generatedBy": "Member 2 (CIVIC-BALANCE / WARDWISE)",
+  "errorExamples": {
+    "unauthorized": {
+      "code": "UNAUTHORIZED",
+      "message": "Authentication credentials were not provided.",
+      "details": { "requestId": "req-mock-401" }
+    },
+    "forbidden": {
+      "code": "FORBIDDEN",
+      "message": "You do not have permission to perform this action.",
+      "details": { "requiredRoles": ["municipal"], "currentRole": "resident", "requestId": "req-mock-403" }
+    },
+    "planGateFailed": {
+      "code": "PLAN_GATE_FAILED",
+      "message": "Missing dependency: Catchment Tank Connection requires rainwater-tank in the same plan.",
+      "details": { "gateFailures": ["Missing dependency: Catchment Tank Connection requires rainwater-tank in the same plan."] }
+    },
+    "insufficientCredits": {
+      "code": "INSUFFICIENT_CREDITS",
+      "message": "Casting 5 votes costs 25 credits, but only 16 remain.",
+      "details": { "requestedVotes": 5, "creditCost": 25, "creditsRemaining": 16 }
+    }
+  },
+  "samplePayloads": {
+    "planInput": {
+      "wardId": "ward-01",
+      "title": "Drainage First + Bio-Swale",
+      "description": "Targets lowland ponding near market road.",
+      "budgetPool": "municipal",
+      "visibility": "public",
+      "placements": [
+        { "interventionId": "storm-drain", "x": 8, "y": 7 },
+        { "interventionId": "bio-swale", "x": 9, "y": 7 },
+        { "interventionId": "rainwater-tank", "x": 10, "y": 7 },
+        { "interventionId": "percolation-pit", "x": 11, "y": 8 }
+      ]
+    },
+    "validationResult": {
+      "valid": true,
+      "totalCostInr": 545000,
+      "budgetLimitInr": 1200000,
+      "gateFailures": [],
+      "missingDependencies": [],
+      "placementResults": [
+        { "x": 8, "y": 7, "interventionId": "storm-drain", "valid": true, "reason": "Valid public land" }
+      ],
+      "validatorSource": "m2-reference-gis-adapter"
+    },
+    "endorseRequest": {
+      "votes": 3,
+      "idempotencyKey": "client-uuid-example-001"
+    },
+    "endorseResponse": {
+      "endorsementId": "end-mock-01",
+      "roundId": "round-2026-q4",
+      "planId": "plan-w01-drainage",
+      "votes": 3,
+      "creditCost": 9,
+      "creditsRemaining": 91,
+      "planTotalSupportVotes": 63,
+      "idempotentReplay": false
+    },
+    "optimizationRequest": {
+      "scenarioType": "balanced",
+      "budgetPool": "municipal",
+      "budgetLimitInr": 5000000,
+      "minHighNeedWards": 2,
+      "highNeedThreshold": 0.8,
+      "maxConcurrentCrews": 3,
+      "onePlanPerWard": true
+    },
+    "decisionCreateRequest": {
+      "planId": "plan-w01-drainage",
+      "action": "approved",
+      "reason": "Highest flood-reduction score per rupee in Ward 01 lowland basin."
+    },
+    "decisionRecord": {
+      "id": "dec-mock-01",
+      "planId": "plan-w01-drainage",
+      "planTitle": "Drainage First + Bio-Swale",
+      "wardId": "ward-01",
+      "action": "approved",
+      "entityType": "plan",
+      "entityId": "plan-w01-drainage",
+      "previousState": "submitted",
+      "newState": "approved",
+      "reason": "Highest flood-reduction score per rupee in Ward 01 lowland basin.",
+      "planScore": 76.3,
+      "officerName": "Commissioner R. Selvam",
+      "actorRole": "municipal",
+      "scenarioId": null,
+      "requestId": "req-mock-dec",
+      "createdAt": "2026-12-21T09:00:00Z"
+    },
+    "smsSimulateRequest": {
+      "phoneNumber": "+919876543210",
+      "message": "STATUS plan-w01-drainage"
+    },
+    "smsSimulateResponse": {
+      "logId": "sms-mock-01",
+      "command": "STATUS",
+      "status": "processed",
+      "replyMessage": "[SIMULATED] Plan 'Drainage First + Bio-Swale' (ward-01) status: submitted, support votes: 60.",
+      "parsedPayload": { "rawTokens": ["STATUS", "plan-w01-drainage"], "planId": "plan-w01-drainage" },
+      "isSimulated": true,
+      "disclaimer": "SIMULATED SMS gateway only — no real telecom or IVR integration.",
+      "createdAt": "2026-12-21T09:05:00Z"
+    }
+  }
+}
