@@ -51,8 +51,14 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const session = await login({ email: demoEmail, password: "demo-password" });
+      const session = await login({ email: demoEmail, password: "demo1234" });
       router.push(getHomeRouteForRole(session.user.role));
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setError(err.message);
+      } else {
+        setError("Unable to reach demo authentication service. Check that the backend is running.");
+      }
     } finally {
       setSubmitting(false);
     }

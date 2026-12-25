@@ -18,14 +18,14 @@ export default function LandingPage() {
   useEffect(() => {
     const el = workflowRef.current;
     if (!el) return;
- if (
-  typeof window === "undefined" ||
-  !("IntersectionObserver" in window) ||
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-  setWorkflowVisible(true);
-  return;
-}
+    if (
+      typeof window === "undefined" ||
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const rafId = window.requestAnimationFrame(() => setWorkflowVisible(true));
+      return () => window.cancelAnimationFrame(rafId);
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

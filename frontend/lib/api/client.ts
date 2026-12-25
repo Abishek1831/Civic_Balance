@@ -1,3 +1,28 @@
+import {
+  adaptAuthSession,
+  adaptCatalogue,
+  adaptComment,
+  adaptCouncilRecommendation,
+  adaptDecisionLogEntry,
+  adaptFairnessAudit,
+  adaptLeaderboard,
+  adaptNotification,
+  adaptOptimizationComparison,
+  adaptPlanInput,
+  adaptPlanRecord,
+  adaptScoreCard,
+  adaptSimResult,
+  adaptSmsRecord,
+  adaptTrackedProject,
+  adaptUser,
+  adaptValidationResult,
+  adaptWallet,
+  adaptWards,
+  adaptWardTwin,
+  extractApiErrorMessage,
+  toBackendDecisionAction,
+  toBackendPlacements,
+} from "./adapters";
 import { buildSyntheticWardGrid, INTERVENTION_CATALOGUE } from "./builderFixtures";
 import { buildMockSession, DEMO_USERS, SYNTHETIC_WARDS } from "./fixtures";
 import { buildMockFairnessAudit } from "./fairnessFixtures";
@@ -35,6 +60,8 @@ import type {
   WardTwinGrid,
 } from "./types";
 
+type JsonObj = Record<string, unknown>;
+
 export class ApiClientError extends Error {
   readonly status: number;
   readonly payload: ApiErrorPayload;
@@ -67,6 +94,11 @@ function inferRoleFromEmail(email: string): UserRole {
   return "resident";
 }
 
+function maskPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length >= 4 ? `******${digits.slice(-4)}` : "******0000";
+}
+
 export class CivicApiClient {
   private readonly config: ApiClientConfig;
   private token: string | null = null;
@@ -84,10 +116,11 @@ export class CivicApiClient {
       createdAt: "2026-12-20T09:30:00.000Z",
     },
   ];
+  // Synced with config/rubric.yaml (100 credits/round, max 5 votes/plan = 25 credits max per plan)
   private mockWallet: EndorsementWallet = {
-    totalCredits: 25,
-    remainingCredits: 25,
-    perPlanVoteCap: 4,
+    totalCredits: 100,
+    remainingCredits: 100,
+    perPlanVoteCap: 5,
     votesByPlan: {},
   };
   private mockSupportAdditions = new Map<string, number>();
@@ -173,13 +206,33 @@ export class CivicApiClient {
     this.token = token;
   }
 
+  private getEffectiveToken(): string | null {
+    if (this.token) return this.token;
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem("civic_balance_session");
+        if (raw) {
+          const parsed = JSON.parse(raw) as { accessToken?: string };
+          if (parsed?.accessToken) {
+            this.token = parsed.accessToken;
+            return this.token;
+          }
+        }
+      } catch {
+        // Ignore malformed localStorage entry
+      }
+    }
+    return null;
+  }
+
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const headers = new Headers(init.headers);
     if (!headers.has("Content-Type") && init.body) {
       headers.set("Content-Type", "application/json");
     }
-    if (this.token) {
-      headers.set("Authorization", `Bearer ${this.token}`);
+    const token = this.getEffectiveToken();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
     }
 
     const res = await fetch(`${this.config.baseUrl}${path}`, {
@@ -193,14 +246,13 @@ export class CivicApiClient {
         message: res.statusText || "Request failed",
       };
       try {
-        const parsed = (await res.json()) as Partial<ApiErrorPayload>;
-        if (parsed.message) {
-          payload = {
-            code: parsed.code ?? payload.code,
-            message: parsed.message,
-            details: parsed.details,
-          };
-        }
+        const parsed = (await res.json()) as JsonObj;
+        const message = extractApiErrorMessage(parsed, payload.message);
+        payload = {
+          code: typeof parsed.error === "string" ? parsed.error : typeof parsed.code === "string" ? parsed.code : payload.code,
+          message,
+          details: parsed,
+        };
       } catch {
         // Keep fallback HTTP error payload when body is not JSON.
       }
@@ -222,10 +274,11 @@ export class CivicApiClient {
       return buildMockSession(role, undefined, input.email);
     }
 
-    return this.request<AuthSession>("/api/auth/login", {
+    const raw = await this.request<JsonObj>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify(input),
     });
+    return adaptAuthSession(raw);
   }
 
   async register(input: RegisterRequest): Promise<AuthSession> {
@@ -243,10 +296,16 @@ export class CivicApiClient {
       return session;
     }
 
-    return this.request<AuthSession>("/api/auth/register", {
+    const raw = await this.request<JsonObj>("/api/auth/register", {
       method: "POST",
-      body: JSON.stringify(input),
+      body: JSON.stringify({
+        name: input.name,
+        email: input.email,
+        password: input.password,
+        role: input.role,
+      }),
     });
+    return adaptAuthSession(raw);
   }
 
   async getCurrentUser(): Promise<User> {
@@ -261,28 +320,32 @@ export class CivicApiClient {
       return DEMO_USERS[role];
     }
 
-    return this.request<User>("/api/auth/me");
+    const raw = await this.request<JsonObj>("/api/auth/me");
+    return adaptUser(raw);
   }
 
   async listWards(): Promise<WardSummary[]> {
     if (this.config.mode === "mock") {
       return SYNTHETIC_WARDS;
     }
-    return this.request<WardSummary[]>("/api/wards");
+    const raw = await this.request<unknown>("/api/wards");
+    return adaptWards(raw);
   }
 
   async getWardTwin(wardId: string): Promise<WardTwinGrid> {
     if (this.config.mode === "mock") {
       return buildSyntheticWardGrid(wardId);
     }
-    return this.request<WardTwinGrid>(`/api/wards/${wardId}/twin`);
+    const raw = await this.request<JsonObj>(`/api/wards/${wardId}/twin`);
+    return adaptWardTwin(raw);
   }
 
   async getCatalogue(): Promise<InterventionCatalogueItem[]> {
     if (this.config.mode === "mock") {
       return INTERVENTION_CATALOGUE;
     }
-    return this.request<InterventionCatalogueItem[]>("/api/catalogue");
+    const raw = await this.request<unknown>("/api/catalogue");
+    return adaptCatalogue(raw);
   }
 
   async validatePlan(plan: PlanInput): Promise<PlanValidationResult> {
@@ -291,10 +354,16 @@ export class CivicApiClient {
       const grid = buildSyntheticWardGrid(ward.id);
       return validatePlanLocally(grid, ward, INTERVENTION_CATALOGUE, plan);
     }
-    return this.request<PlanValidationResult>("/api/plans/validate", {
+    const raw = await this.request<JsonObj>("/api/plans/validate", {
       method: "POST",
-      body: JSON.stringify(plan),
+      body: JSON.stringify({
+        ward_id: plan.wardId,
+        title: plan.title,
+        budget_pool: plan.budgetPool,
+        placements: toBackendPlacements(plan.placements),
+      }),
     });
+    return adaptValidationResult(raw);
   }
 
   async savePlanDraft(plan: PlanInput, existingPlanId?: string): Promise<PlanRecord> {
@@ -322,15 +391,25 @@ export class CivicApiClient {
     }
 
     if (existingPlanId) {
-      return this.request<PlanRecord>(`/api/plans/${existingPlanId}`, {
+      const raw = await this.request<JsonObj>(`/api/plans/${existingPlanId}`, {
         method: "PUT",
-        body: JSON.stringify(plan),
+        body: JSON.stringify({
+          title: plan.title,
+          placements: toBackendPlacements(plan.placements),
+        }),
       });
+      return adaptPlanRecord(raw);
     }
-    return this.request<PlanRecord>("/api/plans", {
+    const raw = await this.request<JsonObj>("/api/plans", {
       method: "POST",
-      body: JSON.stringify(plan),
+      body: JSON.stringify({
+        ward_id: plan.wardId,
+        title: plan.title,
+        budget_pool: plan.budgetPool,
+        placements: toBackendPlacements(plan.placements),
+      }),
     });
+    return adaptPlanRecord(raw);
   }
 
   async submitPlan(planId: string, plan: PlanInput): Promise<PlanRecord> {
@@ -347,19 +426,23 @@ export class CivicApiClient {
       return { ...saved, status: "submitted" };
     }
 
-    return this.request<PlanRecord>(`/api/plans/${planId}/submit`, {
+    const raw = await this.request<JsonObj>(`/api/plans/${planId}/submit`, {
       method: "POST",
     });
+    return adaptPlanRecord(raw);
   }
 
   async simulatePlan(planId: string, plan: PlanInput): Promise<SimResult> {
     if (this.config.mode === "mock") {
       return buildMockSimResult(planId, plan);
     }
-    return this.request<SimResult>(`/api/plans/${planId}/simulate`, {
+    const raw = await this.request<JsonObj>(`/api/plans/${planId}/simulate`, {
       method: "POST",
-      body: JSON.stringify(plan),
+      body: JSON.stringify({
+        placements: toBackendPlacements(plan.placements),
+      }),
     });
+    return adaptSimResult(planId, raw);
   }
 
   async scorePlan(planId: string, plan: PlanInput): Promise<ScoreCard> {
@@ -367,10 +450,13 @@ export class CivicApiClient {
       const sim = buildMockSimResult(planId, plan);
       return buildMockScoreCard(planId, plan, sim);
     }
-    return this.request<ScoreCard>(`/api/plans/${planId}/score`, {
+    const raw = await this.request<JsonObj>(`/api/plans/${planId}/score`, {
       method: "POST",
-      body: JSON.stringify(plan),
+      body: JSON.stringify({
+        placements: toBackendPlacements(plan.placements),
+      }),
     });
+    return adaptScoreCard(planId, raw);
   }
 
   async listLeaderboard(
@@ -396,7 +482,8 @@ export class CivicApiClient {
     const params = new URLSearchParams();
     if (wardId) params.set("ward_id", wardId);
     params.set("sort_by", sortBy);
-    return this.request<LeaderboardEntry[]>(`/api/leaderboard?${params.toString()}`);
+    const raw = await this.request<unknown>(`/api/leaderboard?${params.toString()}`);
+    return adaptLeaderboard(raw);
   }
 
   async getPlanForFork(planId: string): Promise<PlanInput | null> {
@@ -410,7 +497,8 @@ export class CivicApiClient {
         placements: entry.placements.map((p) => ({ ...p })),
       };
     }
-    return this.request<PlanInput>(`/api/plans/${planId}`);
+    const raw = await this.request<JsonObj>(`/api/plans/${planId}`);
+    return adaptPlanInput(raw);
   }
 
   async submitDecision(
@@ -449,17 +537,24 @@ export class CivicApiClient {
       return entry;
     }
 
-    return this.request<DecisionLogEntry>("/api/decisions", {
+    const raw = await this.request<JsonObj>("/api/decisions", {
       method: "POST",
-      body: JSON.stringify({ planId, action, reason: reason.trim() }),
+      body: JSON.stringify({
+        plan_id: planId,
+        action: toBackendDecisionAction(action),
+        reason: reason.trim(),
+      }),
     });
+    return adaptDecisionLogEntry(raw);
   }
 
   async listDecisionLog(): Promise<DecisionLogEntry[]> {
     if (this.config.mode === "mock") {
       return [...this.mockDecisionLog];
     }
-    return this.request<DecisionLogEntry[]>("/api/decision-log");
+    const raw = await this.request<JsonObj>("/api/decision-log");
+    const entries = Array.isArray(raw.entries) ? (raw.entries as JsonObj[]) : [];
+    return entries.map(adaptDecisionLogEntry);
   }
 
   async runOptimization(
@@ -468,19 +563,25 @@ export class CivicApiClient {
     if (this.config.mode === "mock") {
       return buildMockOptimization(request);
     }
-    return this.request<OptimizationComparisonResponse>("/api/optimization/run", {
+    const raw = await this.request<JsonObj>("/api/optimization/run", {
       method: "POST",
-      body: JSON.stringify(request),
+      body: JSON.stringify({
+        budget_inr: request.budgetInr,
+        min_high_need_wards: request.minHighNeedWards,
+      }),
     });
+    return adaptOptimizationComparison(raw);
   }
 
   async getFairnessAudit(budgetInr: number): Promise<FairnessAuditResponse> {
     if (this.config.mode === "mock") {
       return buildMockFairnessAudit(budgetInr);
     }
-    return this.request<FairnessAuditResponse>(
-      `/api/analytics/fairness?budget_inr=${encodeURIComponent(budgetInr)}`,
-    );
+    const [raw, wardsRaw] = await Promise.all([
+      this.request<JsonObj>(`/api/analytics/fairness?budget_inr=${encodeURIComponent(budgetInr)}`),
+      this.request<unknown>("/api/wards"),
+    ]);
+    return adaptFairnessAudit(raw, wardsRaw, budgetInr);
   }
 
   async getEndorsementWallet(): Promise<EndorsementWallet> {
@@ -490,7 +591,8 @@ export class CivicApiClient {
         votesByPlan: { ...this.mockWallet.votesByPlan },
       };
     }
-    return this.request<EndorsementWallet>("/api/endorsements/wallet");
+    const raw = await this.request<JsonObj>("/api/endorsements/wallet");
+    return adaptWallet(raw);
   }
 
   async endorsePlan(planId: string, votes: number): Promise<EndorsementWallet> {
@@ -531,17 +633,20 @@ export class CivicApiClient {
       );
       return this.getEndorsementWallet();
     }
-    return this.request<EndorsementWallet>(`/api/plans/${planId}/endorse`, {
+    const raw = await this.request<JsonObj>(`/api/plans/${planId}/endorse`, {
       method: "POST",
       body: JSON.stringify({ votes }),
     });
+    return adaptWallet(raw);
   }
 
   async listPlanComments(planId: string): Promise<PlanComment[]> {
     if (this.config.mode === "mock") {
       return this.mockComments.filter((c) => c.planId === planId);
     }
-    return this.request<PlanComment[]>(`/api/plans/${planId}/comments`);
+    const raw = await this.request<JsonObj>(`/api/plans/${planId}/comments`);
+    const list = Array.isArray(raw.comments) ? (raw.comments as JsonObj[]) : [];
+    return list.map(adaptComment);
   }
 
   async postPlanComment(
@@ -567,17 +672,20 @@ export class CivicApiClient {
       this.mockComments = [comment, ...this.mockComments];
       return comment;
     }
-    return this.request<PlanComment>(`/api/plans/${planId}/comments`, {
+    const raw = await this.request<JsonObj>(`/api/plans/${planId}/comments`, {
       method: "POST",
-      body: JSON.stringify({ language, body: body.trim() }),
+      body: JSON.stringify({ language, text: body.trim() }),
     });
+    return adaptComment(raw);
   }
 
   async listSmsLog(): Promise<SmsSimulationRecord[]> {
     if (this.config.mode === "mock") {
       return [...this.mockSmsLog];
     }
-    return this.request<SmsSimulationRecord[]>("/api/sms/log");
+    const raw = await this.request<JsonObj>("/api/sms/log");
+    const list = Array.isArray(raw.messages) ? (raw.messages as JsonObj[]) : [];
+    return list.map(adaptSmsRecord);
   }
 
   async simulateSmsCommand(phone: string, command: string): Promise<SmsSimulationRecord> {
@@ -591,17 +699,16 @@ export class CivicApiClient {
       const clean = command.trim();
       const upper = clean.toUpperCase();
       let reply = "SIMULATED: Reply ENDORSE <PLAN> <VOTES>, REPORT <WARD> <ISSUE>, or STATUS.";
-      if (upper.startsWith("ENDORSE")) {
+      if (upper.startsWith("ENDORSE") || upper.startsWith("VOTE")) {
         reply = `SIMULATED: Recorded quadratic endorsement via SMS (${clean}).`;
       } else if (upper.startsWith("REPORT")) {
         reply = `SIMULATED: Logged ward issue report (${clean}) for triage.`;
       } else if (upper.startsWith("STATUS")) {
         reply = "SIMULATED: Ward 01 top plan 'Drainage First + Bio-Swale' is under review.";
       }
-      const masked = phone.length >= 4 ? `******${phone.slice(-4)}` : "******0000";
       const record: SmsSimulationRecord = {
         id: `sms-${Date.now()}`,
-        phoneMasked: masked,
+        phoneMasked: maskPhone(phone),
         command: clean,
         reply,
         isSimulated: true,
@@ -610,17 +717,23 @@ export class CivicApiClient {
       this.mockSmsLog = [record, ...this.mockSmsLog];
       return record;
     }
-    return this.request<SmsSimulationRecord>("/api/sms/simulate", {
+    const raw = await this.request<JsonObj>("/api/sms/simulate", {
       method: "POST",
-      body: JSON.stringify({ phone, command: command.trim() }),
+      body: JSON.stringify({
+        phone_masked: maskPhone(phone),
+        message: command.trim(),
+      }),
     });
+    return adaptSmsRecord(raw);
   }
 
   async listCouncilRecommendations(): Promise<CouncilRecommendation[]> {
     if (this.config.mode === "mock") {
       return [...this.mockCouncilRecommendations];
     }
-    return this.request<CouncilRecommendation[]>("/api/council/recommendations");
+    const raw = await this.request<JsonObj>("/api/council/recommendations");
+    const list = Array.isArray(raw.recommendations) ? (raw.recommendations as JsonObj[]) : [];
+    return list.map(adaptCouncilRecommendation);
   }
 
   async submitCouncilRecommendation(
@@ -659,10 +772,22 @@ export class CivicApiClient {
       ];
       return entry;
     }
-    return this.request<CouncilRecommendation>("/api/council/recommendations", {
+    const lowerRec = recommendation.toLowerCase();
+    const stance = lowerRec.includes("risk") || lowerRec.includes("flag")
+      ? "flag_risk"
+      : lowerRec.includes("modify") || lowerRec.includes("revise")
+        ? "modify"
+        : "endorse";
+    const rationale = `${recommendation.trim()} — ${climateLensNotes.trim()}`.slice(0, 1000);
+    const raw = await this.request<JsonObj>("/api/council/recommendations", {
       method: "POST",
-      body: JSON.stringify({ planId, recommendation, climateLensNotes }),
+      body: JSON.stringify({
+        plan_id: planId,
+        stance,
+        climate_rationale: rationale,
+      }),
     });
+    return adaptCouncilRecommendation(raw);
   }
 
   async respondToCouncilRecommendation(
@@ -705,27 +830,35 @@ export class CivicApiClient {
       ];
       return updated;
     }
-    return this.request<CouncilRecommendation>(
+    const raw = await this.request<JsonObj>(
       `/api/council/recommendations/${recommendationId}/respond`,
       {
         method: "POST",
-        body: JSON.stringify({ response: responseText.trim() }),
+        body: JSON.stringify({
+          status: "accepted",
+          response_text: responseText.trim(),
+        }),
       },
     );
+    return adaptCouncilRecommendation(raw);
   }
 
   async listTrackedProjects(): Promise<TrackedProject[]> {
     if (this.config.mode === "mock") {
       return [...this.mockTrackedProjects];
     }
-    return this.request<TrackedProject[]>("/api/projects");
+    const raw = await this.request<JsonObj>("/api/projects");
+    const list = Array.isArray(raw.projects) ? (raw.projects as JsonObj[]) : [];
+    return list.map(adaptTrackedProject);
   }
 
   async listNotifications(): Promise<AppNotification[]> {
     if (this.config.mode === "mock") {
       return [...this.mockNotifications];
     }
-    return this.request<AppNotification[]>("/api/notifications");
+    const raw = await this.request<JsonObj>("/api/notifications");
+    const list = Array.isArray(raw.notifications) ? (raw.notifications as JsonObj[]) : [];
+    return list.map(adaptNotification);
   }
 
   async markAllNotificationsRead(): Promise<AppNotification[]> {
@@ -733,9 +866,11 @@ export class CivicApiClient {
       this.mockNotifications = this.mockNotifications.map((n) => ({ ...n, read: true }));
       return [...this.mockNotifications];
     }
-    return this.request<AppNotification[]>("/api/notifications/read-all", {
+    const raw = await this.request<JsonObj>("/api/notifications/read-all", {
       method: "POST",
     });
+    const list = Array.isArray(raw.notifications) ? (raw.notifications as JsonObj[]) : [];
+    return list.map(adaptNotification);
   }
 }
 
