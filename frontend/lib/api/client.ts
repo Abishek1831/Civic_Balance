@@ -25,7 +25,6 @@ import type {
   PlanComment,
   PlanInput,
   PlanRecord,
-  PlanStatus,
   PlanValidationResult,
   RegisterRequest,
   ScoreCard,
