@@ -204,13 +204,33 @@ export class CivicApiClient {
     this.token = token;
   }
 
+  private getEffectiveToken(): string | null {
+    if (this.token) return this.token;
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem("civic_balance_session");
+        if (raw) {
+          const parsed = JSON.parse(raw) as { accessToken?: string };
+          if (parsed?.accessToken) {
+            this.token = parsed.accessToken;
+            return this.token;
+          }
+        }
+      } catch {
+        // Ignore malformed localStorage entry
+      }
+    }
+    return null;
+  }
+
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const headers = new Headers(init.headers);
     if (!headers.has("Content-Type") && init.body) {
       headers.set("Content-Type", "application/json");
     }
-    if (this.token) {
-      headers.set("Authorization", `Bearer ${this.token}`);
+    const token = this.getEffectiveToken();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
     }
 
     const res = await fetch(`${this.config.baseUrl}${path}`, {
