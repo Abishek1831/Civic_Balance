@@ -6,6 +6,7 @@ from typing import Any, Dict
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from backend.app.auth import create_access_token, get_current_user, hash_password, verify_password
+from backend.app.config import ALLOW_DEMO_ROLE_REGISTRATION
 from backend.app.schemas import LoginRequest, RegisterRequest
 from backend.app.store import store
 
@@ -31,6 +32,14 @@ def register(req: RegisterRequest) -> Dict[str, Any]:
     email = req.email.strip().lower()
     if email in store.users:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Account already exists.")
+    if req.role != "resident" and not ALLOW_DEMO_ROLE_REGISTRATION:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "Self-registration is restricted to the 'resident' role. "
+                "Privileged roles require administrator provisioning."
+            ),
+        )
     user = {
         "id": f"u-{uuid.uuid4().hex[:8]}",
         "name": req.name.strip(),
@@ -48,11 +57,12 @@ def register(req: RegisterRequest) -> Dict[str, Any]:
 
 @router.get("/me")
 def me(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
+    wallet = store.get_wallet(user["sub"])
     return {
         "id": user["sub"],
         "name": user["name"],
         "email": user["email"],
         "role": user["role"],
-        "credits_used": store.get_user_credits_used(user["sub"]),
-        "credits_total": int(store.rubric["anti_gaming"]["credits_per_resident_per_round"]),
+        "credits_used": wallet["credits_used"],
+        "credits_total": wallet["total_credits"],
     }
