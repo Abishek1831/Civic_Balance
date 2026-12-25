@@ -29,7 +29,8 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-civic}:${POSTGRES_PASSWORD:-civic_dev_password}@db:5432/${POSTGRES_DB:-civic_balance}
       STORAGE_MODE: postgres
-      CORS_ORIGINS: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      ALLOW_DEMO_ROLE_REGISTRATION: "true"
     ports:
       - "8000:8000"
     depends_on:

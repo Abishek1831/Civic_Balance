@@ -11,10 +11,12 @@ Residents design their own ward in a game-style interface. A deterministic commu
 ```text
 Civic_Balance/
 ├── frontend/                     # Member 1: Next.js 16 + PixiJS + Leaflet + Playwright E2E
-├── backend/                      # Members 2, 4, 5: FastAPI, PostgreSQL/PostGIS, engines, tests
-│   ├── alembic/                  # 18-table database migration + PostGIS indexes
+│   └── lib/api/adapters.ts       # Typed adapter mapping FastAPI snake_case <-> UI contracts
+├── backend/                      # Members 2, 4, 5: FastAPI, SQLAlchemy/Alembic, engines, tests
+│   ├── alembic.ini               # Alembic migration configuration
+│   ├── alembic/                  # 16 relational ORM tables (+2 PostGIS tables in schema_postgis.sql)
 │   └── app/
-│       ├── simulation/           # Member 4: D8 flood + daily water-balance engines
+│       ├── simulation/           # Member 4: D8 flood + daily water-balance engines (LRU cached)
 │       ├── scoring/              # Member 4: 5-component rubric scorer + hard gates
 │       ├── optimizer/            # Member 4: OR-Tools CP-SAT Scenarios A/B/C + what-if
 │       ├── explain/              # Member 4: Explainability + rule-based Tamil/English AI fallback
@@ -23,7 +25,7 @@ Civic_Balance/
 ├── config/                       # Member 3: catalogue.yaml, parameters.yaml, rubric.yaml
 ├── data/                         # Members 3 & 5: Synthetic 5-ward GeoJSON, plans, hand-calc tests
 ├── docs/                         # Governance, fairness, method note, demo script, UAT checklist
-├── frontend_patches/             # Ready-to-apply fixes for existing frontend/ files
+├── frontend_patches/             # Ready-to-apply fixes for existing frontend/ files (applied)
 ├── docker-compose.yml            # PostGIS + FastAPI + Next.js full stack
 └── .env.example                  # Safe environment template (no secrets)
 ```
