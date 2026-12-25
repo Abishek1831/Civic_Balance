@@ -6,11 +6,11 @@ const WARD_CITY_BOUNDS: Record<
   string,
   { south: number; north: number; west: number; east: number }
 > = {
-  "ward-01": { south: 13.08, north: 13.086, west: 80.266, east: 80.274 },
-  "ward-02": { south: 13.073, north: 13.079, west: 80.258, east: 80.266 },
-  "ward-03": { south: 13.086, north: 13.092, west: 80.255, east: 80.263 },
-  "ward-04": { south: 13.076, north: 13.082, west: 80.275, east: 80.283 },
-  "ward-05": { south: 13.068, north: 13.074, west: 80.27, east: 80.278 },
+  "ward-01": { south: 13.04, north: 13.046, west: 80.22, east: 80.228 },
+  "ward-02": { south: 13.04, north: 13.046, west: 80.228, east: 80.236 },
+  "ward-03": { south: 13.04, north: 13.046, west: 80.236, east: 80.244 },
+  "ward-04": { south: 13.046, north: 13.052, west: 80.22, east: 80.228 },
+  "ward-05": { south: 12.98265, north: 13.012229, west: 80.20708, east: 80.243823 },
 };
 
 export function buildMockFairnessAudit(budgetInr: number): FairnessAuditResponse {

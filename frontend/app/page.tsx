@@ -53,7 +53,7 @@ export default function LandingPage() {
       {/* Full-screen Hero Wrapper */}
       <div className="relative flex min-h-screen flex-col justify-between overflow-hidden">
         {/* Top Navigation */}
-        <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-5">
+        <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--civic-green-600)] text-white">
               <Compass className="h-4 w-4" aria-hidden="true" />
@@ -108,8 +108,8 @@ export default function LandingPage() {
             className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-80 w-[640px] rounded-full bg-[var(--civic-green-600)]/20 blur-3xl"
           />
 
-          <div className="relative z-10 mx-auto my-auto max-w-3xl px-6 pt-16 pb-4 sm:pt-24">
-            <h1 className="text-5xl font-extrabold tracking-tight text-white sm:text-6xl">
+          <div className="relative z-10 mx-auto my-auto max-w-3xl px-4 pt-8 pb-4 sm:px-6 sm:pt-20">
+            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl">
               Plan{" "}
               <span className="relative inline-block">
                 Together
@@ -130,7 +130,7 @@ export default function LandingPage() {
               </span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-emerald-100/80">
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-emerald-100/80 sm:mt-6 sm:text-base">
               Residents design their own ward in a game-style interface. A community simulation tests
               every plan, a transparent score ranks it, and the municipality approves the best one.
             </p>
@@ -157,7 +157,7 @@ export default function LandingPage() {
 
             <form
               onSubmit={handleQuickStart}
-              className="mx-auto mt-3 flex max-w-md items-center gap-2"
+              className="mx-auto mt-3 flex max-w-md flex-col items-stretch gap-2 sm:flex-row sm:items-center"
             >
               <select
                 aria-label="Choose a ward"
@@ -178,7 +178,7 @@ export default function LandingPage() {
                   Ward 04 · Market Corridor
                 </option>
                 <option value="ward-05" className="text-slate-900">
-                  Ward 05 · Outer Settlement (Underserved)
+                  Ward 174 · Adyar–Guindy (Chennai)
                 </option>
               </select>
               <button

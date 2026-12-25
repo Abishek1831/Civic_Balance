@@ -62,7 +62,7 @@ export function StormTestPanel({
       aria-label="Storm Test Replay and ScoreCard"
       className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
     >
-      <div className="civic-dialog-enter max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-[#3a7046] bg-[#132a1a] p-6 text-white shadow-2xl">
+      <div className="civic-dialog-enter max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-[#3a7046] bg-[#132a1a] p-4 text-white shadow-2xl sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2d5a36] pb-4">
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold">Storm Test &amp; Plan ScoreCard</h2>
@@ -188,7 +188,7 @@ export function StormTestPanel({
               </div>
 
               {/* Indicator Cards */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {[
                   {
                     label: "Households Flooded",

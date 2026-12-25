@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
@@ -117,6 +118,10 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const prefs = useSyncExternalStore(subscribePrefs, getPrefsSnapshot, getServerPrefs);
+
+  useEffect(() => {
+    document.documentElement.lang = prefs.lang === "ta" ? "ta" : "en";
+  }, [prefs.lang]);
 
   const updatePrefs = useCallback((patch: Partial<PreferencesState>) => {
     const current = getPrefsSnapshot();

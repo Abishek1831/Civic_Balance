@@ -49,7 +49,13 @@ const CROWD_FRONT: ScatteredPeep[] = Array.from({ length: 22 }, (_, i) => {
   };
 });
 
-function ScatteredStrip({ items }: { items: ScatteredPeep[] }) {
+function ScatteredStrip({
+  items,
+  maxHeightClass,
+}: {
+  items: ScatteredPeep[];
+  maxHeightClass: string;
+}) {
   return (
     <div className="relative h-full w-1/2 shrink-0">
       {items.map((peep, idx) => (
@@ -67,7 +73,7 @@ function ScatteredStrip({ items }: { items: ScatteredPeep[] }) {
             transform: peep.flip ? "scaleX(-1)" : undefined,
             filter: `${peep.blurPx > 0 ? `blur(${peep.blurPx}px) ` : ""}drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 -2px 0 #ffffff)`,
           }}
-          className="absolute h-auto w-auto object-contain"
+          className={`absolute h-auto w-auto object-contain ${maxHeightClass}`}
         />
       ))}
     </div>
@@ -79,18 +85,18 @@ export function ResidentCrowdIllustration() {
     <div
       aria-hidden="true"
       data-testid="resident-crowd"
-      className="pointer-events-none relative z-20 mt-auto h-80 w-full overflow-x-clip select-none sm:h-96 md:h-[25rem]"
+      className="pointer-events-none relative z-20 mt-auto h-60 w-full overflow-x-clip select-none sm:h-80 md:h-[25rem]"
     >
       {/* Farther scattered crowd (slow drift left) */}
       <div className="civic-crowd-back absolute inset-0 flex w-[200%]">
-        <ScatteredStrip items={CROWD_BACK} />
-        <ScatteredStrip items={CROWD_BACK} />
+        <ScatteredStrip items={CROWD_BACK} maxHeightClass="max-h-32 sm:max-h-48" />
+        <ScatteredStrip items={CROWD_BACK} maxHeightClass="max-h-32 sm:max-h-48" />
       </div>
 
       {/* Closer scattered crowd (smooth drift right) */}
       <div className="civic-crowd-mid absolute inset-0 z-20 flex w-[200%]">
-        <ScatteredStrip items={CROWD_FRONT} />
-        <ScatteredStrip items={CROWD_FRONT} />
+        <ScatteredStrip items={CROWD_FRONT} maxHeightClass="max-h-44 sm:max-h-72" />
+        <ScatteredStrip items={CROWD_FRONT} maxHeightClass="max-h-44 sm:max-h-72" />
       </div>
     </div>
   );

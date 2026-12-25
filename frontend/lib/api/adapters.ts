@@ -156,7 +156,7 @@ export function adaptWards(raw: unknown): WardSummary[] {
       municipalBudgetInr: Number(w.municipalBudgetInr ?? w.ward_budget_inr ?? 0),
       csrPoolInr: Number(w.csrPoolInr ?? w.csr_pool_inr ?? 0),
       needIndex: Number(w.needIndex ?? w.need_index ?? 0),
-      isSynthetic: true,
+      isSynthetic: Boolean(w.isSynthetic ?? w.synthetic ?? true),
     };
   });
 }

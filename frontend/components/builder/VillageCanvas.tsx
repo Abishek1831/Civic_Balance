@@ -55,11 +55,12 @@ function drawDiamond(g: Graphics, cx: number, cy: number, w: number, h: number) 
   g.closePath();
 }
 
-const CATEGORY_COLORS: Record<InterventionCatalogueItem["category"], number> = {
+const CATEGORY_COLORS: Record<string, number> = {
   flood: 0x0284c7,
   water: 0x0d9488,
   waste: 0xd97706,
   green: 0x16a34a,
+  green_heat: 0x16a34a,
   lighting: 0xeab308,
   access: 0x7c3aed,
 };

@@ -47,7 +47,7 @@ export default function LoginPage() {
     }
   }
 
-  async function handleDemoSignIn(demoRole: UserRole, demoEmail: string) {
+  async function handleDemoSignIn(_demoRole: UserRole, demoEmail: string) {
     setError(null);
     setSubmitting(true);
     try {
